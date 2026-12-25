@@ -1,60 +1,67 @@
-
 <div align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/banner.png" alt="Rafeeq: Quran & Prayer Times" width="1024"></a>
-  <h1>Rafeeq: Quran & Prayer Times</h1>
-  <p>Your daily Muslim companion. Prayer times, the Quran and Qibla, in English and Urdu.</p>
+  <p><a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/icon.png" alt="Rafeeq app icon: Arabic calligraphy on an ivory eight-pointed star over teal" width="112" height="112"></a></p>
+  <h1>Rafeeq: Quran &amp; Prayer Times</h1>
+  <p>Prayer times for your city, the complete Quran with translation and recitation, and the Qibla.<br>One free, open-source app with no ads and no account, in English and Urdu.</p>
   <p><a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/google-play.svg" alt="Get it on Google Play" width="220" height="60"></a></p>
 </div>
 
-Prayer times for your city, the complete Quran with translation and recitation,
-the 16 line IndoPak Quran, Qibla and a step-by-step Namaz guide, in one free,
-open-source app. No ads, in English and Urdu.
+<p align="center" id="screenshots"><a href="store/appstore/iphone/01.png"><img src=".github/readme/row/01.jpg" alt="Never miss a prayer again: Rafeeq's Home in a hand, with the Ramadan countdown, the time until Maghrib and the day's prayers." width="25%" align="middle"></a><a href="store/appstore/iphone/02.png"><img src=".github/readme/row/02.jpg" alt="Prayer times for Lahore, from Fajr to Isha, with a bell beside each." width="25%" align="middle"></a><a href="store/appstore/iphone/03.png"><img src=".github/readme/row/03.jpg" alt="Surah Yaseen in the reader, with a play button and a translation under every ayah." width="25%" align="middle"></a><a href="store/appstore/iphone/04.png"><img src=".github/readme/row/04.jpg" alt="A page of the 16 line IndoPak Quran, as it is printed." width="25%" align="middle"></a><br><a href="store/appstore/iphone/05.png"><img src=".github/readme/row/05.jpg" alt="The Qibla compass says how far to turn to face the Kaaba." width="25%" align="middle"></a><a href="store/appstore/iphone/06.png"><img src=".github/readme/row/06.jpg" alt="The Namaz guide, with the rakats of the daily prayers." width="25%" align="middle"></a><a href="store/appstore/iphone/07.png"><img src=".github/readme/row/07.jpg" alt="Searching for fajr finds the prayer time, the surah and ayahs." width="25%" align="middle"></a><a href="store/appstore/iphone/09.png"><img src=".github/readme/row/09.jpg" alt="Home in Urdu, in Nastaleeq." width="25%" align="middle"></a><br><a href="https://rafeeq.teamsazen.com"><img src=".github/readme/banner.jpg" alt="Never miss a prayer again: five of Rafeeq's screens side by side, with the Qibla, the Quran, prayer times, the 16 line Quran and Namaz." width="100%"></a></p>
+
+<p align="center"><sub>The screens above are from the iPhone app, which is coming to the App Store. The Android app is on Google Play today.</sub></p>
 
 ## Features
 
-- **Prayer times** for your city, with adhan reminders, forbidden times, Suhoor
-  and Iftar
-- **The complete Quran** with English or Urdu translation, recited ayah by ayah,
-  with bookmarks and sharing
+- **Prayer times** for your city, by the calculation method your mosque follows,
+  with the adhan or a gentle reminder set for each prayer
+- **The complete Quran** with English or Urdu translation, recited ayah by ayah
+  even with the screen off, with bookmarks and an ayah of the day
 - **16 Line IndoPak Quran**, as printed in Pakistan and India: tap any ayah to
   hear it, highlighted as it plays
-- **Qibla compass** that tells you when you face the Kaaba
+- **Qibla compass** that says how far to turn, and when you face the Kaaba
 - **Namaz & Wudu guide**: every step in Arabic with its meaning
-- **99 Names of Allah**, the **Hijri calendar** and **ayah pictures** to share
-- **Search** across prayer times, surahs, ayahs and every feature
+- **Hijri calendar**, with a countdown to Ramadan and Eid on Home
+- **99 Names of Allah** with their meanings
+- **Ayah pictures**: turn any ayah into a picture to share
+- **One search** for prayer times, surahs, ayahs, settings and every screen,
+  forgiving about spelling
 - **English or Urdu** (in Nastaleeq), **light or dark**
+- **No account, no ads** · Android 7.0 and up
 
-## Screenshots
+## How it is built
 
-<p align="center">
-  <a href="store/playstore/01.png"><img src=".github/readme/screens/01.png" alt="Your daily companion" width="180"></a>
-  <a href="store/playstore/02.png"><img src=".github/readme/screens/02.png" alt="Every prayer, on time" width="180"></a>
-  <a href="store/playstore/03.png"><img src=".github/readme/screens/03.png" alt="The complete Quran" width="180"></a>
-  <a href="store/playstore/04.png"><img src=".github/readme/screens/04.png" alt="16 Line IndoPak Quran" width="180"></a>
-</p>
-<p align="center">
-  <a href="store/playstore/05.png"><img src=".github/readme/screens/05.png" alt="Find the Qibla, anywhere" width="180"></a>
-  <a href="store/playstore/06.png"><img src=".github/readme/screens/06.png" alt="Learn Salah, step by step" width="180"></a>
-  <a href="store/playstore/07.png"><img src=".github/readme/screens/07.png" alt="Find anything in seconds" width="180"></a>
-  <a href="store/playstore/08.png"><img src=".github/readme/screens/08.png" alt="English or Urdu, light or dark" width="180"></a>
-</p>
+Two native apps, with no shared framework between them:
+
+| Folder | What is in it |
+| --- | --- |
+| [`android/`](android) | The Android app, in Kotlin and Jetpack Compose |
+| [`ios/`](ios) | The app for iPhone, iPad, Mac and Apple Watch, in Swift and SwiftUI |
+| [`ios/RafeeqCore/`](ios/RafeeqCore) | The iOS app's logic as a Swift package: prayer times, Hijri dates, the Quran text and search |
+| [`website/`](website) | [rafeeq.teamsazen.com](https://rafeeq.teamsazen.com), made with Astro |
+| [`store/`](store) | The store screenshots, and the pages that make them |
+
+Prayer times, the Qibla and the Hijri date are worked out on the phone. To build
+the apps yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#building-the-app).
 
 ## Sources
 
-The Quran text, translations and recitations come from
-[alquran.cloud](https://alquran.cloud). The 16 Line Quran's text and font are
-QuranWBW's IndoPak v5.4, used with their permission, and its page layout is from
-QUL by Tarteel.
+- **Quran text, translations and recitations**: [alquran.cloud](https://alquran.cloud)
+- **16 Line Quran**: text and font are QuranWBW's IndoPak v5.4, used with their
+  permission; the page layout is from [QUL](https://qul.tarteel.ai) by Tarteel
+- **Reciters' photos**: Wikimedia Commons
+
+<sub>In the app, see Settings → Licenses for every font and library.</sub>
 
 ## Website
 
-[rafeeq.teamsazen.com](https://rafeeq.teamsazen.com)
+[rafeeq.teamsazen.com](https://rafeeq.teamsazen.com) shows what the app does, on
+every device it is made for.
 
 ## Privacy
 
 No account is needed. Your location is used on your phone for prayer times and
 the Qibla. Release builds use Firebase Analytics and Crashlytics to see which
-features are used and to fix crashes. See the [privacy policy](https://rafeeq.teamsazen.com/privacy/).
+features are used and to fix crashes. See the
+[privacy policy](https://rafeeq.teamsazen.com/privacy/).
 
 ## License & Branding
 

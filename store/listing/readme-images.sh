@@ -1,17 +1,16 @@
 #!/bin/sh
-# README copies of the store images with rounded corners (GitHub drops CSS, so the corners
-# are cut into the images). The Play Store files in store/playstore/ stay square.
-# The banner shows at about 860 px wide and the screenshots at 180 px, so both corners
-# come out at about 8 px on the page. Needs ImageMagick.
-set -e
+# The README's pictures, in the 99 Names README's style: the app icon, the App Store
+# screenshots in rows without gaps, and the App Store header under them, all with square
+# corners. Needs ImageMagick.
+set -eu
 cd "$(dirname "$0")/../.."
 out=.github/readme
-round() { # in out radius [width]
-  magick "$1" ${4:+-resize "$4"x} \( +clone -alpha extract -fill black -colorize 100 -fill white \
-    -draw "roundrectangle 0,0 %[fx:w-1],%[fx:h-1] $3,$3" \) -alpha off -compose CopyOpacity -composite \
-    -strip "$2"
-}
-round store/playstore/feature_graphic.png "$out/banner.png" 10
-mkdir -p "$out/screens"
-for i in 1 2 3 4 5 6 7 8; do round "store/playstore/0$i.png" "$out/screens/0$i.png" 16 360; done
-ls -la "$out" "$out/screens"
+mkdir -p "$out/row"
+# The corners the phone cuts from the icon are cut here too.
+magick store/appstore-listing/assets/icon.png -resize 256x256 \( +clone -alpha extract -fill black -colorize 100 \
+  -fill white -draw "roundrectangle 0,0 255,255 58,58" \) -alpha off -compose CopyOpacity -composite -strip "$out/icon.png"
+for i in 01 02 03 04 05 06 07 09; do
+  magick "store/appstore/iphone/$i.png" -resize 440x -strip -quality 90 "$out/row/$i.jpg"
+done
+magick store/appstore/header.png -resize 2048x -strip -quality 90 "$out/banner.jpg"
+ls -la "$out" "$out/row"

@@ -28,8 +28,8 @@ dark one with a light Urdu one.
    | search | phone-tilt-left | search-light |
    | modes | phone-pair | home-dark + home-urdu-light |
    | fg | phone-tilt-left | home-light |
-4. **Render**: `./render.sh` → `out/`, then copy to `../playstore/` (`feature-graphic.png` → `feature_graphic.png`)
-   and run `./readme-images.sh` for the README copies in `.github/readme/`.
+4. **Render**: `./render.sh` → `out/`, then copy to `../playstore/` (`feature-graphic.png` → `feature_graphic.png`).
+   The README shows the App Store pictures instead: `./readme-images.sh` makes its copies in `.github/readme/`.
 
 The Python tools need `numpy opencv-python-headless pillow`; the rest needs Google Chrome
 and ImageMagick.
