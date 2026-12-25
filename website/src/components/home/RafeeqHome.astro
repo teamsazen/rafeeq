@@ -47,6 +47,13 @@ const androidScreens = ['home-light', 'prayer-dark', 'reader-light', 'qibla-dark
   'home-dark', 'prayer-light', 'reader-dark', 'qibla-light', 'hijri-dark', 'asma-light', 'sixteen-dark', 'namaz-light', 'search-dark', 'surahs-light', 'ayah-dark', 'insights-light', 'nabi-dark', 'settings-light'];
 const macScreens = ['home', 'reader', 'prayer', 'sixteen', 'hijri', 'asma', 'quran', 'namaz'];
 
+// Three short films under "In motion": square, silent, always playing on a loop, with no controls.
+const reels = [
+  { id: 'ivory', label: 'Rafeeq in one app: the Qur’an, prayer times, Qibla and more, on real iPhone screens' },
+  { id: 'dark', label: 'Rafeeq after dark: prayer times, the Qur’an, the 16 line mushaf and the Qibla' },
+  { id: 'colour', label: 'Rafeeq’s search: a prayer time, a surah, a Name of Allah, a screen and an ayah' },
+];
+
 // Everything else in the app, each in a line or two.
 const features: [keyof typeof icons, string, string][] = [
   ['bell', 'Adhan on time', 'A gentle reminder or the full adhan for every prayer, set one by one.'],
@@ -161,6 +168,23 @@ const dots = prayers.slice(0, 4).map((p) => at(p.f));
       <div class="roll roll-mac" data-speed="40">
         <span class="roll-tag">Mac</span>
         <div class="roll-track">{[0, 1].map((copy) => macScreens.map((n) => <img src={`/img/mac/${n}-sm.webp`} width="900" height="563" alt={copy ? '' : `Rafeeq on the Mac: ${n}`} aria-hidden={copy ? 'true' : undefined} loading="lazy" decoding="async" />))}</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reels" class="reels" aria-labelledby="reels-title">
+    <div class="wrap">
+      <div class="head head-center">
+        <p class="eyebrow">In motion</p>
+        <h2 id="reels-title">See Rafeeq<br>at work.</h2>
+        <p class="sub">Real screens from the app, playing on a loop.</p>
+      </div>
+      <div class="reel-grid">
+        {reels.map((r) => (
+          <figure class="reel">
+            <video src={`/videos/rafeeq-reel-${r.id}.mp4`} poster={`/img/reels/${r.id}.webp`} width="960" height="960" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label={r.label} tabindex="-1"></video>
+          </figure>
+        ))}
       </div>
     </div>
   </section>

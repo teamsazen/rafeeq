@@ -97,3 +97,14 @@ if (soon) {
   // A click on the dimmed page around the card closes it too.
   soon.addEventListener('click', (e) => { if (e.target === soon) soon.close(); });
 }
+
+// "In motion": the films always play. Autoplay can be refused (Low Power Mode, data saver), so
+// nudge them again when they can play, when the tab comes back and on the first touch or key.
+const reelVideos = document.querySelectorAll('.reel video');
+if (reelVideos.length) {
+  const playAll = () => reelVideos.forEach((v) => { if (v.paused) v.play().catch(() => {}); });
+  reelVideos.forEach((v) => { v.muted = true; v.addEventListener('canplay', playAll, { once: true }); v.addEventListener('pause', () => setTimeout(playAll, 300)); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) playAll(); });
+  ['touchstart', 'pointerdown', 'keydown', 'scroll'].forEach((e) => window.addEventListener(e, playAll, { once: true, passive: true }));
+  playAll();
+}
