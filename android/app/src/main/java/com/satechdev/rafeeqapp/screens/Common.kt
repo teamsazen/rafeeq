@@ -74,19 +74,11 @@ fun AppBar(
     title: String,
     onBack: (() -> Unit)? = null,
     divider: Boolean = true,
-    /** The slim Ramadan/Eid countdown under the bar, while one is near: Home's only (when its banner is slim). */
-    countdown: Boolean = false,
-    /** A tap on that countdown opens its sheet (big or slim): on Home only. */
-    countdownTap: Boolean = false,
-    background: Color? = null,
-    content: Color? = null,
-    /** Where the title starts when there is no back arrow; Home's leaves room for its lantern. */
-    lead: Dp = 12.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val p = palette
-    val ink = content ?: p.title
-    Column(Modifier.fillMaxWidth().background(background ?: p.background).statusBarsPadding()) {
+    val ink = p.title
+    Column(Modifier.fillMaxWidth().background(p.background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 val mirror = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
@@ -97,13 +89,12 @@ fun AppBar(
                     AppIcon(Glyph.ArrowBack, ink, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
                 }
             } else {
-                Spacer(Modifier.width(lead))
+                Spacer(Modifier.width(12.dp))
             }
             Txt(title, style(18.sp, ink, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
             actions()
         }
         if (divider) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
-        if (countdown) CountdownStrip(countdownTap)
     }
 }
 

@@ -37,7 +37,6 @@ struct RootView: View {
         }
         // Softly out of focus behind an open sheet.
         .blur(radius: SheetBlur.shared.open > 0 ? SheetBlur.radius : 0, opaque: true)
-        .countdownSheetHost()
         .locationSheetHost()
         .overlay { ToastHost() }
         // The ayah of the day's notification: back to Home, which scrolls to the ayah.
@@ -98,7 +97,7 @@ struct RootView: View {
     /// every other screen draws its own bar.
     private func systemBar(_ route: Route) -> Bool {
         switch route {
-        case .customizeHome, .customizeToday, .notificationSettings, .notificationEditor, .notificationSound,
+        case .customizeToday, .notificationSettings, .notificationEditor, .notificationSound,
              .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLine, .sixteenLineIndex,
              .quranReader, .ayahFocus, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
@@ -124,7 +123,7 @@ struct RootView: View {
         case .namaz(let tab): NamazScreen(tab: tab)
         case .namazGuide: NamazGuideScreen()
         case .wudu: WuduScreen()
-        case .ayahPicture(let surah, let ayah, let asma): AyahPictureScreen(surah: surah, ayah: ayah, asma: asma)
+        case .ayahPicture(let surah, let ayah): AyahPictureScreen(surah: surah, ayah: ayah)
         case .pictureSurahPicker: PictureSurahPickerScreen()
         case .pictureAyahPicker: PictureAyahPickerScreen()
         case .sixteenLine: SixteenLineScreen()
@@ -154,7 +153,6 @@ struct RootView: View {
         case .ayahFocus: AyahFocusScreen()
         case .prayerAdvanced: PrayerAdvancedScreen()
         case .feedback: FeedbackScreen()
-        case .customizeHome: CustomizeHomeScreen()
         case .customizeToday: CustomizeTodayScreen()
         }
     }

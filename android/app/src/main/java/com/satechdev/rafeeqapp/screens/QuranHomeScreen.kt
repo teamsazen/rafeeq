@@ -168,7 +168,6 @@ fun QuranHomeScreen(onBack: () -> Unit) {
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
-            CountdownStrip()
         }
 
         val text = quran
@@ -246,7 +245,7 @@ internal fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) 
     }
 }
 
-/** Two digits, as _formatQuranIndex: "07", "۰۷". */
+/** Two digits, as _formatQuranIndex: "07". */
 private fun index(n: Int) = (if (n < 10) localNumber(0) else "") + localNumber(n)
 
 @Composable

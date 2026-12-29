@@ -96,7 +96,6 @@ import com.satechdev.rafeeqapp.screens.LicencesScreen
 import com.satechdev.rafeeqapp.screens.AsmaDetailScreen
 import com.satechdev.rafeeqapp.screens.VersionScreen
 import com.satechdev.rafeeqapp.screens.PrayerAdvancedScreen
-import com.satechdev.rafeeqapp.screens.CustomizeHomeScreen
 import com.satechdev.rafeeqapp.screens.FeedbackScreen
 import com.satechdev.rafeeqapp.screens.AyahPictureScreen
 import com.satechdev.rafeeqapp.screens.PictureAyahPickerScreen
@@ -165,7 +164,6 @@ sealed interface Route {
     data object DeveloperPrefs : Route { override val key = "developer-prefs" }
     data object Version : Route { override val key = "version" }
     data object PrayerAdvanced : Route { override val key = "prayer-advanced" }
-    data object CustomizeHome : Route { override val key = "customize-home" }
     data object CustomizeToday : Route { override val key = "customize-today" }
     data object Feedback : Route { override val key = "feedback" }
     data object Insights : Route { override val key = "insights" }
@@ -176,7 +174,7 @@ sealed interface Route {
     data object ChooseReciter : Route { override val key = "choose-reciter" }
     /** [forPicture]: the choice is for the Ayah Picture, not the reader's setting. */
     data class TranslationPicker(val forPicture: Boolean = false) : Route { override val key = "translation-picker-$forPicture" }
-    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val asma: Int? = null) : Route { override val key = "ayah-picture-$surah-$ayah-$asma" }
+    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null) : Route { override val key = "ayah-picture-$surah-$ayah" }
     data object PictureSurahPicker : Route { override val key = "picture-surah" }
     data object PictureAyahPicker : Route { override val key = "picture-ayah" }
     data object SixteenLine : Route { override val key = "sixteen-line" }
@@ -259,16 +257,6 @@ val LocalThemeReveal = compositionLocalOf<(ThemeMode) -> Unit> { { Settings.setT
 
 // ---------- Toast ----------
 
-/** True while a screen paints a dark night sky under the status bar (Home's countdown). */
-object StatusBar {
-    /** True while a dark sky (Home's countdown at night) is behind the status bar. */
-    var night by mutableStateOf(false)
-
-    /** True while Home's countdown sky is behind the status bar, night or dawn. */
-    var sky by mutableStateOf(false)
-
-}
-
 object Toast {
     var message by mutableStateOf<String?>(null); private set
     var id by mutableIntStateOf(0); private set
@@ -280,11 +268,10 @@ object Toast {
 @Composable
 private fun SystemBarIcons(dark: Boolean) {
     val view = LocalView.current
-    val night = StatusBar.night
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !dark && !night
+            isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
         }
     }
@@ -414,7 +401,6 @@ fun AppRoot() {
                                         Route.DeveloperPrefs -> DeveloperPrefsScreen()
                                         Route.Version -> VersionScreen()
                                         Route.PrayerAdvanced -> PrayerAdvancedScreen()
-                                        Route.CustomizeHome -> CustomizeHomeScreen()
                                         Route.CustomizeToday -> com.satechdev.rafeeqapp.screens.CustomizeTodayScreen()
                                         Route.Feedback -> FeedbackScreen()
                                         Route.Insights -> com.satechdev.rafeeqapp.screens.InsightsScreen()

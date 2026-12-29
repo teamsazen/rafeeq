@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="132" viewBox="0 0 162 132">
+    <g transform="translate(16 16)">
+        <g transform="translate(68 58) scale(0.8)">
+            <path d="M-34 44L22 4L30 10L-24 52Z" fill="#7A5A12"/>
+            <path d="M34 44L-22 4L-30 10L24 52Z" fill="#C8952B"/>
+            <path d="M-58 -22L0 6L58 -22V-16L0 13L-58 -16Z" fill="#C8952B"/>
+            <path d="M0 4C-14 -10 -34 -16 -54 -18V-46C-34 -45 -14 -38 0 -25Z" fill="#FFF4D6"/>
+            <path d="M0 4C14 -10 34 -16 54 -18V-46C34 -45 14 -38 0 -25Z" fill="#FFEBB8"/>
+            <path d="M0 4V-25" fill="none" stroke="#7A5A12" stroke-width="1.5"/>
+            <path d="M-48 -40C-34 -38.5 -18 -33 -6 -24M48 -40C34 -38.5 18 -33 6 -24" fill="none" stroke="#D9C48F" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M-48 -34C-34 -32.5 -18 -27 -6 -18M48 -34C34 -32.5 18 -27 6 -18" fill="none" stroke="#D9C48F" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M-48 -28C-34 -26.5 -18 -21 -6 -12M48 -28C34 -26.5 18 -21 6 -12" fill="none" stroke="#D9C48F" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M-48 -22C-34 -20.5 -18 -15 -6 -6M48 -22C34 -20.5 18 -15 6 -6" fill="none" stroke="#D9C48F" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+    </g>
+</svg>

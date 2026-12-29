@@ -1,53 +1,59 @@
 import RafeeqCore
 import SwiftUI
 
-/// The ayah of the day, as a list row: where it is in the Quran, its meaning in the app's
-/// language (no Arabic), and Read, which opens the reader at it.
+/// The ayah of the day: where it is in the Quran and its surah, the Arabic, and its meaning in
+/// the translation picked for the reader. A tap reads it in its place; [glow] lights the card for a moment when the notification led here.
 struct DailyAyahCard: View {
     let date: LocalDate
+    let glow: Double
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
-    @State private var text: String?
-    @State private var surah: String?
+    @State private var shown: Shown?
+
+    private struct Shown: Equatable {
+        let arabic: String
+        let meaning: String
+        let script: HomeParagraph.Script
+        let surah: String
+    }
 
     var body: some View {
         let pick = DailyAyah.of(date)
-        let rtl = language.rtl
+        let edition = RafeeqCore.Settings.shared.quranView.translationEditionId
         Button(action: read) {
-            VStack(alignment: .leading, spacing: 12) {
-                Label {
-                    Text(surah.map { "\(DailyAyah.reference(pick, language)) · \($0)" } ?? DailyAyah.reference(pick, language))
-                        .bold()
-                } icon: {
-                    Image(systemName: "book.closed.fill")
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(verbatim: "\(tr("quran")) \(localNumber(pick.surah)):\(localNumber(pick.ayah))")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(p.accent)
+                    Spacer(minLength: 8)
+                    Text(shown?.surah ?? "")
+                        .foregroundStyle(Color.secondary)
                 }
                 .settingsFont(.subheadline)
-                .foregroundStyle(p.accent)
                 .lineLimit(1)
-                Text(text ?? " ")
-                    .settingsFont(rtl ? .title3 : .body)
-                    .foregroundStyle(Color.primary)
-                    .lineSpacing(rtl ? 8 : 4)
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .topLeading)
-                    .opacity(text == nil ? 0 : 1)
-                    .animation(.smooth, value: text)
-                Divider()
-                LabeledContent {
-                    Image(systemName: "chevron.forward")
-                        .font(.footnote)
-                        .bold()
-                } label: {
-                    Text(tr("dailyAyahRead")).bold()
+                if let shown {
+                    VStack(spacing: -2) {
+                        HomeParagraph(text: shown.arabic, script: .arabic)
+                            .foregroundStyle(Color.primary)
+                        HomeParagraph(text: shown.meaning, script: shown.script)
+                            .foregroundStyle(Color.secondary)
+                    }
+                    .padding(.top, 10)
+                    .transition(.opacity)
+                } else {
+                    Color.clear.frame(height: 130)
                 }
-                .settingsFont(.subheadline)
-                .foregroundStyle(p.accent)
             }
-            .padding(.vertical, 8)
-            .contentShape(.rect)
+            .padding(.horizontal, 18)
+            .padding(.top, language == .urdu ? 10 : 15)
+            .padding(.bottom, 17)
+            .background { p.accent.opacity(0.14 * glow) }
+            .homeCard()
         }
-        .buttonStyle(.plain)
-        .task(id: "\(pick.index)|\(language.rawValue)") { await load(pick) }
+        .buttonStyle(HomePress(scale: 0.98))
+        .task(id: "\(pick.index)|\(edition)|\(language.rawValue)") { await load(pick, edition) }
     }
 
     private func read() {
@@ -55,12 +61,26 @@ struct DailyAyahCard: View {
         nav.push(.quranReader(surah: pick.surah, ayah: pick.ayah, juz: nil))
     }
 
-    private func load(_ pick: DailyAyah.Pick) async {
-        text = await DailyAyah.text(pick, language)
-        if language == .urdu {
-            surah = SurahNames.urdu[pick.surah]
-        } else {
-            surah = (try? await AppData.shared.quran())?.surah(pick.surah).englishName
+    private func load(_ pick: DailyAyah.Pick, _ edition: String) async {
+        guard let quran = try? await AppData.shared.quran() else { return }
+        // The app's own translation until the picked one is here (it may have to be downloaded).
+        let own = DailyAyah.edition(language)
+        if shown == nil || Editions.bundledIDs.contains(edition), let text = await DailyAyah.text(pick, language), edition != own {
+            show(pick, text, own, quran)
+        }
+        if let text = await DailyAyah.text(pick, edition: edition) {
+            show(pick, text, edition, quran)
+        } else if let text = await DailyAyah.text(pick, language) {
+            show(pick, text, own, quran)
+        }
+    }
+
+    private func show(_ pick: DailyAyah.Pick, _ meaning: String, _ edition: String, _ quran: QuranText) {
+        let code = edition.split(separator: ".").first.map { $0.lowercased() } ?? ""
+        let script: HomeParagraph.Script = code == "ur" ? .urdu : rtlLanguages.contains(code) ? .rightToLeft : .latin
+        let name = language == .urdu ? SurahNames.urdu[pick.surah] : quran.surah(pick.surah).englishName
+        withAnimation(.smooth(duration: 0.35)) {
+            shown = Shown(arabic: quran.ayahs[pick.index].withoutBismillah, meaning: meaning, script: script, surah: name)
         }
     }
 }

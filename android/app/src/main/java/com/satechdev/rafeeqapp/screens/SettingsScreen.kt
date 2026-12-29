@@ -97,8 +97,6 @@ fun SettingsScreen(onBack: () -> Unit) {
             Row(Glyph.Explore, tr(R.string.location), locationLabel()) { Analytics.event("settings_location_screen_opened"); showLocationSheet(nav) },
             Row(Glyph.Palette, tr(R.string.appTheme), themeLabel(Settings.themeMode)) { Analytics.event("settings_theme_screen_opened"); showThemeSheet(scope, switchTheme) },
             Row(Glyph.Apps, tr(R.string.tabBarStyle), tr(if (HomeLayout.tabIconsOnly) R.string.tabBarIconsOnly else R.string.tabBarLabels)) { showTabBarSheet(scope) },
-            Row(Glyph.Search, tr(R.string.searchPlace), tr(searchPlaceLabel(HomeLayout.searchPlace))) { showSearchPlaceSheet(scope) },
-            Row(Glyph.Tune, tr(R.string.customizeHome), tr(R.string.customizeHomeSubtitle)) { nav.push(Route.CustomizeHome) },
             Row(Glyph.Vibration, tr(R.string.haptics), tr(R.string.hapticsSubtitle), switch = com.satechdev.rafeeqapp.data.Haptics.on) {
                 com.satechdev.rafeeqapp.data.Haptics.set(!com.satechdev.rafeeqapp.data.Haptics.on)
             },
@@ -251,52 +249,6 @@ fun PrayerAdvancedScreen() {
     }
 }
 
-/** Settings › Customize Home: a switch for each part of Home. The dates at the top always show; Explore keeps at least three items. */
-@Composable
-fun CustomizeHomeScreen() {
-    val explore = exploreCatalog()
-    val ids = explore.map { it.id }
-    val atLeast = tr(R.string.homeExploreMin)
-    @Composable
-    fun Heading(text: String, first: Boolean = false, note: String? = null) {
-        Column {
-            if (!first) Spacer(Modifier.height(16.dp))
-            SectionTitle(text)
-            if (note != null) {
-                Spacer(Modifier.height(4.dp))
-                Txt(note, style(13.sp, palette.subtitle))
-            }
-            Spacer(Modifier.height(4.dp))
-        }
-    }
-    PushedScreen(tr(R.string.customizeHome)) {
-        // Why some choices can't be changed.
-        item(key = "note") {
-            LockedNote(tr(R.string.customizeHomeNote))
-            Spacer(Modifier.height(4.dp))
-        }
-        item(key = "countdown-title") { Heading(tr(R.string.homeLayoutCountdown), first = true) }
-        item(key = "countdown") {
-            // Shown or hidden here; big or slim from a tap on it on Home.
-            SettingsCard(Glyph.Clock, tr(R.string.homeShowCountdown), tr(R.string.homeShowCountdownSubtitle), switch = HomeLayout.countdown) { HomeLayout.countdown = !HomeLayout.countdown }
-        }
-        item(key = "cards-title") { Heading(tr(R.string.homeLayoutCards)) }
-        item(key = "prayer") { SettingsCard(Glyph.Mosque, tr(R.string.homePrayerCard), tr(R.string.homePrayerCardSubtitle), switch = HomeLayout.prayerCard) { HomeLayout.prayerCard = !HomeLayout.prayerCard } }
-        item(key = "today") { SettingsCard(Glyph.Twilight, tr(R.string.homeToday), tr(R.string.homeTodaySubtitle), switch = HomeLayout.today) { HomeLayout.today = !HomeLayout.today } }
-        item(key = "dailyAyah") { SettingsCard(Glyph.QuranSolid, tr(R.string.dailyAyah), tr(R.string.dailyAyahSubtitle), switch = HomeLayout.dailyAyah) { HomeLayout.dailyAyah = !HomeLayout.dailyAyah } }
-        item(key = "share") { SettingsCard(Glyph.Share, tr(R.string.homeShareRafeeq), tr(R.string.homeShareSubtitle), switch = HomeLayout.share) { HomeLayout.share = !HomeLayout.share } }
-        item(key = "explore-title") { Heading(tr(R.string.homeExplore), note = atLeast) }
-        explore.forEach { entry ->
-            item(key = "explore-${entry.id}") {
-                val on = HomeLayout.shows(entry.id)
-                SettingsCard(entry.icon, tr(entry.label), switch = on) {
-                    if (!HomeLayout.setExplore(entry.id, !on, ids)) Toast.show(atLeast)
-                }
-            }
-        }
-    }
-}
-
 /** A note on why a choice can't be changed, an info mark beside it. */
 @Composable
 fun LockedNote(text: String) {
@@ -312,9 +264,9 @@ fun LockedNote(text: String) {
 }
 
 /**
- * Customize Today (a long press on Home's Today, then Customize): which times Today lists.
- * The five prayers always show, their switches on and dimmed; sunrise, noon, sunset,
- * Tahajjud, and Suhoor and Iftar (in Ramadan only) can be turned on and off.
+ * Customize Today (a long press on Home's prayer card): which times the card lists. The five prayers always show, their switches on and
+ * dimmed; sunrise, noon, sunset, Tahajjud, and Suhoor and Iftar (in Ramadan only) can be turned
+ * on and off.
  */
 @Composable
 fun CustomizeTodayScreen() {

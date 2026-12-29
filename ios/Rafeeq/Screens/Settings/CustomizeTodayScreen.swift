@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Customize Today (a long press on Home's Today, then Customize): which times Today lists.
-/// The five prayers always show, their switches on and dimmed; sunrise, noon, sunset,
-/// Tahajjud, and Suhoor and Iftar (in Ramadan only) can be turned on and off.
+/// Customize Today (a long press on Home's prayer card, then Customize): which times the card
+/// lists. The five prayers always show, their
+/// switches on and dimmed; sunrise, noon, sunset, Tahajjud, and Suhoor and Iftar (in Ramadan
+/// only) can be turned on and off.
 struct CustomizeTodayScreen: View {
     var body: some View {
         let layout = HomeLayout.shared

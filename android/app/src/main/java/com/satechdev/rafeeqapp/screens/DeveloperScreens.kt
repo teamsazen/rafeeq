@@ -71,7 +71,6 @@ fun DeveloperPanelScreen() {
         item(key = "flagsTitle") { Box(Modifier.padding(start = 4.dp, top = 12.dp)) { SectionTitle("One-time flags") } }
         item(key = "flag-onboarding") { FlagCard("Onboarding Done", ONBOARDING_DONE) }
         item(key = "flag-note") { FlagCard("First-Launch Note Seen", FIRST_NOTE_SEEN) }
-        item(key = "flag-tip") { FlagCard("Countdown Tip Seen", TIP_SEEN) }
     }
 }
 

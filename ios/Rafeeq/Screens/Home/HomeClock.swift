@@ -7,18 +7,24 @@ import SwiftUI
 @MainActor @Observable
 final class HomeClock {
     private(set) var now = LocalDateTime.now()
+    /// The day, changing only at midnight, for what needn't be drawn again every second.
+    private(set) var today = LocalDate.today()
     /// Whether the last change was a one-second tick, which the countdown rolls to; catching
     /// up after a rest jumps straight there instead of rolling through the gap.
     private(set) var ticked = false
 
     func run() async {
-        ticked = false
-        now = .now()
+        tick(rolling: false)
         while !Task.isCancelled {
             let ms = Int(Date().timeIntervalSince1970 * 1000) % 1000
             try? await Task.sleep(for: .milliseconds(1000 - ms + 15), tolerance: .milliseconds(5))
-            ticked = true
-            now = .now()
+            tick(rolling: true)
         }
+    }
+
+    private func tick(rolling: Bool) {
+        if ticked != rolling { ticked = rolling }
+        now = .now()
+        if today != now.date { today = now.date }
     }
 }

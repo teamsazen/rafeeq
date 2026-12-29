@@ -32,12 +32,8 @@
     <string name="arabicFontSize">عربی فونٹ کا سائز</string>
     <string name="arabicLabel">عربی</string>
     <string name="arabicText">عربی متن</string>
-    <string name="asmaPicture">اسماء الحسنیٰ کی تصویر</string>
     <string name="asmaulhusna">اسماء الحسنی</string>
-    <string name="asmaulhusnaExplanation">وضاحت</string>
-    <string name="asmaulhusnaMeaning">معنی</string>
     <string name="asmaulhusnaSubtitle">اللہ کے 99 نام</string>
-    <string name="asmaTitle">۹۹ نام</string>
     <string name="asmaTabFavourites">پسندیدہ</string>
     <string name="asmaSearchHint">نام، معنی یا نمبر</string>
     <string name="asmaNoResults">کوئی نام نہیں ملا</string>
@@ -169,7 +165,6 @@
     <string name="hijriNone">کوئی نہیں</string>
     <string name="hijriPlus1Day">ایک دن آگے (+1)</string>
     <string name="hijriPlus2Days">دو دن آگے (+2)</string>
-    <string name="homeAdFreeMessage">رفیق ایک اشتہارات سے پاک اسلامی ایپ ہے۔ ثواب کمانے اور پوری امت کو فائدہ پہنچانے کے لیے اسے اپنے دوستوں اور خاندان کے ساتھ شیئر کریں۔</string>
     <string name="homeAllahsNames">اللہ ﷻ</string>
     <string name="homeAyahPicture">آیت کی تصویر</string>
     <string name="homeCalendar">کیلنڈر</string>
@@ -183,7 +178,6 @@
     <string name="homeNewLook">نیا انداز</string>
     <string name="homeNoon">نصف النہار</string>
     <string name="homeSahih">صحیح</string>
-    <string name="homeShareNow">ابھی شیئر کریں</string>
     <string name="homeShareRafeeq">رفیق شیئر کریں</string>
     <string name="homeSuhurEnd">سحری کا اختتام</string>
     <string name="homeSunset">غروب آفتاب</string>
@@ -192,8 +186,6 @@
     <string name="iftar">افطار</string>
     <string name="imageLoadError">تصویر لوڈ نہیں ہو سکی</string>
     <string name="includeArabicAyah">تصویر میں عربی آیت شامل کریں</string>
-    <string name="includeArabicName">تصویر میں اللہ کا عربی نام شامل کریں</string>
-    <string name="includeNameMeaning">تصویر میں نام کا معنی شامل کریں</string>
     <string name="includeTranslation">تصویر میں منتخب ترجمہ شامل کریں</string>
     <string name="installNow">ابھی انسٹال کریں</string>
     <string name="jumpToAyah">آیت پر جائیں</string>
@@ -261,7 +253,7 @@
     <string name="onboardingThemeSubtitle">ایک تھیم منتخب کریں جو آپ کے انداز کے مطابق ہو</string>
     <string name="onboardingWelcomeDescription">آپ کی روزمرہ روحانی ضروریات کے لیے مکمل اسلامی ساتھی</string>
     <string name="onboardingWelcomeTitle">آپ کے روزمرہ کے اسلامی ساتھی</string>
-    <string name="oneShawwal">۱ شوال</string>
+    <string name="oneShawwal">1 شوال</string>
     <string name="openSettings">ترتیبات کھولیں</string>
     <string name="otherAppsSubtitle">گوگل پلے پر دیکھیں</string>
     <string name="paused">تلاوت رکی ہوئی ہے</string>
@@ -371,7 +363,6 @@
     <string name="shareThisApp">اس ایپ کو شیئر کریں</string>
     <string name="shareThisAppSubtitle">رفیق ایپ کو دوستوں اور گھر والوں کے ساتھ شیئر کریں</string>
     <string name="showArabic">عربی دکھائیں</string>
-    <string name="showMeaning">معنی دکھائیں</string>
     <string name="showTranslation">ترجمہ دکھائیں</string>
     <string name="showTransliteration">تلفظ دکھائیں</string>
     <string name="showTransliterationSubtitle">عربی کے نیچے صوتی لائن دکھائیں۔</string>
@@ -427,7 +418,7 @@
     <string name="takbeerText">اللہ اکبر</string>
     <string name="tapToExpand">تفصیل کے لیے ٹیپ کریں</string>
     <string name="tapToView">دیکھنے کے لیے ٹیپ کریں</string>
-    <string name="tenDhulHijjah">۱۰ ذوالحجہ</string>
+    <string name="tenDhulHijjah">10 ذوالحجہ</string>
     <string name="termsAndConditions">شرائط و ضوابط</string>
     <string name="termsAndConditionsSubtitle">رفیق اور اس کے مواد کا استعمال</string>
     <string name="testNotification">اطلاع ٹیسٹ کریں</string>
@@ -503,15 +494,8 @@
     <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
     <string name="firstNoteBegin">شروع کریں</string>
     <string name="reportMistake">غلطی کی اطلاع دیں</string>
-    <string name="countdownRamadan">رمضان المبارک کی آمد میں</string>
-    <string name="countdownEidUlFitr">عید الفطر میں</string>
-    <string name="countdownEidUlAdha">عید الاضحیٰ میں</string>
     <string name="greetRamadan">رمضان مبارک</string>
     <string name="greetEid">عید مبارک</string>
-    <string name="countdownDays">دن</string>
-    <string name="countdownHours">گھنٹے</string>
-    <string name="countdownMinutes">منٹ</string>
-    <string name="countdownSeconds">سیکنڈ</string>
     <string name="ourAppsSubtitle">سیزن کی ایپس اور گیمز</string>
-    <string name="ramadanBadge">رمضان ۲۰۲۷</string>
+    <string name="ramadanBadge">رمضان 2027</string>
 </resources>

@@ -1,16 +1,17 @@
 import SwiftUI
 
-/// Explore's items, in order: the id (also its title's key) and icon. Customize Home lists
-/// the same ones. Qibla is left out: it has its own tab, as the Qur'an does (kept for being the main one).
+/// Explore's items, in the order they come until they are moved: the id (also its title's key)
+/// and the icon the sidebar shows. Qibla is left out: it has its own tab, as the Qur'an does
+/// (kept for being the main one).
 @MainActor func exploreCatalog() -> [(id: String, icon: SettingsIcon.Kind)] {
     [
         ("quran", .glyph(.quranSolid)),
-        ("prayerTimes", .symbol("clock.fill")),
+        ("sixteenLineQuran", .glyph(.quranBookSolid)),
         ("dailyPrayerLabel", .glyph(.mosque)),
         ("homeCalendar", .symbol("calendar")),
         ("homeAllahsNames", .glyph(.allahSolid)),
+        ("prayerTimes", .symbol("clock.fill")),
         ("homeAyahPicture", .symbol("photo.on.rectangle.angled")),
-        ("sixteenLineQuran", .glyph(.quranBookSolid)),
     ]
 }
 
@@ -19,5 +20,18 @@ func exploreTitleKey(_ id: String) -> String {
     switch id {
     case "homeAllahsNames": "asmaulhusna"
     default: id
+    }
+}
+
+/// The page an Explore item opens; nil for the Qur'an, which is a tab.
+func exploreRoute(_ id: String) -> Route? {
+    switch id {
+    case "quran": nil
+    case "prayerTimes": .prayerTimes
+    case "dailyPrayerLabel": .namaz(tab: 0)
+    case "homeCalendar": .hijriCalendar
+    case "homeAllahsNames": .asmaList
+    case "homeAyahPicture": .ayahPicture(surah: nil, ayah: nil)
+    default: .sixteenLine
     }
 }

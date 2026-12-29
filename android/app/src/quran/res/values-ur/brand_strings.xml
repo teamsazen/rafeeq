@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="appTitle">قرآن</string>
+    <string name="cardAppLine">قبلہ اور نماز کے اوقات</string>
     <string name="onboardingAppName">قرآن</string>
     <string name="enableRemindersMessage">اس ایپ کے لیے اطلاعات بند ہیں۔ یاددہانی تب تک نہیں آئیں گی جب تک آپ انہیں اجازت نہ دیں۔</string>
     <string name="enableRemindersSteps">\"ترتیبات کھولیں\" کو دبائیں، پھر اس ایپ کے لیے اطلاعات فعال کریں۔</string>
     <string name="exactAlarmMessage">\'الارم اور یاددہانی\' کی اجازت نہ ہونے کی وجہ سے یہ ایپ نماز کے ٹھیک وقت پر یاددہانی نہیں دے سکتی۔ اطلاعات دیر سے آ سکتی ہیں۔</string>
     <string name="exactAlarmSteps">«ترتیبات کھولیں» دبائیں، «الارم اور یاددہانی» تلاش کریں، اور اس ایپ کے لیے اسے فعال کریں۔</string>
     <string name="exitAppConfirmation">کیا آپ واقعی ایپ سے باہر نکلنا چاہتے ہیں؟</string>
-    <string name="homeAdFreeMessage">یہ ایک اشتہارات سے پاک اسلامی ایپ ہے۔ ثواب کمانے اور پوری امت کو فائدہ پہنچانے کے لیے اسے اپنے دوستوں اور خاندان کے ساتھ شیئر کریں۔</string>
     <string name="homeShareRafeeq">ایپ شیئر کریں</string>
-    <string name="homeShareSubtitle">یہ ایپ دوسروں سے شیئر کرنے کا کارڈ</string>
     <string name="licensesIntro">یہ ایپ ان اوپن سورس پیکجز پر بنی ہے۔ انہیں بنانے والے سب لوگوں کا شکریہ۔</string>
     <string name="licensesSubtitle">اس ایپ میں استعمال ہونے والے اوپن سورس پیکجز</string>
     <string name="onboardingNotificationsDescription">نماز نہ بھولیں۔ ایپ نماز کے وقت نرمی سے آپ کو یاد دہانی کرا سکتی ہے۔</string>

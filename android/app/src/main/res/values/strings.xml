@@ -32,12 +32,8 @@
     <string name="arabicFontSize">Arabic Font Size</string>
     <string name="arabicLabel">Arabic</string>
     <string name="arabicText">Arabic Text</string>
-    <string name="asmaPicture">Asma\'ul Husna Picture</string>
     <string name="asmaulhusna">Asma\'ul Husna</string>
-    <string name="asmaulhusnaExplanation">Explanation</string>
-    <string name="asmaulhusnaMeaning">Meaning</string>
     <string name="asmaulhusnaSubtitle">99 Names of Allah</string>
-    <string name="asmaTitle">99 Names</string>
     <string name="asmaTabFavourites">Favourites</string>
     <string name="asmaSearchHint">Name, meaning or number</string>
     <string name="asmaNoResults">No matching names</string>
@@ -169,7 +165,6 @@
     <string name="hijriNone">None</string>
     <string name="hijriPlus1Day">One Day Ahead (+1)</string>
     <string name="hijriPlus2Days">Two Days Ahead (+2)</string>
-    <string name="homeAdFreeMessage">Rafeeq is an ad-free Islamic app. Share it with your friends and family to earn hasanah and benefit the whole ummah.</string>
     <string name="homeAllahsNames">Allah ﷻ</string>
     <string name="homeAyahPicture">Ayah Picture</string>
     <string name="homeCalendar">Calendar</string>
@@ -183,7 +178,6 @@
     <string name="homeNewLook">New Look</string>
     <string name="homeNoon">Noon</string>
     <string name="homeSahih">Sahih</string>
-    <string name="homeShareNow">Share Now</string>
     <string name="homeShareRafeeq">Share Rafeeq</string>
     <string name="homeSuhurEnd">Suhur End</string>
     <string name="homeSunset">Sunset</string>
@@ -192,8 +186,6 @@
     <string name="iftar">Iftar</string>
     <string name="imageLoadError">Unable to load image</string>
     <string name="includeArabicAyah">Include the Arabic Ayah in the picture</string>
-    <string name="includeArabicName">Include Allah\'s Arabic name in the picture</string>
-    <string name="includeNameMeaning">Include the name meaning in the picture</string>
     <string name="includeTranslation">Include the selected translation in the picture</string>
     <string name="installNow">Install Now</string>
     <string name="jumpToAyah">Jump To Ayah</string>
@@ -371,7 +363,6 @@
     <string name="shareThisApp">Share this app</string>
     <string name="shareThisAppSubtitle">Share Rafeeq with friends and family</string>
     <string name="showArabic">Show Arabic</string>
-    <string name="showMeaning">Show Meaning</string>
     <string name="showTranslation">Show Translation</string>
     <string name="showTransliteration">Show Transliteration</string>
     <string name="showTransliterationSubtitle">Show phonetic line under Arabic.</string>
@@ -504,15 +495,8 @@
     <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
     <string name="firstNoteBegin">Begin</string>
     <string name="reportMistake">Report a mistake</string>
-    <string name="countdownRamadan">Ramadan begins in</string>
-    <string name="countdownEidUlFitr">Eid ul-Fitr in</string>
-    <string name="countdownEidUlAdha">Eid ul-Adha in</string>
     <string name="greetRamadan">Ramadan Mubarak</string>
     <string name="greetEid">Eid Mubarak</string>
-    <string name="countdownDays">Days</string>
-    <string name="countdownHours">Hours</string>
-    <string name="countdownMinutes">Min</string>
-    <string name="countdownSeconds">Sec</string>
     <string name="ourAppsSubtitle">Apps and games by Sazen</string>
     <string name="ramadanBadge">RAMADAN 2027</string>
 </resources>

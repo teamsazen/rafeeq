@@ -54,7 +54,7 @@ struct HomeHitRow: View {
             }
         case .name(let n):
             HomeHitButton(icon: .allahSolid, title: n.transliteration, subtitle: n.meaning(urdu: urdu), trailing: localNumber(n.number)) {
-                go.push(.asmaDetail(refs: [n.ref], index: 0))
+                go.push(.asmaDetail(refs: AsmaName.allRefs, index: n.number - 1))
             }
         case .verse(let index, let field):
             if let quran, index < quran.ayahs.count {

@@ -137,20 +137,6 @@ fun showTabBarSheet(scope: CoroutineScope) = Sheets.show {
     }
 }
 
-/** Where Home's search is: the floating button, an icon in the top bar, or a search bar. */
-fun showSearchPlaceSheet(scope: CoroutineScope) = Sheets.show {
-    Options(Glyph.Search, tr(R.string.searchPlace), listOf("floating", "appBar", "field"), HomeLayout.searchPlace, { tr(searchPlaceLabel(it)) }) {
-        HomeLayout.searchPlace = it
-        scope.launch { delay(SETTLE_MS); Sheets.close() }
-    }
-}
-
-fun searchPlaceLabel(place: String) = when (place) {
-    "appBar" -> R.string.searchPlaceAppBar
-    "field" -> R.string.searchPlaceField
-    else -> R.string.searchPlaceFloating
-}
-
 /** The sheet's heading: an icon in a soft circle, then the title. */
 @Composable
 internal fun SheetHeading(icon: Glyph, title: String) {

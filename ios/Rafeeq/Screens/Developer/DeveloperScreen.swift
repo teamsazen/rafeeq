@@ -69,8 +69,6 @@ struct DeveloperScreen: View {
             Section {
                 DeveloperFlagToggle("Onboarding Done", key: onboardingDone)
                 DeveloperFlagToggle("First-Launch Note Seen", key: firstNoteSeenKey)
-                // CountdownTip.swift keeps this key private.
-                DeveloperFlagToggle("Countdown Tip Seen", key: "homeCountdownTipSeen.v1")
             } header: {
                 Text("One-Time Flags")
             } footer: {

@@ -118,7 +118,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /*
- * The app-wide search. A floating button on Home grows, like a drop of
+ * The app-wide search. Its button on Home grows, like a drop of
  * liquid, into the search screen, which finds everything the app holds:
  * screens, tabs and settings, prayer times, surahs, juz and ayah numbers,
  * Allah's and the Prophet's names, and ayahs by their Arabic, English, Urdu
@@ -154,7 +154,7 @@ private class AppEntry(val title: Both, val where: Both, val icon: Glyph, val ke
 /** Everything in the app a person might look for. Add every new feature here. */
 private fun appEntries(): List<AppEntry> = listOfNotNull(
     // Tabs
-    AppEntry(Both("Home", "ہوم"), Both("Tab", "ٹیب"), Glyph.Mosque, "home rafeeq countdown ramadan eid main ہوم") { tab(0) },
+    AppEntry(Both("Home", "ہوم"), Both("Tab", "ٹیب"), Glyph.Mosque, "home rafeeq countdown ramadan eid events main ہوم") { tab(0) },
     AppEntry(Both("Qur'an", "قرآن"), Both("Tab", "ٹیب"), Glyph.QuranSolid, "quran koran surah juz para read tilawat قرآن سورت پارہ") { tab(1) },
     AppEntry(Both("Qibla", "قبلہ"), Both("Tab", "ٹیب"), Glyph.KaabaSolid, "qibla kaaba kabah direction compass قبلہ کعبہ") { tab(2) },
     AppEntry(Both("How to use the compass", "کمپاس کیسے استعمال کریں"), Both("Qibla", "قبلہ"), Glyph.KaabaSolid, "compass calibrate calibration figure 8 eight accuracy wrong direction qibla guide help info کمپاس درست سمت قبلہ رہنمائی") { tab(2); showQiblaGuide() },
@@ -168,10 +168,10 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Eid ul-Adha", "عید الاضحیٰ"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah eid ul adha bakra eid qurbani tashreeq نماز عید الاضحی قربانی") { push(Route.Namaz(3)) },
     AppEntry(Both("Complete Namaz Guide", "مکمل نماز گائیڈ"), Both("Namaz", "نماز"), Glyph.MenuBook, "namaz guide how to pray method tashahhud darood sana نماز کا طریقہ") { push(Route.NamazGuide) },
     AppEntry(Both("Wudu", "وضو"), Both("Namaz", "نماز"), Glyph.MenuBook, "wudu wuzu ablution وضو") { push(Route.Wudu) },
-    AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month کیلنڈر ہجری") { push(Route.HijriCalendar) },
-    AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 اسماء الحسنی اللہ") { push(Route.AsmaList) },
+    AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year کیلنڈر ہجری") { push(Route.HijriCalendar) },
+    AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 favourite favorite references hadith tirmidhi اسماء الحسنی اللہ پسندیدہ حوالہ") { push(Route.AsmaList) },
     AppEntry(Both("Ayah picture", "آیت کی تصویر"), Both("Explore", "دریافت کریں"), Glyph.PhotoOnRectangle, "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن") { push(Route.AyahPicture()) },
-    AppEntry(Both("16 Line Quran", "16 سطری قرآن"), Both("Explore", "دریافت کریں"), Glyph.QuranBookSolid, "16 line quran hafizi mushaf page sixteen سطری") { push(Route.SixteenLine) },
+    AppEntry(Both("16 Line Quran", "16 سطری قرآن"), Both("Explore", "دریافت کریں"), Glyph.QuranBookSolid, "16 line quran hafizi mushaf page sixteen continue reading last read سطری پڑھنا جاری") { push(Route.SixteenLine) },
     AppEntry(Both("Prayer Times & More", "نماز کے اوقات اور مزید"), Both("Prayer", "نماز"), Glyph.AccessTime, "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar اوقات") { push(Route.PrayerTimes) },
     // Settings
     AppEntry(Both("Language", "زبان"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Translate, "language english urdu زبان اردو") { showLanguageSheet(scope) },
@@ -179,9 +179,8 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("App theme", "ایپ تھیم"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Palette, "theme dark light mode night تھیم") { showThemeSheet(scope, switchTheme) },
     AppEntry(Both("Bottom bar", "نیچے کی پٹی"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Apps, "bottom bar tab bar tabs icons names labels navigation نیچے ٹیب") { showTabBarSheet(scope) },
     AppEntry(Both("Haptics", "ہیپٹکس"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Vibration, "haptics haptic vibration vibrate feedback tap buzz ہیپٹکس تھرتھراہٹ وائبریشن") { tab(3) },
-    AppEntry(Both("Search button", "تلاش کا بٹن"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Search, "search button floating top bar search bar where place تلاش بٹن") { showSearchPlaceSheet(scope) },
-    AppEntry(Both("Customize Home", "ہوم اپنی مرضی کا"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Tune, "customize home layout countdown explore cards hide show ترتیب") { push(Route.CustomizeHome) },
-    AppEntry(Both("Customize Today", "آج کو ترتیب دیں"), Both("Home › Today", "ہوم › آج"), Glyph.Tune, "customize today times sunrise noon sunset tahajjud suhoor sehri iftar show hide آج طلوع غروب تہجد سحری افطار") { push(Route.CustomizeToday) },
+    AppEntry(Both("Arrange Explore", "دریافت کی ترتیب"), Both("Home › Hold a card, then drag it", "ہوم › کارڈ دبا کر رکھیں، پھر کھینچیں"), Glyph.Apps, "arrange rearrange reorder swap move explore cards customize home layout order ہوم ترتیب دریافت کارڈ") { tab(0) },
+    AppEntry(Both("Customize Today", "آج کو ترتیب دیں"), Both("Home › Prayer card", "ہوم › نماز کارڈ"), Glyph.Tune, "customize today times sunrise noon sunset tahajjud suhoor sehri iftar show hide آج طلوع غروب تہجد سحری افطار") { push(Route.CustomizeToday) },
     AppEntry(Both("Calculation method", "حساب کا طریقہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Clock, "calculation method karachi isna mwl umm al qura حساب") { push(Route.CalculationMethod) },
     AppEntry(Both("Juristic method", "فقہی طریقہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Layers, "juristic method hanafi shafi asr fiqh فقہی حنفی") { showJuristicSheet(scope) },
     AppEntry(Both("High latitude rule", "اعلی عرض البلد کا قاعدہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Public, "high latitude rule angle seventh night") { showHighLatitudeSheet(scope) },
@@ -190,6 +189,7 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Time format", "وقت کا فارمیٹ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Schedule, "time format 12 24 hour clock وقت") { showTimeFormatSheet(scope) },
     AppEntry(Both("Advanced options", "ایڈوانس آپشنز"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Tune, "advanced options prayer calculation juristic high latitude ایڈوانس") { push(Route.PrayerAdvanced) },
     AppEntry(Both("Notifications", "اطلاعات"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Notifications, "notification azan adhan alarm reminder sound اذان اطلاع") { push(Route.NotificationSettings) },
+    AppEntry(Both("Name of the Day", "آج کا نام"), Both("Home", "ہوم"), Glyph.AllahSolid, "name of the day daily allah asma ul husna today روزانہ نام اللہ اسماء الحسنی") { tab(0); NameOfDay.request() },
     AppEntry(Both("Ayah of the Day", "آج کی آیت"), Both("Home", "ہوم"), Glyph.QuranSolid, "daily ayah verse of the day random quote translation روزانہ آیت ترجمہ") { tab(0); DailyAyah.request() },
     AppEntry(Both("Ayah of the Day notification", "آج کی آیت کی اطلاع"), Both("Settings › Notifications", "ترتیبات › اطلاعات"), Glyph.Notifications, "daily ayah notification 9 am morning reminder verse روزانہ آیت اطلاع صبح") { push(Route.NotificationSettings) },
     AppEntry(Both("Quran view settings", "قرآن کی ترتیبات"), Both("Settings › Qur'an", "ترتیبات › قرآن"), Glyph.FormatSize, "quran settings font size arabic translation transliteration view") { push(Route.QuranSettings) },
@@ -251,50 +251,12 @@ private sealed interface AyahPlace {
 
 private class ResultSection(val title: Both, val hits: List<Hit>, val total: Int = hits.size)
 
-/** Open search, and where its floating button sits (it grows from there). */
-/** Opens search, fresh, grown from [SearchUi.origin]; the first time also ends the floating button's "new" note. */
+/** Opens search, fresh, grown from [SearchUi.origin]. */
 fun openAppSearch() {
-    Settings.setFlag("appSearchDiscovered")
     Analytics.event("search_opened")
     SearchUi.away = null
     SearchUi.query = ""
     SearchUi.open = true
-}
-
-/** Search as an icon in Home's top bar. */
-@Composable
-fun SearchBarIcon(ink: Color) {
-    Box(
-        Modifier
-            .size(44.dp)
-            .onGloballyPositioned { SearchUi.origin = it.boundsInRoot() }
-            .pressable(::openAppSearch, scale = .9f)
-            .semantics { contentDescription = if (Settings.language.rtl) "تلاش" else "Search" },
-        contentAlignment = Alignment.Center,
-    ) { AppIcon(Glyph.Search, ink, 23.dp) }
-}
-
-/** Search as a bar at the top of Home: a tap opens the search screen (and only then the keyboard). */
-@Composable
-fun HomeSearchField(modifier: Modifier = Modifier) {
-    val p = palette
-    val urdu = Settings.language.rtl
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .onGloballyPositioned { SearchUi.origin = it.boundsInRoot() }
-            .pressable(::openAppSearch, scale = .98f)
-            .semantics { contentDescription = if (urdu) "تلاش" else "Search" }
-            .clip(RoundedCornerShape(24.dp))
-            .background(p.card)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AppIcon(Glyph.Search, p.subtitle, 20.dp)
-        Spacer(Modifier.width(10.dp))
-        Txt(if (urdu) "قرآن، سورت، نماز، ترتیبات…" else "Quran, surah, prayer, settings…", style(15.sp, p.subtitle), maxLines = 1)
-    }
 }
 
 object SearchUi {
@@ -317,92 +279,8 @@ object SearchUi {
     }
 }
 
-/** The floating search button on Home. */
-@Composable
-fun SearchFab(modifier: Modifier = Modifier) {
-    val p = palette
-    val urdu = Settings.language.rtl
-    val still = reducedMotion()
-    var discovered by remember { mutableStateOf(Settings.flag("appSearchDiscovered")) }
-    val intro = remember { Animatable(0f) }
-    var characters by remember { mutableStateOf(0) }
-    val message = when {
-        BuildConfig.QURAN -> if (urdu) "ایپ میں کچھ بھی تلاش کریں" else "Find anything in the app"
-        else -> if (urdu) "رفیق میں کچھ بھی تلاش کریں" else "Find anything in Rafeeq"
-    }
-    LaunchedEffect(discovered, message, still) {
-        intro.snapTo(0f)
-        characters = 0
-        if (!discovered) {
-            delay(1000)
-            if (still) {
-                characters = message.length
-                intro.snapTo(1f)
-            } else {
-                intro.animateTo(1f, tween(260, easing = AppMotion.easeOut))
-                // Reveal whole Urdu words to preserve the connected letter forms.
-                for (end in 1..message.length) {
-                    if (!urdu || end == message.length || message[end] == ' ') {
-                        characters = end
-                        delay(if (urdu) 140 else 35)
-                    }
-                }
-            }
-        }
-    }
-    val openSearch = {
-        discovered = true
-        openAppSearch()
-    }
-    Column(modifier, horizontalAlignment = Alignment.End) {
-        if (!discovered && intro.value > 0f && !SearchUi.open) {
-            Column(
-                Modifier.widthIn(max = 280.dp)
-                    .graphicsLayer {
-                        alpha = intro.value
-                        scaleX = if (still) 1f else .95f + .05f * intro.value
-                        scaleY = scaleX
-                        translationY = if (still) 0f else (1f - intro.value) * 8.dp.toPx()
-                    }
-                    .pressable(openSearch)
-                    .semantics(mergeDescendants = true) { contentDescription = message },
-                horizontalAlignment = Alignment.End,
-            ) {
-                Column(
-                    Modifier.shadow(8.dp, RoundedCornerShape(16.dp))
-                        .clip(RoundedCornerShape(16.dp)).background(p.card)
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Txt(if (BuildConfig.QURAN) (if (urdu) "نیا" else "NEW") else if (urdu) "رفیق میں نیا" else "NEW IN RAFEEQ", style(11.sp, p.accent, FontWeight.SemiBold))
-                    Box(Modifier.clearAndSetSemantics { }) {
-                        // Reserve the final text size so typing never moves the bubble.
-                        Txt(message, style(15.sp, Color.Transparent))
-                        Txt(message.take(characters), style(15.sp, p.title))
-                    }
-                }
-                Box(Modifier.padding(end = 22.dp).size(12.dp)
-                    .graphicsLayer { translationY = -6.dp.toPx() }
-                    .rotate(45f).background(p.card))
-                Spacer(Modifier.height(2.dp))
-            }
-        }
-        Box(
-            Modifier
-                .size(58.dp)
-                .onGloballyPositioned { SearchUi.origin = it.boundsInRoot() }
-                .graphicsLayer { alpha = if (SearchUi.open) 0f else 1f }
-                .pressable(openSearch, scale = .9f)
-                .semantics { contentDescription = if (urdu) "تلاش" else "Search" }
-                .clip(RoundedCornerShape(20.dp))
-                .background(p.accent),
-            contentAlignment = Alignment.Center,
-        ) { AppIcon(Glyph.Search, p.checkForeground, 26.dp) }
-    }
-}
-
 /**
- * The search, grown from the floating button: its rounded square stretches
+ * The search, grown from its round button on Home: the button stretches
  * to the whole screen on a soft spring, its corners melt away, its colour
  * turns into the page, and the search field and results fade in. Closing
  * shrinks it back into the button.
@@ -412,6 +290,7 @@ fun SearchOverlay() {
     val p = palette
     val still = reducedMotion()
     val nav = LocalNavigator.current
+    val button = homeCardColor
     val grow = remember { Animatable(0f) }
     LaunchedEffect(SearchUi.open) {
         if (SearchUi.instant) {
@@ -440,7 +319,7 @@ fun SearchOverlay() {
                 .fillMaxSize()
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .graphicsLayer {
-                    // From the button's square to the screen.
+                    // From the button to the screen.
                     val from = o ?: Rect(size.width / 2 - 1, size.height - 200f, size.width / 2 + 1, size.height - 198f)
                     val left = from.left * (1 - t)
                     val top = from.top * (1 - t)
@@ -451,10 +330,10 @@ fun SearchOverlay() {
                     scaleX = ((right - left) / size.width).coerceAtLeast(.001f)
                     scaleY = ((bottom - top) / size.height).coerceAtLeast(.001f)
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
-                    shape = RoundedCornerShape(20.dp.toPx() * (1 - t).coerceIn(0f, 1f) / scaleX.coerceAtLeast(.05f))
+                    shape = RoundedCornerShape(22.dp.toPx() * (1 - t).coerceIn(0f, 1f) / scaleX.coerceAtLeast(.05f))
                     clip = true
                 }
-                .background(lerp(p.accent, p.background, (t * 1.8f).coerceIn(0f, 1f))),
+                .background(lerp(button, p.background, (t * 1.8f).coerceIn(0f, 1f))),
         )
         val shown = ((t - .45f) / .45f).coerceIn(0f, 1f)
         if (shown > 0f) {
@@ -705,8 +584,6 @@ private fun surahNameAndAyah(q: String, quran: QuranText?): QuranNumberQuery? {
 
 /** The sections a search by numbers finds, most exact first. */
 private fun quranNumberSections(query: QuranNumberQuery, quran: QuranText): List<ResultSection> {
-    val ur = com.satechdev.rafeeqapp.data.AppLanguage.Urdu
-    fun u(n: Int) = localNumber(n, ur)
     // Each juz's ayahs, as indexes into the Quran.
     val byJuz = List(31) { mutableListOf<Int>() }
     quran.ayahs.forEachIndexed { i, a -> if (a.juz in 1..30) byJuz[a.juz] += i }
@@ -716,35 +593,35 @@ private fun quranNumberSections(query: QuranNumberQuery, quran: QuranText): List
     val b = query.second
     if (b != null) {
         if (query.kind != QuranNumberQuery.Kind.Juz) index(n, b)?.let {
-            out += ResultSection(Both("Surah $n, Ayah $b", "سورت ${u(n)}، آیت ${u(b)}"), listOf(Hit.QuranAyah(it, AyahPlace.InSurah)))
+            out += ResultSection(Both("Surah $n, Ayah $b", "سورت $n، آیت $b"), listOf(Hit.QuranAyah(it, AyahPlace.InSurah)))
         }
         if (query.kind != QuranNumberQuery.Kind.Surah && n in 1..30 && b <= byJuz[n].size) {
-            out += ResultSection(Both("Juz $n, Ayah $b", "پارہ ${u(n)}، آیت ${u(b)}"), listOf(Hit.QuranAyah(byJuz[n][b - 1], AyahPlace.InJuz(n, b))))
+            out += ResultSection(Both("Juz $n, Ayah $b", "پارہ $n، آیت $b"), listOf(Hit.QuranAyah(byJuz[n][b - 1], AyahPlace.InJuz(n, b))))
         }
         return out
     }
     val all = query.kind == QuranNumberQuery.Kind.Any
     if ((all || query.kind == QuranNumberQuery.Kind.Surah) && n in 1..quran.surahs.size) {
-        out += ResultSection(Both("Surah $n", "سورت ${u(n)}"), listOf(Hit.SurahHit(quran.surah(n), null)))
+        out += ResultSection(Both("Surah $n", "سورت $n"), listOf(Hit.SurahHit(quran.surah(n), null)))
     }
     if ((all || query.kind == QuranNumberQuery.Kind.Juz) && n in 1..30) {
-        out += ResultSection(Both("Juz $n", "پارہ ${u(n)}"), listOf(Hit.Juz(n)))
+        out += ResultSection(Both("Juz $n", "پارہ $n"), listOf(Hit.Juz(n)))
     }
     if (!all && query.kind != QuranNumberQuery.Kind.Ayah) return out
     if (n <= quran.ayahs.size) {
-        out += ResultSection(Both("Ayah $n of the whole Quran", "پورے قرآن کی آیت ${u(n)}"), listOf(Hit.QuranAyah(n - 1, AyahPlace.InQuran(n))))
+        out += ResultSection(Both("Ayah $n of the whole Quran", "پورے قرآن کی آیت $n"), listOf(Hit.QuranAyah(n - 1, AyahPlace.InQuran(n))))
     }
     val surahs = quran.surahs.filter { it.ayahs.size >= n }
     if (surahs.isNotEmpty()) {
-        out += ResultSection(Both("Ayah $n in each surah", "ہر سورت کی آیت ${u(n)}"), surahs.map { Hit.QuranAyah(it.ayahs[n - 1].number - 1, AyahPlace.InSurah) })
+        out += ResultSection(Both("Ayah $n in each surah", "ہر سورت کی آیت $n"), surahs.map { Hit.QuranAyah(it.ayahs[n - 1].number - 1, AyahPlace.InSurah) })
     }
     val juz = (1..30).filter { byJuz[it].size >= n }
     if (juz.isNotEmpty()) {
-        out += ResultSection(Both("Ayah $n in each juz", "ہر پارے کی آیت ${u(n)}"), juz.map { Hit.QuranAyah(byJuz[it][n - 1], AyahPlace.InJuz(it, n)) })
+        out += ResultSection(Both("Ayah $n in each juz", "ہر پارے کی آیت $n"), juz.map { Hit.QuranAyah(byJuz[it][n - 1], AyahPlace.InJuz(it, n)) })
     }
     if (all) {
         val sized = quran.surahs.filter { it.ayahs.size == n }
-        if (sized.isNotEmpty()) out += ResultSection(Both("Surahs with $n ayahs", "${u(n)} آیات والی سورتیں"), sized.map { Hit.SurahHit(it, null) })
+        if (sized.isNotEmpty()) out += ResultSection(Both("Surahs with $n ayahs", "$n آیات والی سورتیں"), sized.map { Hit.SurahHit(it, null) })
     }
     return out
 }
@@ -821,7 +698,8 @@ private fun HitRow(hit: Hit, query: String, quran: QuranText?, texts: QuranSearc
             val n = hit.name
             IconRow(Glyph.AllahSolid, n.transliteration, n.meaning(urdu), localNumber(n.number)) {
                 AsmaFocus.ref = n.ref
-                go.push(Route.AsmaDetail(listOf(n.ref), 0, "search-${n.ref}"))
+                // Among all the names, so the ones beside it are a swipe away.
+                AsmaStore.cached()?.let { all -> go.push(Route.AsmaDetail(all.map { it.ref }, n.number - 1, "search")) }
             }
         }
         is Hit.Verse -> {
