@@ -1,11 +1,13 @@
 import Foundation
 
-/// The Home countdown to Ramadan and the two Eids, as the Android app's Countdown.kt.
+/// The Home countdown to Ramadan, two months before it, and to the other days of the Islamic
+/// year, a week before each, as the Android app's Countdown.kt.
 ///
 /// Each occasion starts at Maghrib the evening before its Hijri day (the Islamic day
 /// begins at sunset). The banner appears `showDays` before that, counts down, then
-/// greets ("Ramadan Mubarak", "Eid Mubarak") until the end of the day itself, and
-/// hides. Dates follow the Umm al-Qura calendar and the user's Hijri correction.
+/// greets ("Ramadan Mubarak", "Eid Mubarak", or the day's name) until the end of the day
+/// itself, and hides. With two near, the sooner one shows, and a day that has begun shows
+/// until the next begins. Dates follow the Umm al-Qura calendar and the user's Hijri correction.
 ///
 /// Everything is on by default, and Remote Config key `home_countdown` can change it
 /// without an update:
@@ -13,26 +15,36 @@ import Foundation
 /// ```json
 /// {
 ///   "enabled": true,
-///   "ramadan":     { "enabled": true, "show_days": 90, "shift_days": 0 },
-///   "eid_ul_fitr": { "enabled": true, "show_days": 7,  "shift_days": 0 },
-///   "eid_ul_adha": { "enabled": true, "show_days": 7,  "shift_days": 0 }
+///   "ramadan":     { "enabled": true, "show_days": 60, "shift_days": 0 },
+///   "eid_ul_fitr": { "enabled": true, "show_days": 7,  "shift_days": 0 }
 /// }
 /// ```
 ///
-/// `shift_days` moves an occasion by whole days, for when the moon is sighted a day
+/// and so on, by each day's key. `shift_days` moves an occasion by whole days, for when the moon is sighted a day
 /// earlier or later than the calendar. Any missing or broken field keeps its default.
 public enum Countdown {
     public enum Kind: String, CaseIterable, Sendable {
+        case newYear = "islamic_new_year"
+        case ashura
+        case rabiulAwwal = "rabi_ul_awwal"
+        case shabeBarat = "shab_e_barat"
         case ramadan
         case eidUlFitr = "eid_ul_fitr"
+        case arafah = "day_of_arafah"
         case eidUlAdha = "eid_ul_adha"
 
         public var key: String { rawValue }
 
         var hijri: (month: Int, day: Int, showDays: Int) {
             switch self {
-            case .ramadan: (9, 1, 90)
+            case .newYear: (1, 1, 7)
+            case .ashura: (1, 10, 7)
+            case .rabiulAwwal: (3, 12, 7)
+            // Its night is the eve of the 15th; the calendar marks it on the 14th, the day before.
+            case .shabeBarat: (8, 15, 7)
+            case .ramadan: (9, 1, 60)
             case .eidUlFitr: (10, 1, 7)
+            case .arafah: (12, 9, 7)
             case .eidUlAdha: (12, 10, 7)
             }
         }
@@ -81,7 +93,9 @@ public enum Countdown {
 
     /// What the banner shows at [now], or nil when nothing is near.
     public static func at(_ now: LocalDateTime, _ occasions: [Occasion]) -> State? {
-        guard let o = occasions.filter({ !(now < $0.showFrom) && now < $0.greetUntil }).min(by: { $0.start < $1.start }) else { return nil }
+        let near = occasions.filter { !(now < $0.showFrom) && now < $0.greetUntil }
+        let begun = near.filter { !(now < $0.start) }.max { $0.start < $1.start }
+        guard let o = begun ?? near.min(by: { $0.start < $1.start }) else { return nil }
         return State(occasion: o, leftMillis: now < o.start ? now.millis(until: o.start) : nil)
     }
 

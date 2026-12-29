@@ -8,12 +8,14 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * The Home countdown to Ramadan and the two Eids.
+ * The Home countdown to Ramadan, two months before it, and to the other days of the Islamic
+ * year, a week before each.
  *
  * Each occasion starts at Maghrib the evening before its Hijri day (the
- * Islamic day begins at sunset). The banner appears [Occasion.showDays] before
- * that, counts down, then greets ("Ramadan Mubarak", "Eid Mubarak") until the
- * end of the day itself, and hides. Dates follow the app's Umm al-Qura
+ * Islamic day begins at sunset). The banner appears [Kind.showDays] before
+ * that, counts down, then greets ("Ramadan Mubarak", "Eid Mubarak", or the
+ * day's name) until the end of the day itself, and hides. With two near, the
+ * sooner one shows, and a day that has begun shows until the next begins. Dates follow the app's Umm al-Qura
  * calendar and the user's Hijri correction.
  *
  * Everything is on by default, and Remote Config key `home_countdown` can
@@ -22,20 +24,25 @@ import java.time.LocalDateTime
  * ```json
  * {
  *   "enabled": true,
- *   "ramadan":     { "enabled": true, "show_days": 90, "shift_days": 0 },
- *   "eid_ul_fitr": { "enabled": true, "show_days": 7,  "shift_days": 0 },
- *   "eid_ul_adha": { "enabled": true, "show_days": 7,  "shift_days": 0 }
+ *   "ramadan":     { "enabled": true, "show_days": 60, "shift_days": 0 },
+ *   "eid_ul_fitr": { "enabled": true, "show_days": 7,  "shift_days": 0 }
  * }
  * ```
  *
- * `shift_days` moves an occasion by whole days, for when the moon is sighted
+ * and so on, by each day's key. `shift_days` moves an occasion by whole days, for when the moon is sighted
  * a day earlier or later than the calendar. Any missing or broken field
  * keeps its default.
  */
 object Countdown {
     enum class Kind(val key: String, val month: Int, val day: Int, val showDays: Long) {
-        Ramadan("ramadan", 9, 1, 90),
+        NewYear("islamic_new_year", 1, 1, 7),
+        Ashura("ashura", 1, 10, 7),
+        RabiulAwwal("rabi_ul_awwal", 3, 12, 7),
+        // Its night is the eve of the 15th; the calendar marks it on the 14th, the day before.
+        ShabeBarat("shab_e_barat", 8, 15, 7),
+        Ramadan("ramadan", 9, 1, 60),
         EidUlFitr("eid_ul_fitr", 10, 1, 7),
+        Arafah("day_of_arafah", 12, 9, 7),
         EidUlAdha("eid_ul_adha", 12, 10, 7),
     }
 
@@ -70,7 +77,7 @@ object Countdown {
     /** What the banner shows at [now], or null when nothing is near. */
     fun at(now: LocalDateTime, occasions: List<Occasion>): State? = occasions
         .filter { !now.isBefore(it.showFrom) && now.isBefore(it.greetUntil) }
-        .minByOrNull { it.start }
+        .let { near -> near.filter { !now.isBefore(it.start) }.maxByOrNull { it.start } ?: near.minByOrNull { it.start } }
         ?.let { State(it, if (now.isBefore(it.start)) Duration.between(now, it.start) else null) }
 
     private fun rule(json: JSONObject?, kind: Kind) = Rule(

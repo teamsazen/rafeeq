@@ -26,8 +26,27 @@ struct CountdownTests {
     @Test func eidsShowAWeekBefore() {
         #expect(state(fitr.minusDays(9).atTime(12, 0)) == nil)
         #expect(state(fitr.minusDays(5).atTime(12, 0))?.occasion.kind == .eidUlFitr)
-        #expect(state(adha.minusDays(9).atTime(12, 0)) == nil)
-        #expect(state(adha.minusDays(3).atTime(12, 0))?.occasion.kind == .eidUlAdha)
+        #expect(state(adha.minusDays(10).atTime(12, 0)) == nil)
+        // Arafah comes first, and gives way to the Eid at its Maghrib.
+        #expect(state(adha.minusDays(3).atTime(12, 0))?.occasion.kind == .arafah)
+        #expect(state(adha.minusDays(1).atTime(12, 0))?.occasion.kind == .arafah)
+        #expect(state(adha.minusDays(1).atTime(19, 0))?.occasion.kind == .eidUlAdha)
+        #expect(state(adha.atTime(12, 0))?.greeting == true)
+    }
+
+    @Test func theOtherDaysShowAWeekBefore() {
+        // Two months before Ramadan it is on, and before that nothing is.
+        #expect(state(ramadan.minusDays(62).atTime(12, 0)) == nil)
+        #expect(state(ramadan.minusDays(60).atTime(12, 0))?.occasion.kind == .ramadan)
+        for (kind, month, day) in [(Countdown.Kind.newYear, 1, 1), (.ashura, 1, 10), (.rabiulAwwal, 3, 12), (.shabeBarat, 8, 15)] {
+            let on = HijriDate.toGregorian(1449, month, day)!
+            #expect(state(on.minusDays(9).atTime(12, 0))?.occasion.kind != kind)
+            #expect(state(on.minusDays(7).atTime(12, 0))?.occasion.kind == kind)
+            let s = state(on.atTime(12, 0))
+            #expect(s?.occasion.kind == kind && s?.greeting == true)
+        }
+        // Once Shab-e-Barat is over, Ramadan's is back.
+        #expect(state(HijriDate.toGregorian(1449, 8, 16)!.atTime(12, 0))?.occasion.kind == .ramadan)
     }
 
     @Test func remoteConfigCanHideShiftAndWiden() {
