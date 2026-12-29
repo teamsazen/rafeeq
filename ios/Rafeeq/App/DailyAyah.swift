@@ -26,17 +26,16 @@ final class DailyAyah {
     ]
 
     /// The ayahs the days go through: well-known ones whose meaning stands on its own (comfort,
-    /// duas, guidance), surah:ayah. Kept the same as the Android app's.
+    /// duas, guidance) and whose text sits well on Home's card, neither long nor a word or two,
+    /// surah:ayah. Kept the same as the Android app's.
     private static let ayahs: [(surah: Int, ayah: Int)] = """
-        2:152 2:153 2:155 2:156 2:186 2:201 2:255 2:256 2:261 2:263 2:274 2:277 2:286 3:8 3:26 3:31
-        3:92 3:103 3:133 3:134 3:139 3:159 3:160 3:185 3:191 3:200 4:28 4:36 4:58 4:86 4:110 4:135
-        4:147 5:8 6:59 6:103 6:162 6:163 7:23 7:31 7:55 7:56 7:180 7:199 7:205 8:46 9:51 9:129 10:57
-        10:62 11:6 11:114 11:115 12:86 12:87 12:92 13:28 14:7 14:41 15:49 15:98 16:18 16:90 16:97
-        16:125 16:127 16:128 17:23 17:24 17:36 17:37 17:53 17:80 17:82 18:10 18:46 20:114 21:83 21:87
-        21:107 22:46 23:1 23:115 23:118 24:35 25:63 25:74 26:83 28:24 28:77 29:2 29:45 29:69 30:21
-        31:17 31:18 33:41 33:70 35:15 39:10 39:53 40:60 41:30 41:34 42:40 47:7 49:10 49:11 49:12 49:13
-        50:16 51:56 55:13 55:60 57:4 57:23 59:18 64:11 64:16 65:3 66:8 67:2 76:8 76:9 87:14 89:27 89:28
-        93:3 93:5 94:5 94:6 94:7 94:8
+        2:152 2:153 2:155 2:156 2:186 2:201 2:256 2:261 2:263 2:274 2:277 3:8 3:26 3:31 3:92 3:133
+        3:134 3:139 3:160 3:200 4:28 4:58 4:86 4:110 4:147 6:103 6:162 6:163 7:23 7:31 7:55 7:56
+        7:180 7:199 7:205 8:46 9:51 9:129 10:57 10:62 11:6 11:114 11:115 12:86 12:87 12:92 13:28
+        14:7 14:41 15:49 15:98 16:18 16:97 16:125 16:127 16:128 17:23 17:24 17:36 17:37 17:53 17:80
+        17:82 18:10 18:46 20:114 21:83 21:87 21:107 22:46 23:1 23:115 23:118 25:63 25:74 26:83 28:24
+        29:2 29:45 30:21 31:17 31:18 33:41 33:70 35:15 39:53 40:60 41:30 41:34 42:40 49:10 50:16
+        51:56 55:60 57:23 59:18 64:11 64:16 65:3 67:2 76:8 76:9 89:28
         """.split(whereSeparator: \.isWhitespace).map { ref in
             let parts = ref.split(separator: ":")
             return (Int(parts[0])!, Int(parts[1])!)
@@ -67,10 +66,17 @@ final class DailyAyah {
         return lines[pick.index].trimmingCharacters(in: .whitespaces)
     }
 
-    /// "Quran 3:3", or "قرآن ۳:۳" in Urdu.
+    /// The meaning of [pick] in any [edition], downloaded with its surah if the app does not have it; nil if it can't be.
+    static func text(_ pick: Pick, edition: String) async -> String? {
+        guard let quran = try? await AppData.shared.quran(),
+              let texts = try? await AppData.shared.editions.surah(pick.surah, edition, quran: quran),
+              let text = texts[pick.index + 1]?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+        return text
+    }
+
+    /// "Quran 3:3", or "قرآن 3:3" in Urdu.
     static func reference(_ pick: Pick, _ language: AppLanguage) -> String {
-        let digits = { (n: Int) in language == .urdu ? String(String(n).map { Character(UnicodeScalar(0x06F0 + Int(String($0))!)!) }) : String(n) }
-        return "\(language == .urdu ? "قرآن" : "Quran") \(digits(pick.surah)):\(digits(pick.ayah))"
+        "\(language == .urdu ? "قرآن" : "Quran") \(pick.surah):\(pick.ayah)"
     }
 
     // MARK: - The notification's switch
@@ -99,7 +105,7 @@ final class DailyAyah {
     func request() { requests += 1 }
 }
 
-/// Home's first moments after the app opens: whether the sun's walk has played.
+/// Home's first moments after the app opens: whether its cards have risen into place.
 @MainActor @Observable
 final class HomeIntro {
     static let shared = HomeIntro()

@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.data.quran
 
+import kotlinx.coroutines.CancellationException
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,18 +35,17 @@ object DailyAyah {
 
     /**
      * The ayahs the days go through: well-known ones whose meaning stands on its own (comfort,
-     * duas, guidance), surah:ayah. Kept the same as the iOS app's.
+     * duas, guidance) and whose text sits well on Home's card, neither long nor a word or two,
+     * surah:ayah. Kept the same as the iOS app's.
      */
     private val AYAHS = (
-        "2:152 2:153 2:155 2:156 2:186 2:201 2:255 2:256 2:261 2:263 2:274 2:277 2:286 3:8 3:26 3:31 " +
-        "3:92 3:103 3:133 3:134 3:139 3:159 3:160 3:185 3:191 3:200 4:28 4:36 4:58 4:86 4:110 4:135 " +
-        "4:147 5:8 6:59 6:103 6:162 6:163 7:23 7:31 7:55 7:56 7:180 7:199 7:205 8:46 9:51 9:129 10:57 " +
-        "10:62 11:6 11:114 11:115 12:86 12:87 12:92 13:28 14:7 14:41 15:49 15:98 16:18 16:90 16:97 " +
-        "16:125 16:127 16:128 17:23 17:24 17:36 17:37 17:53 17:80 17:82 18:10 18:46 20:114 21:83 21:87 " +
-        "21:107 22:46 23:1 23:115 23:118 24:35 25:63 25:74 26:83 28:24 28:77 29:2 29:45 29:69 30:21 " +
-        "31:17 31:18 33:41 33:70 35:15 39:10 39:53 40:60 41:30 41:34 42:40 47:7 49:10 49:11 49:12 49:13 " +
-        "50:16 51:56 55:13 55:60 57:4 57:23 59:18 64:11 64:16 65:3 66:8 67:2 76:8 76:9 87:14 89:27 89:28 " +
-        "93:3 93:5 94:5 94:6 94:7 94:8"
+        "2:152 2:153 2:155 2:156 2:186 2:201 2:256 2:261 2:263 2:274 2:277 3:8 3:26 3:31 3:92 3:133 " +
+        "3:134 3:139 3:160 3:200 4:28 4:58 4:86 4:110 4:147 6:103 6:162 6:163 7:23 7:31 7:55 7:56 " +
+        "7:180 7:199 7:205 8:46 9:51 9:129 10:57 10:62 11:6 11:114 11:115 12:86 12:87 12:92 13:28 " +
+        "14:7 14:41 15:49 15:98 16:18 16:97 16:125 16:127 16:128 17:23 17:24 17:36 17:37 17:53 17:80 " +
+        "17:82 18:10 18:46 20:114 21:83 21:87 21:107 22:46 23:1 23:115 23:118 25:63 25:74 26:83 28:24 " +
+        "29:2 29:45 30:21 31:17 31:18 33:41 33:70 35:15 39:53 40:60 41:30 41:34 42:40 49:10 50:16 " +
+        "51:56 55:60 57:23 59:18 64:11 64:16 65:3 67:2 76:8 76:9 89:28"
     ).split(' ').map { ref -> ref.split(':').let { it[0].toInt() to it[1].toInt() } }
 
     /**
@@ -64,7 +64,16 @@ object DailyAyah {
     suspend fun text(context: Context, pick: Pick, language: AppLanguage): String? =
         Editions.bundled(context, edition(language))?.getOrNull(pick.index)?.trim()
 
-    /** The same, read at once, for the notifications scheduled off the main thread. */
+    /** The meaning of [pick] in any [edition], downloaded with its surah if the app does not have it; null if it can't be. */
+    suspend fun text(context: Context, pick: Pick, edition: String): String? = try {
+        Editions.surah(context, pick.surah, edition)[pick.index + 1]?.trim()?.ifEmpty { null }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    /** The meaning of [pick] in [language], read at once, for the notifications scheduled off the main thread. */
     fun textNow(context: Context, pick: Pick, language: AppLanguage): String? = runCatching {
         context.assets.open("search/${edition(language)}.txt").bufferedReader().useLines { lines ->
             lines.filter { it.isNotEmpty() }.elementAtOrNull(pick.index)?.trim()
