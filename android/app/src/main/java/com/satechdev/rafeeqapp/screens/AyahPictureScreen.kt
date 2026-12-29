@@ -91,7 +91,6 @@ import com.satechdev.rafeeqapp.ui.CalligraphyMark
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
-import com.satechdev.rafeeqapp.ui.localDigits
 import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
@@ -118,7 +117,7 @@ else "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\n" +
     "You Can Also Install The App: https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
 
 /**
- * Makes a picture of an ayah, or of one of the names, to share: the picture held in the top
+ * Makes a picture of an ayah to share: the picture held in the top
  * part, so every change shows as it is made, and under it, scrolling on their own, its style,
  * shape, what it shows and which ayah and translation. Share is in the app bar. The picture is
  * laid out the way its translation reads (right to left for Urdu and the like).
@@ -129,7 +128,6 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
     val context = LocalContext.current
     val p = palette
     val scope = rememberCoroutineScope()
-    val asmaNumber = route.asma
     var surah by rememberSaveable { mutableStateOf(route.surah ?: 1) }
     var ayahNumber by rememberSaveable { mutableStateOf(route.ayah ?: 1) }
     var showArabic by rememberSaveable { mutableStateOf(true) }
@@ -148,25 +146,18 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
     }
 
     var quran by remember { mutableStateOf(QuranStore.cached) }
-    var names by remember { mutableStateOf(AsmaStore.cached()) }
     var editions by remember { mutableStateOf<List<Edition>?>(null) }
     LaunchedEffect(Unit) {
-        if (asmaNumber != null) {
-            if (names == null) names = AsmaStore.get(context)
-        } else {
-            if (quran == null) quran = QuranStore.get(context)
-            editions = runCatching { Editions.list() }.getOrNull()
-        }
+        if (quran == null) quran = QuranStore.get(context)
+        editions = runCatching { Editions.list() }.getOrNull()
     }
     val edition = editionId ?: Settings.quranView.translationEditionId
 
-    val asma = asmaNumber?.let { n -> names?.firstOrNull { it.number == n } }
     val text = quran
     val ayah: Ayah? = text?.surah(surah.coerceIn(1, 114))?.ayahs?.let { a -> a.firstOrNull { it.numberInSurah == ayahNumber } ?: a.first() }
     var translation by remember { mutableStateOf<Map<Int, String>?>(null) }
     var loadingTranslation by remember { mutableStateOf(false) }
-    LaunchedEffect(surah, edition, asmaNumber) {
-        if (asmaNumber != null) return@LaunchedEffect
+    LaunchedEffect(surah, edition) {
         loadingTranslation = true
         translation = runCatching { Editions.surah(context, surah, edition) }.getOrNull()
         loadingTranslation = false
@@ -186,13 +177,12 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
     }
 
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(if (asmaNumber == null) R.string.homeAyahPicture else R.string.asmaPicture), onBack = nav::pop) {
+        AppBar(tr(R.string.homeAyahPicture), onBack = nav::pop) {
             Box(Modifier.size(48.dp).pressable(if (sharing) null else ::share, scale = .85f), contentAlignment = Alignment.Center) {
                 if (sharing) Spinner(p.accent, 20.dp, 2.dp) else AppIcon(Glyph.CupertinoShare, p.accent, 24.dp)
             }
         }
-        val ready = if (asmaNumber != null) asma != null else ayah != null
-        if (!ready) {
+        if (ayah == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(p.accent, 36.dp, 3.dp) }
             return@Column
         }
@@ -214,36 +204,20 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
                             drawLayer(layer)
                         },
                     ) {
-                        if (asma != null) {
-                            // A name's meaning is in the app's language.
-                            val urdu = Settings.language.rtl
-                            PictureCard(
-                                arabic = asma.name,
-                                translation = listOf(asma.meaning(urdu), asma.description(urdu)).filter { it.isNotBlank() }.joinToString("\n\n"),
-                                translationRtl = urdu,
-                                reference = if (urdu) "اسماء الحسنیٰ ${localDigits(asma.number.toString(), com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "Asma'ul Husna ${asma.number}",
-                                showArabic = showArabic,
-                                showTranslation = showTranslation,
-                                loading = false,
-                                style = style,
-                                key = asma.ref,
-                            )
-                        } else if (ayah != null) {
-                            val ref = "${ayah.surahNumber}:${ayah.numberInSurah}"
-                            // An ayah's picture is laid out the way its translation reads.
-                            val rtl = edition.substringBefore('.').lowercase() in rtlLanguages
-                            PictureCard(
-                                arabic = quranText(ayah),
-                                translation = translation?.get(ayah.number),
-                                translationRtl = rtl,
-                                reference = if (rtl) "القرآن ${localDigits(ref, com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "Qur'an $ref",
-                                showArabic = showArabic,
-                                showTranslation = showTranslation,
-                                loading = showTranslation && loadingTranslation,
-                                style = style,
-                                key = "ayah-${ayah.number}-$edition",
-                            )
-                        }
+                        val ref = "${ayah.surahNumber}:${ayah.numberInSurah}"
+                        // An ayah's picture is laid out the way its translation reads.
+                        val rtl = edition.substringBefore('.').lowercase() in rtlLanguages
+                        PictureCard(
+                            arabic = quranText(ayah),
+                            translation = translation?.get(ayah.number),
+                            translationRtl = rtl,
+                            reference = if (rtl) "القرآن $ref" else "Qur'an $ref",
+                            showArabic = showArabic,
+                            showTranslation = showTranslation,
+                            loading = showTranslation && loadingTranslation,
+                            style = style,
+                            key = "ayah-${ayah.number}-$edition",
+                        )
                     }
                 }
                 // The options run under a soft edge rather than a hard cut below the picture.
@@ -268,19 +242,19 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
                     item(key = "showTitle") { PictureSectionTitle(tr(R.string.pictureShow)) }
                     // One of Arabic and translation always stays on.
                     item(key = "arabic") {
-                        SettingsCard(Glyph.TextFields, tr(R.string.showArabic), tr(if (asma != null) R.string.includeArabicName else R.string.includeArabicAyah), switch = showArabic) {
+                        SettingsCard(Glyph.TextFields, tr(R.string.showArabic), tr(R.string.includeArabicAyah), switch = showArabic) {
                             if (!showArabic || showTranslation) showArabic = !showArabic
                         }
                     }
                     item(key = "translation") {
                         SettingsCard(
                             Glyph.TranslateRounded,
-                            tr(if (asma != null) R.string.showMeaning else R.string.showTranslation),
-                            tr(if (asma != null) R.string.includeNameMeaning else R.string.includeTranslation),
+                            tr(R.string.showTranslation),
+                            tr(R.string.includeTranslation),
                             switch = showTranslation,
                         ) { if (!showTranslation || showArabic) showTranslation = !showTranslation }
                     }
-                    if (asma == null && ayah != null && (showArabic || showTranslation)) {
+                    if (showArabic || showTranslation) {
                         item(key = "ayahTitle") { PictureSectionTitle(tr(R.string.pictureAyahSection)) }
                         if (showArabic) {
                             item(key = "surah") {
@@ -439,7 +413,7 @@ private fun PictureCard(
 }
 
 /** Saves the picture in the cache and hands it to the share sheet with the install line. */
-private suspend fun sharePicture(context: Context, bitmap: Bitmap) {
+internal suspend fun sharePicture(context: Context, bitmap: Bitmap) {
     val file = withContext(Dispatchers.IO) {
         File(context.cacheDir, "shared").apply { mkdirs() }.resolve("rafeeq_ayah_picture.png").also { f ->
             f.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

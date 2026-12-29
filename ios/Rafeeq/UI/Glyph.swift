@@ -170,6 +170,9 @@ private final class GlyphOutlines: @unchecked Sendable {
 struct GlyphShape: Shape {
     let glyph: Glyph
 
+    /// The name of Allah is writing: never mirrored, as other icons are in Urdu.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { glyph == .allahSolid ? .fixed : .mirrors }
+
     func path(in rect: CGRect) -> Path {
         let (path, ink) = GlyphOutlines.shared.outline(glyph)
         let size = min(rect.width, rect.height)

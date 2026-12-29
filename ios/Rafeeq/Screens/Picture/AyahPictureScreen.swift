@@ -13,20 +13,18 @@ final class PicturePick {
     var current = (surah: 1, ayah: 1, edition: "")
 }
 
-private let shareText = Brand.quran
+let pictureShareText = Brand.quran
     ? "Shared From Quran: Qibla & Prayer Times.\n\nYou Can Also Install The App: \(Links.store)"
     : "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\nYou Can Also Install The App: \(Links.website)"
 
-/// Makes a square picture of an ayah, or of one of the names, to share: the picture held in
+/// Makes a square picture of an ayah to share: the picture held in
 /// the top half, so every change shows as it is made, and under it, scrolling on their own,
 /// its style, what it shows and which ayah and translation. Share is in the system bar. The
 /// picture is laid out the way its translation reads (right to left for Urdu and the like).
 struct AyahPictureScreen: View {
-    let asmaNumber: Int?
     @Environment(\.appLanguage) private var language
     @State private var pick = PicturePick.shared
     @State private var indoPak = IndoPakStore.shared
-    @State private var asmaStore = AsmaStore.shared
     @State private var list = EditionList.shared
     @State private var surah: Int
     @State private var ayahNumber: Int
@@ -40,21 +38,18 @@ struct AyahPictureScreen: View {
     @AppStorage("pictureStyle") private var style = PictureStyle.paper
     @AppStorage("pictureRatio") private var ratio = PictureRatio.square
 
-    init(surah: Int?, ayah: Int?, asma: Int?) {
-        asmaNumber = asma
+    init(surah: Int?, ayah: Int?) {
         _surah = State(initialValue: surah ?? 1)
         _ayahNumber = State(initialValue: ayah ?? 1)
     }
 
     var body: some View {
-        let asma = asmaNumber.flatMap { n in asmaStore.allah?.first { $0.number == n } }
         let edition = editionId ?? RafeeqCore.Settings.shared.quranView.translationEditionId
         let ayah: Ayah? = quran.map { q in
             let ayahs = q.surah(min(max(surah, 1), 114)).ayahs
             return ayahs.first { $0.numberInSurah == ayahNumber } ?? ayahs[0]
         }
-        let title = tr(asmaNumber == nil ? "homeAyahPicture" : "asmaPicture")
-        let card = pictureCard(asma: asma, ayah: ayah, edition: edition)
+        let card = pictureCard(ayah: ayah, edition: edition)
         Group {
             if let card {
                 GeometryReader { geo in
@@ -88,7 +83,7 @@ struct AyahPictureScreen: View {
                             } header: {
                                 SettingsSectionHeader(title: tr("pictureSize"))
                             }
-                            options(asma: asma, ayah: ayah, edition: edition)
+                            options(ayah: ayah, edition: edition)
                         }
                         .listStyle(.insetGrouped)
                         .listSectionSpacing(.compact)
@@ -108,7 +103,7 @@ struct AyahPictureScreen: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .settingsPageTitle(title, large: false)
+        .settingsPageTitle(tr("homeAyahPicture"), large: false)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(tr("share"), systemImage: "square.and.arrow.up") {
@@ -118,16 +113,11 @@ struct AyahPictureScreen: View {
             }
         }
         .task {
-            if asmaNumber != nil {
-                await asmaStore.load()
-            } else {
-                quran = try? await AppData.shared.quran()
-                await indoPak.load()
-                await list.load()
-            }
+            quran = try? await AppData.shared.quran()
+            await indoPak.load()
+            await list.load()
         }
         .task(id: "\(surah)/\(edition)") {
-            guard asmaNumber == nil else { return }
             loadingTranslation = true
             if let q = try? await AppData.shared.quran() {
                 translation = try? await AppData.shared.editions.surah(surah, edition, quran: q)
@@ -147,30 +137,11 @@ struct AyahPictureScreen: View {
             pick.current = (surah, ayahNumber, edition)
         }
         .sheet(item: $shared) { picture in
-            ActivityView(items: [picture.file, shareText]) { Insights.shared.countPicture() }.presentationDetents([.medium, .large])
+            ActivityView(items: [picture.file, pictureShareText]) { Insights.shared.countPicture() }.presentationDetents([.medium, .large])
         }
     }
 
-    private func pictureCard(asma: AsmaName?, ayah: Ayah?, edition: String) -> PictureCard? {
-        if let asma {
-            // A name's meaning is in the app's language.
-            let useUrdu = language.rtl
-            return PictureCard(
-                arabic: asma.name,
-                translation: [asma.meaning(urdu: useUrdu), asma.description(urdu: useUrdu)].filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: "\n\n"),
-                translationRtl: useUrdu,
-                reference: useUrdu
-                    ? "اسماء الحسنیٰ \(localDigits(String(asma.number), urdu: true))"
-                    : "Asma'ul Husna \(asma.number)",
-                showArabic: showArabic,
-                showTranslation: showTranslation,
-                loading: false,
-                urduMode: useUrdu,
-                indoPak: false,
-                style: style,
-                ratio: ratio
-            )
-        }
+    private func pictureCard(ayah: Ayah?, edition: String) -> PictureCard? {
         guard let ayah else { return nil }
         let ref = "\(ayah.surahNumber):\(ayah.numberInSurah)"
         let language = edition.split(separator: ".").first.map { $0.lowercased() } ?? ""
@@ -180,7 +151,7 @@ struct AyahPictureScreen: View {
             arabic: indoPak.text?[ayah.surahNumber * 1000 + ayah.numberInSurah] ?? ayah.withoutBismillah,
             translation: translation?[ayah.number],
             translationRtl: rtlLanguages.contains(language),
-            reference: useUrdu ? "القرآن \(localDigits(ref, urdu: true))" : "Qur'an \(ref)",
+            reference: useUrdu ? "القرآن \(ref)" : "Qur'an \(ref)",
             showArabic: showArabic,
             showTranslation: showTranslation,
             loading: showTranslation && loadingTranslation,
@@ -192,22 +163,22 @@ struct AyahPictureScreen: View {
     }
 
     @ViewBuilder
-    private func options(asma: AsmaName?, ayah: Ayah?, edition: String) -> some View {
+    private func options(ayah: Ayah?, edition: String) -> some View {
         let urdu = language.rtl
         Section {
             // One of Arabic and translation always stays on.
-            SettingsToggleRow(title: tr("showArabic"), subtitle: tr(asma != nil ? "includeArabicName" : "includeArabicAyah"),
+            SettingsToggleRow(title: tr("showArabic"), subtitle: tr("includeArabicAyah"),
                               icon: .symbol("character.textbox"), isOn: { showArabic }) { on in
                 if on || showTranslation { withAnimation(.smooth) { showArabic = on } }
             }
-            SettingsToggleRow(title: tr(asma != nil ? "showMeaning" : "showTranslation"), subtitle: tr(asma != nil ? "includeNameMeaning" : "includeTranslation"),
+            SettingsToggleRow(title: tr("showTranslation"), subtitle: tr("includeTranslation"),
                               icon: .symbol("text.quote"), isOn: { showTranslation }) { on in
                 if on || showArabic { withAnimation(.smooth) { showTranslation = on } }
             }
         } header: {
             SettingsSectionHeader(title: tr("pictureShow"))
         }
-        if asma == nil, let ayah, let quran {
+        if let ayah, let quran {
             Section {
                 if showArabic {
                     NavigationLink(value: Route.pictureSurahPicker) {

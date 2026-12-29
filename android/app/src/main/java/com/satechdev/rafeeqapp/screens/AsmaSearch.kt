@@ -6,7 +6,7 @@ package com.satechdev.rafeeqapp.screens
  * - its transliteration however it is spelt ("Latif", "lateef", "al-latif"),
  *   with one or two letters off in longer words ("lateif", "rehman"),
  * - its Arabic, typed in Arabic or Urdu letters ("لطیف"),
- * - its meaning in English or Urdu ("merciful", "مہربان"), or a word of its explanation.
+ * - its meaning in English or Urdu ("merciful", "مہربان"), or a word of what is said about it.
  * Best matches come first.
  */
 object AsmaSearch {
@@ -46,7 +46,7 @@ object AsmaSearch {
             val meaningWords = (name.meaning.split(' ', '/', ',') + name.urduMeaning.split(' ')).map(::searchKey).filter { it.length >= 4 }
             if (meaningWords.any { distance(q, it) <= 1 }) hit(450)
         }
-        if (q.length >= 4 && searchKey(name.desc).contains(q)) hit(200)
+        if (q.length >= 4 && searchKey(name.about).contains(q)) hit(200)
         return best
     }
 

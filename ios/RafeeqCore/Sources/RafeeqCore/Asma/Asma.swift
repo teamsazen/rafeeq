@@ -1,48 +1,44 @@
 import Foundation
 
-/// One of Allah's 99 names, from asma_ul_husna.json.
-public struct AsmaName: Hashable, Sendable {
+/// One of Allah's 99 names, from asma_ul_husna.json, word for word as UmmahAPI (ummahapi.com)
+/// has it (but for a shadda it leaves out of number 80), its Urdu meaning from the hadith that lists them, Jami' at-Tirmidhi 3507. Nothing in
+/// it is ours, so a name's text is never to be edited here.
+public struct AsmaName: Hashable, Sendable, Decodable {
     public let number: Int
     public let name: String
     public let transliteration: String
     public let meaning: String
-    public let desc: String
     public let urduMeaning: String
-
-    public init(number: Int, name: String, transliteration: String, meaning: String, desc: String, urduMeaning: String) {
-        self.number = number
-        self.name = name
-        self.transliteration = transliteration
-        self.meaning = meaning
-        self.desc = desc
-        self.urduMeaning = urduMeaning
-    }
+    /// What the name means, in a sentence or two; there is none in Urdu.
+    public let about: String
 
     /// Favourites and routes refer to a name by this: "a12".
     public var ref: String { "a\(number)" }
 
-    public func meaning(urdu: Bool) -> String { urdu && !urduMeaning.isEmpty ? urduMeaning : meaning }
+    /// Every name's ref, in order.
+    public static let allRefs = (1...99).map { "a\($0)" }
+
+    public func meaning(urdu: Bool) -> String { urdu ? urduMeaning : meaning }
 
     /// Reads the names file.
     public static func load(from url: URL) throws -> [AsmaName] {
-        struct Raw: Decodable {
-            let number: Int
-            let name: String
-            let transliteration: String
-            let meaning: String
-            let desc: String
-            let urduMeaning: String
-        }
-        return try JSONDecoder().decode([Raw].self, from: Data(contentsOf: url)).map {
-            AsmaName(number: $0.number, name: $0.name, transliteration: $0.transliteration, meaning: $0.meaning, desc: $0.desc, urduMeaning: $0.urduMeaning)
-        }
+        try JSONDecoder().decode([AsmaName].self, from: Data(contentsOf: url))
+    }
+
+    /// The number, 1 to 99, of the name of the day: the same one all day, and the same as the
+    /// Android app's. Each day steps 37 along the names, so every one comes round before any
+    /// comes again.
+    public static func ofDay(_ date: LocalDate) -> Int {
+        let k = (date.epochDay * 37 + 5) % 99
+        return (k + 99) % 99 + 1
     }
 }
 
 /// Forgiving search over the 99 names, as the Android app's AsmaSearch.kt. A query
 /// finds a name by its number ("56", "۵۶"), its transliteration however it is spelt
 /// ("Latif", "lateef", "al-latif") with a letter or two off in longer words, its
-/// Arabic typed in Arabic or Urdu letters, or its meaning or explanation. Best first.
+/// Arabic typed in Arabic or Urdu letters, its meaning, or a word of
+/// what is said about it. Best first.
 public enum AsmaSearch {
     private static let articles: Set<String> = ["al", "ar", "as", "ash", "at", "ad", "adh", "az", "an", "ath", "ul", "ur", "us", "ush", "ut", "ud", "un", "uz"]
 
@@ -84,7 +80,7 @@ public enum AsmaSearch {
             let meaningWords = (english + urdu).map { searchKeyUnits(String($0)) }.filter { $0.count >= 4 }
             if meaningWords.contains(where: { editDistance(q, $0) <= 1 }) { hit(450) }
         }
-        if q.count >= 4 && searchKeyUnits(name.desc).has(q) { hit(200) }
+        if q.count >= 4 && searchKeyUnits(name.about).has(q) { hit(200) }
         return best
     }
 }

@@ -98,6 +98,8 @@ struct SearchTests {
         #expect(first(allah, "lateif") == 30)
         #expect(first(allah, "rahman") == 1)
         #expect(first(allah, "rahim") == 2)
+        #expect(first(allah, "ghaffar") == 14)
+        #expect(first(allah, "dhul jalali") == 85)
     }
 
     @Test func arabicAndUrduLetters() {
@@ -111,9 +113,20 @@ struct SearchTests {
     }
 
     @Test func meanings() {
-        #expect(first(allah, "merciful") == 2)
-        #expect(first(allah, "mercifull") == 2)
-        #expect(first(allah, "مہربان") == 1)
+        #expect(first(allah, "merciful") == 1)
+        #expect(first(allah, "mercifull") == 1)
+        #expect(first(allah, "مہربان") == 2)
+        #expect(first(allah, "dominion") == 3)
+    }
+
+    /// Every name is there with all its words, and each day's in turn, as in the Android app.
+    @Test func allOfThem() {
+        let allah = allah
+        #expect(allah.map(\.number) == Array(1...99))
+        #expect(allah.allSatisfy { !$0.name.isEmpty && !$0.transliteration.isEmpty && !$0.meaning.isEmpty && !$0.urduMeaning.isEmpty && !$0.about.isEmpty })
+        let day = LocalDate(2026, 12, 30)
+        #expect(AsmaName.ofDay(day) == 15)
+        #expect(Set((0..<99).map { AsmaName.ofDay(LocalDate(epochDay: day.epochDay + $0)) }).count == 99)
     }
 
     @Test func nothingForNonsense() {

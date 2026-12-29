@@ -1,15 +1,5 @@
 import RafeeqCore
 import SwiftUI
-import UIKit
-
-extension AsmaName {
-    /// The Urdu explanation in Urdu, the English description otherwise.
-    func description(urdu: Bool) -> String {
-        if !urdu { return desc }
-        if urduMeaning.isEmpty { return "" }
-        return "یہ اللہ تعالیٰ کا صفاتی نام ہے۔ اللہ تعالیٰ \(urduMeaning) ہے۔"
-    }
-}
 
 /// The names, read once.
 @MainActor @Observable
@@ -27,4 +17,21 @@ final class AsmaStore {
         guard ref.hasPrefix("a"), let list = allah, let n = Int(ref.dropFirst()), n >= 1, n <= list.count else { return nil }
         return list[n - 1]
     }
+}
+
+/// The name of the day, on Home: AsmaName.ofDay says which one it is.
+@MainActor @Observable
+final class NameOfDay {
+    static let shared = NameOfDay()
+    private let seen = "name_of_day_seen"
+
+    /// Goes up as search asks Home for its card.
+    private(set) var requests = 0
+
+    func request() { requests += 1 }
+
+    /// Whether [date]'s name has been revealed; the dust gathers into it only once a day.
+    func revealed(_ date: LocalDate) -> Bool { RafeeqCore.Settings.shared.string(seen) == String(date.epochDay) }
+
+    func setRevealed(_ date: LocalDate) { RafeeqCore.Settings.shared.setString(seen, String(date.epochDay)) }
 }
