@@ -2,12 +2,39 @@
   <p><a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/icon.png" alt="Rafeeq app icon: Arabic calligraphy on an ivory eight-pointed star over teal" width="112" height="112"></a></p>
   <h1>Rafeeq: Quran &amp; Prayer Times</h1>
   <p>Prayer times for your city, the complete Quran with translation and recitation, and the Qibla.<br>One free, open-source app with no ads and no account, in English and Urdu.</p>
-  <p><a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/google-play.svg" alt="Get it on Google Play" width="220" height="60"></a></p>
+  <p>
+    <a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/google-play.svg" alt="Get it on Google Play" width="220" height="72"></a>
+    <a href="https://apps.apple.com/app/id6848578331"><img src=".github/readme/app-store.svg" alt="Download on the App Store, for iPhone, iPad and Apple Watch" width="220" height="72"></a>
+    <a href="https://apps.apple.com/app/id6848578331?platform=mac"><img src=".github/readme/mac-app-store.svg" alt="Download on the Mac App Store" width="220" height="72"></a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0 and up">
+    <img src="https://img.shields.io/badge/iPhone%20%26%20iPad-iOS%2017%2B-111113?logo=apple&logoColor=white" alt="iPhone and iPad, iOS and iPadOS 17 and up">
+    <img src="https://img.shields.io/badge/Mac-macOS%2014%2B-111113?logo=apple&logoColor=white" alt="Mac, macOS 14 and up">
+    <img src="https://img.shields.io/badge/Apple%20Watch-watchOS%2010%2B-111113?logo=apple&logoColor=white" alt="Apple Watch, watchOS 10 and up">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
+  </p>
 </div>
 
-<p align="center" id="screenshots"><a href="store/appstore/iphone/01.png"><img src=".github/readme/row/01.jpg" alt="Never miss a prayer again: Rafeeq's Home in a hand, with the Ramadan countdown, the time until Maghrib and the day's prayers." width="25%" align="middle"></a><a href="store/appstore/iphone/02.png"><img src=".github/readme/row/02.jpg" alt="Prayer times for Lahore, from Fajr to Isha, with a bell beside each." width="25%" align="middle"></a><a href="store/appstore/iphone/03.png"><img src=".github/readme/row/03.jpg" alt="Surah Yaseen in the reader, with a play button and a translation under every ayah." width="25%" align="middle"></a><a href="store/appstore/iphone/04.png"><img src=".github/readme/row/04.jpg" alt="A page of the 16 line IndoPak Quran, as it is printed." width="25%" align="middle"></a><br><a href="store/appstore/iphone/05.png"><img src=".github/readme/row/05.jpg" alt="The Qibla compass says how far to turn to face the Kaaba." width="25%" align="middle"></a><a href="store/appstore/iphone/06.png"><img src=".github/readme/row/06.jpg" alt="The Namaz guide, with the rakats of the daily prayers." width="25%" align="middle"></a><a href="store/appstore/iphone/07.png"><img src=".github/readme/row/07.jpg" alt="Searching for fajr finds the prayer time, the surah and ayahs." width="25%" align="middle"></a><a href="store/appstore/iphone/09.png"><img src=".github/readme/row/09.jpg" alt="Home in Urdu, in Nastaleeq." width="25%" align="middle"></a><br><a href="https://rafeeq.teamsazen.com"><img src=".github/readme/banner.jpg" alt="Never miss a prayer again: five of Rafeeq's screens side by side, with the Qibla, the Quran, prayer times, the 16 line Quran and Namaz." width="100%"></a></p>
+<p align="center">
+  <b>Android</b><br><br>
+  <img src=".github/readme/screens/android/home.png" alt="Android. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="19%">
+  <img src=".github/readme/screens/android/name-of-the-day.png" alt="Android. The Name of the Day and the ayah of the day on Home" width="19%">
+  <img src=".github/readme/screens/android/names.png" alt="Android. The 99 names of Allah in a list, each with its meaning" width="19%">
+  <img src=".github/readme/screens/android/name.png" alt="Android. A name on its own page, Al-Fattaah, with its meaning" width="19%">
+  <img src=".github/readme/screens/android/home-urdu.png" alt="Android. Home in Urdu, in the dark" width="19%">
+</p>
 
-<p align="center"><sub>The screens above are from the iPhone app. Rafeeq is on the <a href="https://apps.apple.com/app/id6848578331">App Store</a> for iPhone, iPad and Apple Watch, and on <a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp">Google Play</a> for Android.</sub></p>
+<p align="center">
+  <b>iPhone</b><br><br>
+  <img src=".github/readme/screens/iphone/home.png" alt="iPhone. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="19%">
+  <img src=".github/readme/screens/iphone/name-of-the-day.png" alt="iPhone. The Name of the Day and the ayah of the day on Home" width="19%">
+  <img src=".github/readme/screens/iphone/names.png" alt="iPhone. The 99 names of Allah in a list, each with its meaning" width="19%">
+  <img src=".github/readme/screens/iphone/name.png" alt="iPhone. A name on its own page, Al-Fattaah, with its meaning" width="19%">
+  <img src=".github/readme/screens/iphone/home-urdu.png" alt="iPhone. Home in Urdu, in the dark" width="19%">
+</p>
+
+<p align="center"><sub>This is the new design. It reaches the stores with the next update.</sub></p>
 
 ## Features
 
@@ -25,7 +52,7 @@
 - **One search** for prayer times, surahs, ayahs, settings and every screen,
   forgiving about spelling
 - **English or Urdu** (in Nastaleeq), **light or dark**
-- **No account, no ads** · Android 7.0 and up
+- **No account, no ads**, on Android, iPhone, iPad, Mac and Apple Watch
 
 ## How it is built
 
