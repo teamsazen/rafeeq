@@ -19,7 +19,7 @@
   hear it, highlighted as it plays
 - **Qibla compass** that says how far to turn, and when you face the Kaaba
 - **Namaz & Wudu guide**: every step in Arabic with its meaning
-- **Hijri calendar**, with a countdown to Ramadan and Eid on Home
+- **Hijri calendar**, with a countdown to Ramadan, Eid and the other Islamic days on Home
 - **99 Names of Allah** with their meanings
 - **Ayah pictures**: turn any ayah into a picture to share
 - **One search** for prayer times, surahs, ayahs, settings and every screen,
@@ -45,6 +45,8 @@ the apps yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#building-the-app).
 ## Sources
 
 - **Quran text, translations and recitations**: [alquran.cloud](https://alquran.cloud)
+- **Names of Allah**: [UmmahAPI](https://ummahapi.com); the Urdu meanings are from
+  Jami' at-Tirmidhi 3507
 - **16 Line Quran**: text and font are QuranWBW's IndoPak v5.4, used with their
   permission; the page layout is from [QUL](https://qul.tarteel.ai) by Tarteel
 - **Reciters' photos**: Wikimedia Commons
