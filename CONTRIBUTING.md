@@ -41,7 +41,7 @@ only shows correctly with the real one, which you can request from QuranWBW
 (quranwbw@gmail.com) for your own project:
 
 ```bash
-cp android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
+cp android/app/src/main/assets/fonts/JameelNooriNastaleeq.ttf android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
 cd android
 ./gradlew installDebug        # build and install on a connected phone
 ./gradlew testDebugUnitTest   # unit tests

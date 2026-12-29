@@ -97,46 +97,40 @@ func quranNumberSections(_ query: QuranNumberQuery, _ quran: QuranText) -> [Resu
 
     if let b = query.second {
         if query.kind != .juz, let i = index(surah: n, ayah: b) {
-            out.append(ResultSection(Bi("Surah \(n), Ayah \(b)", "سورت \(urduDigits(n))، آیت \(urduDigits(b))"), [.quranAyah(i, .surah)]))
+            out.append(ResultSection(Bi("Surah \(n), Ayah \(b)", "سورت \(n)، آیت \(b)"), [.quranAyah(i, .surah)]))
         }
         if query.kind != .surah, (1...30).contains(n), b <= byJuz[n].count {
-            out.append(ResultSection(Bi("Juz \(n), Ayah \(b)", "پارہ \(urduDigits(n))، آیت \(urduDigits(b))"), [.quranAyah(byJuz[n][b - 1], .juz(juz: n, index: b))]))
+            out.append(ResultSection(Bi("Juz \(n), Ayah \(b)", "پارہ \(n)، آیت \(b)"), [.quranAyah(byJuz[n][b - 1], .juz(juz: n, index: b))]))
         }
         return out
     }
 
     let all = query.kind == .any
     if all || query.kind == .surah, (1...quran.surahs.count).contains(n) {
-        out.append(ResultSection(Bi("Surah \(n)", "سورت \(urduDigits(n))"), [.surah(quran.surah(n), why: nil)]))
+        out.append(ResultSection(Bi("Surah \(n)", "سورت \(n)"), [.surah(quran.surah(n), why: nil)]))
     }
     if all || query.kind == .juz, (1...30).contains(n) {
-        out.append(ResultSection(Bi("Juz \(n)", "پارہ \(urduDigits(n))"), [.juz(n)]))
+        out.append(ResultSection(Bi("Juz \(n)", "پارہ \(n)"), [.juz(n)]))
     }
     guard all || query.kind == .ayah else { return out }
     if n <= quran.ayahs.count {
-        out.append(ResultSection(Bi("Ayah \(n) of the whole Quran", "پورے قرآن کی آیت \(urduDigits(n))"), [.quranAyah(n - 1, .quran(n))]))
+        out.append(ResultSection(Bi("Ayah \(n) of the whole Quran", "پورے قرآن کی آیت \(n)"), [.quranAyah(n - 1, .quran(n))]))
     }
     let surahs = quran.surahs.filter { $0.ayahs.count >= n }
     if !surahs.isEmpty {
-        out.append(ResultSection(Bi("Ayah \(n) in each surah", "ہر سورت کی آیت \(urduDigits(n))"),
+        out.append(ResultSection(Bi("Ayah \(n) in each surah", "ہر سورت کی آیت \(n)"),
                                  surahs.prefix(12).map { .quranAyah($0.ayahs[n - 1].number - 1, .surah) }, total: surahs.count))
     }
     let juz = (1...30).filter { byJuz[$0].count >= n }
     if !juz.isEmpty {
-        out.append(ResultSection(Bi("Ayah \(n) in each juz", "ہر پارے کی آیت \(urduDigits(n))"),
+        out.append(ResultSection(Bi("Ayah \(n) in each juz", "ہر پارے کی آیت \(n)"),
                                  juz.prefix(12).map { .quranAyah(byJuz[$0][n - 1], .juz(juz: $0, index: n)) }, total: juz.count))
     }
     if all {
         let sized = quran.surahs.filter { $0.ayahs.count == n }
         if !sized.isEmpty {
-            out.append(ResultSection(Bi("Surahs with \(n) ayahs", "\(urduDigits(n)) آیات والی سورتیں"), sized.map { .surah($0, why: nil) }))
+            out.append(ResultSection(Bi("Surahs with \(n) ayahs", "\(n) آیات والی سورتیں"), sized.map { .surah($0, why: nil) }))
         }
     }
     return out
-}
-
-/// [n] in Urdu digits.
-func urduDigits(_ n: Int) -> String {
-    let digits = Array("۰۱۲۳۴۵۶۷۸۹")
-    return String(String(n).map { $0.wholeNumberValue.map { digits[$0] } ?? $0 })
 }

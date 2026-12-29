@@ -46,7 +46,7 @@ struct QiblaPage: View {
             .rotationEffect(.degrees(-heading))
             .animation(.easeOut(duration: 0.2), value: heading)
             Text(compass.heading == nil
-                 ? tr("qiblaBearingFromNorth", localNumber(Int(bearing.rounded()), urdu: config.urdu))
+                 ? tr("qiblaBearingFromNorth", String(Int(bearing.rounded())))
                  : instruction(off))
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(facing ? WatchColor.green : .primary)
@@ -72,7 +72,7 @@ struct QiblaPage: View {
     }
 
     private func instruction(_ off: Double) -> String {
-        let degrees = localNumber(Int(abs(off).rounded()), urdu: config.urdu)
+        let degrees = String(Int(abs(off).rounded()))
         if abs(off) <= 5 { return tr("qiblaFacing") }
         return off < 0 ? tr("qiblaTurnLeft", degrees) : tr("qiblaTurnRight", degrees)
     }

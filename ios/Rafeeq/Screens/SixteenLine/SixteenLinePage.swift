@@ -16,7 +16,7 @@ private let strokePercent: CGFloat = -2
 private enum MushafFont {
     static func quran(_ size: CGFloat) -> CTFont { CTFontCreateWithName("AlQuranNeo5x3-Arabic" as CFString, size, nil) }
     static func surahNames(_ size: CGFloat) -> CTFont { CTFontCreateWithName("surah-name-v2" as CFString, size, nil) }
-    static func urdu(_ size: CGFloat) -> CTFont { CTFontCreateWithName("NotoNastaliqUrdu-Regular" as CFString, size, nil) }
+    static func urdu(_ size: CGFloat) -> CTFont { CTFontCreateWithName("Jameel Noori Nastaleeq" as CFString, size, nil) }
 }
 
 private func ctLine(_ text: String, _ font: CTFont, color: CGColor? = nil, stroke: Bool = false) -> CTLine {

@@ -80,7 +80,7 @@ targets:
       - path: ../android/app/src/main/res/raw/calligraphy_path.txt
       - path: ../android/app/src/main/res/raw/quran_mark_path.txt
         buildPhase: resources
-      - path: ../android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf
+      - path: ../android/app/src/main/assets/fonts/JameelNooriNastaleeq.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf
         buildPhase: resources
@@ -128,7 +128,7 @@ targets:
         NSPhotoLibraryAddUsageDescription: $(PHOTOS_USAGE)
         LSApplicationCategoryType: public.app-category.lifestyle
         UIAppFonts:
-          - NotoNastaliqUrdu.ttf
+          - JameelNooriNastaleeq.ttf
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf
           - AlQuranNeo5x3-Arabic.ttf
@@ -239,7 +239,7 @@ targets:
       - path: ../android/app/src/quran/res/raw/calligraphy_path.txt
       - path: ../android/app/src/main/res/raw/quran_mark_path.txt
         buildPhase: resources
-      - path: ../android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf
+      - path: ../android/app/src/main/assets/fonts/JameelNooriNastaleeq.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf
         buildPhase: resources
@@ -284,7 +284,7 @@ targets:
         NSPhotoLibraryAddUsageDescription: $(PHOTOS_USAGE)
         LSApplicationCategoryType: public.app-category.lifestyle
         UIAppFonts:
-          - NotoNastaliqUrdu.ttf
+          - JameelNooriNastaleeq.ttf
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf
           - AlQuranNeo5x3-Arabic.ttf

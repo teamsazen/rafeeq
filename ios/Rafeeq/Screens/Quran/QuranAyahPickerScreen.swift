@@ -25,8 +25,9 @@ struct QuranAyahPickerScreen: View {
             []
         }
         let many = Set(ayahs.map(\.surahNumber)).count > 1
-        let wanted = query.trimmingCharacters(in: .whitespaces)
-        let shown = wanted.isEmpty ? ayahs : ayahs.filter { String($0.numberInSurah).hasPrefix(wanted) || localNumber($0.numberInSurah).hasPrefix(wanted) }
+        // Digits typed in Urdu or Arabic count too.
+        let wanted = query.trimmingCharacters(in: .whitespaces).map { $0.wholeNumberValue.map(String.init) ?? String($0) }.joined()
+        let shown = wanted.isEmpty ? ayahs : ayahs.filter { String($0.numberInSurah).hasPrefix(wanted) }
         List {
             Section {
                 ForEach(shown, id: \.number) { ayah in

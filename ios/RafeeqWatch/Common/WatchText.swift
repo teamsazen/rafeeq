@@ -13,14 +13,6 @@ func tr(_ key: String, _ args: CVarArg...) -> String {
     return args.isEmpty ? value : String(format: value, arguments: args)
 }
 
-private let urduDigits = Array("۰۱۲۳۴۵۶۷۸۹")
-
-/// A number in Urdu digits in Urdu.
-func localNumber(_ n: Int, urdu: Bool) -> String {
-    guard urdu else { return String(n) }
-    return String(String(n).map { c in c.wholeNumberValue.map { urduDigits[$0] } ?? c })
-}
-
 /// A prayer's name; Dhuhr is Jumma on Fridays.
 func prayerName(_ prayer: Prayer, on date: Date = .now) -> String {
     tr(prayerNameKey(prayer, today: LocalDate.today(now: date)))
@@ -36,7 +28,7 @@ extension WatchConfig {
     func hijriText(_ date: Date = .now) -> String? {
         guard let h = hijri(LocalDate.today(now: date)) else { return nil }
         let month = (urdu ? HijriNames.urdu : HijriNames.english)[h.month - 1]
-        return "\(localNumber(h.day, urdu: urdu)) \(month) \(localNumber(h.year, urdu: urdu))"
+        return "\(h.day) \(month) \(h.year)"
     }
 }
 

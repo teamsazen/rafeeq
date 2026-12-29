@@ -24,17 +24,8 @@ enum Strings {
     }
 }
 
-private let urduDigits = Array("۰۱۲۳۴۵۶۷۸۹")
-
-/// Western digits as Urdu ones in Urdu.
-@MainActor
-func localDigits(_ text: String, urdu: Bool? = nil) -> String {
-    guard urdu ?? (RafeeqCore.Settings.shared.language == .urdu) else { return text }
-    return String(text.map { c in c.wholeNumberValue.flatMap { c.isASCII ? urduDigits[$0] : nil } ?? c })
-}
-
-@MainActor
-func localNumber(_ n: Int) -> String { localDigits(String(n)) }
+/// A number as the app shows it: in the same digits in Urdu as in English, easier to read.
+func localNumber(_ n: Int) -> String { String(n) }
 
 /// A plural string by its Android quantity keys (name_one, name_other), as English counts them.
 @MainActor
@@ -62,7 +53,7 @@ func time(_ value: LocalDateTime?) -> String {
 }
 
 enum FontFamily {
-    /// The iPhone's font, or Noto Nastaliq Urdu in Urdu.
+    /// The iPhone's font, or Jameel Noori Nastaleeq in Urdu.
     case ui
     case sans
     case urdu

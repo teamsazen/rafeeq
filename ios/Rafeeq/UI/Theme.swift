@@ -144,8 +144,8 @@ enum AppFont {
     /// The iPhone's own font (San Francisco) for English. It runs larger than Google Sans,
     /// whose sizes the screens were laid out for, so it is set a little smaller.
     static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: (size * 0.94).rounded(), weight: weight) }
-    /// Noto Nastaliq Urdu, scaled to sit like the old Jameel Noori.
-    static func urdu(_ size: CGFloat) -> Font { .custom("NotoNastaliqUrdu-Regular", size: size) }
+    /// Jameel Noori Nastaleeq, for everything in Urdu.
+    static func urdu(_ size: CGFloat) -> Font { .custom("Jameel Noori Nastaleeq", size: size) }
     /// PDMS Saleem for the Quran's Arabic.
     static func quran(_ size: CGFloat) -> Font { .custom("_PDMS_Saleem_QuranFont", size: size) }
     /// QuranWBW's AlQuran Neo for the 16 line Quran (not in git; see CONTRIBUTING.md).

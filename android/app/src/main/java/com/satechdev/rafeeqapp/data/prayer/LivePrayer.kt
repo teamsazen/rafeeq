@@ -21,7 +21,6 @@ import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.hijri.HijriNames
-import com.satechdev.rafeeqapp.ui.localDigits
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -131,7 +130,7 @@ object LivePrayer {
         val rowIsToday = muteDate == today
         val muted = mutedDate(app) == muteDate
         val title = "${next.name} · ${next.time}"
-        val percent = localDigits("${(progress * 100).roundToInt()}%", language)
+        val percent = "${(progress * 100).roundToInt()}%"
         val subtitle = if (muted) {
             res.getString(if (rowIsToday) R.string.liveMutedToday else R.string.liveMutedTomorrow) + " · " + percent
         } else {
@@ -296,7 +295,7 @@ object LivePrayer {
     private fun hijriText(date: LocalDate, language: AppLanguage): String {
         val h = Settings.hijriCorrection.hijri(date)
         return if (language == AppLanguage.Urdu) {
-            localDigits("${h.day} ", language) + HijriNames.urdu[h.month - 1] + localDigits(" ${h.year}", language)
+            "${h.day} ${HijriNames.urdu[h.month - 1]} ${h.year}"
         } else {
             "${h.day} ${englishMonths[h.month - 1]} ${h.year}"
         }

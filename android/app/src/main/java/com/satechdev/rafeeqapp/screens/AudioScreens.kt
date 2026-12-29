@@ -2,7 +2,6 @@ package com.satechdev.rafeeqapp.screens
 
 import com.satechdev.rafeeqapp.LocalStrings
 import com.satechdev.rafeeqapp.ui.Sheets
-import com.satechdev.rafeeqapp.ui.localDigits
 
 import kotlinx.coroutines.delay
 import com.satechdev.rafeeqapp.data.audio.SleepTimer
@@ -221,7 +220,7 @@ private fun SleepLabel() {
             ends != null -> {
                 val left = ((ends - now).coerceAtLeast(0) + 999) / 1000
                 val clock = if (left >= 3600) "%d:%02d:%02d".format(left / 3600, left / 60 % 60, left % 60) else "%d:%02d".format(left / 60, left % 60)
-                tr(R.string.sleepStopsIn, localDigits(clock))
+                tr(R.string.sleepStopsIn, clock)
             }
             else -> ""
         }

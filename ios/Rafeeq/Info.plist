@@ -45,7 +45,7 @@
 	<string>$(PHOTOS_USAGE)</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>NotoNastaliqUrdu.ttf</string>
+		<string>JameelNooriNastaleeq.ttf</string>
 		<string>PDMSSaleemQuran.ttf</string>
 		<string>SurahNameV2.ttf</string>
 		<string>AlQuranNeo5x3-Arabic.ttf</string>

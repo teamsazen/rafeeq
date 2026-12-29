@@ -112,13 +112,11 @@ object Reminders {
             val pick = DailyAyah.of(date)
             val text = DailyAyah.textNow(app, pick, language) ?: continue
             val urdu = language == AppLanguage.Urdu
-            val reference = if (urdu) "قرآن ${urduDigits(pick.surah)}:${urduDigits(pick.ayah)}" else "Quran ${pick.surah}:${pick.ayah}"
+            val reference = if (urdu) "قرآن ${pick.surah}:${pick.ayah}" else "Quran ${pick.surah}:${pick.ayah}"
             val title = (if (urdu) "آج کی آیت" else "Ayah of the Day") + " · " + reference
             alarm(app, day * 10 + AYAH_SLOT, at, title, text, AYAH_CHANNEL, open = DailyAyah.OPEN_VALUE)
         }
     }
-
-    private fun urduDigits(n: Int) = n.toString().map { '۰' + (it - '0') }.joinToString("")
 
     private fun schedulePrayers(app: Context, location: UserLocation, today: LocalDate) {
         val settings = Settings.notifications

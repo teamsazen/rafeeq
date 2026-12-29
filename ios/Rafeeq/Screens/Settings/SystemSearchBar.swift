@@ -45,7 +45,7 @@ struct SystemSearchBar: UIViewRepresentable {
         bar.placeholder = placeholder
         bar.semanticContentAttribute = urdu ? .forceRightToLeft : .forceLeftToRight
         bar.searchTextField.font = urdu
-            ? UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont(name: "NotoNastaliqUrdu-Regular", size: 15) ?? .preferredFont(forTextStyle: .body))
+            ? UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont(name: "Jameel Noori Nastaleeq", size: 15) ?? .preferredFont(forTextStyle: .body))
             : .preferredFont(forTextStyle: .body)
         // Cancel in the app's language, not the phone's.
         UIBarButtonItem.appearance(whenContainedInInstancesOf: [UISearchBar.self]).title = tr("cancel")

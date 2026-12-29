@@ -155,9 +155,9 @@ object AppFonts {
     fun init(assets: AssetManager) {
         // Cut to the Latin scripts by scripts/subset_fonts.py (2 MB to 116 KB).
         sans = FontFamily(Font(R.font.google_sans, FontWeight.Normal))
-        // Noto Nastaliq Urdu, fixed at its regular weight, scaled to 72% and given
-        // 1.6 em lines by scripts/build_urdu_font.py, so it sits like the old Jameel Noori (7 MB to 0.5 MB).
-        urdu = FontFamily(Font("fonts/NotoNastaliqUrdu.ttf", assets))
+        // Whole: Urdu reaches nearly all its 19,000 ligatures, so a subset would save almost nothing.
+        // scripts/space_urdu_font.py widens its space between words.
+        urdu = FontFamily(Font("fonts/JameelNooriNastaleeq.ttf", assets))
         quran = FontFamily(Font("fonts/PDMSSaleemQuran.ttf", assets))
         indopak = FontFamily(Font("fonts/AlQuranNeo5x3-Arabic.ttf", assets))
         surahNames = FontFamily(Font("fonts/SurahNameV2.ttf", assets))
