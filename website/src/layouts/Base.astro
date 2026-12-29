@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Logo from '../components/Logo.astro';
-import { site } from '../data/site';
+import { site, downloads } from '../data/site';
 import { quran } from '../data/brand';
 
 interface Props {
@@ -51,7 +51,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
       inLanguage: ['en', 'ur'],
       description: site.description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      downloadUrl: site.playStoreUrl,
+      downloadUrl: downloads.filter((d) => !d.soon).map((d) => d.url).filter((url, i, all) => all.indexOf(url) === i),
       publisher: { '@type': 'Organization', name: site.studioName, url: site.studioUrl },
     })} />
     <!-- Before first paint: the splash, on the first page of a visit only. -->

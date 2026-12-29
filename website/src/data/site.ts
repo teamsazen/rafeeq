@@ -17,7 +17,7 @@ const rafeeq = {
   githubUrl: 'https://github.com/teamsazen/Rafeeq' as string | null,
   // Which stores the app is live on. A store that is not opens the Coming soon popup instead
   // (Base.astro); set it true the day the app goes live there.
-  live: { ios: false, mac: false, android: true },
+  live: { ios: true, mac: false, android: true },
   privacyUrl: '/privacy',
   termsUrl: '/terms',
   supportUrl: '/support',
