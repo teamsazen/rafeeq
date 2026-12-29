@@ -15,6 +15,7 @@ struct RafeeqApp: App {
         WatchSync.shared.start()
         // Lists stop where their content ends, with no rubber-band bounce past it.
         UIScrollView.appearance().bounces = false
+        UIScrollView.appearance().scrollBarOpacity = 0.4
         #if DEBUG
         ShotLaunch.apply()
         #endif
