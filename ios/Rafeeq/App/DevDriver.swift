@@ -9,7 +9,7 @@ import UIKit
  * them and writes "ack". Commands:
  *   size W H       the window's size, in points
  *   tab home|quran|qibla|settings
- *   push <route>   prayerTimes, hijri, asma, namaz, wudu, reader <surah>, sixteen, picture,
+ *   push <route>   prayerTimes, hijri, asma, name <n>, namaz, wudu, reader <surah>, sixteen, picture,
  *                  version, insights, notifications, quranSettings, feedback
  *   pop | root
  *   theme light|dark|system
@@ -17,6 +17,7 @@ import UIKit
  *   onboard on|off
  *   lahore         a manual location, for the prayer times
  *   wait <ms>
+ *   scroll <y>     the tallest scroll view, to y points from its top
  *   snap <name>    the window, as /tmp/rafeeq-dev/<name>.png
  */
 @MainActor
@@ -53,6 +54,8 @@ enum DevDriver {
         switch command {
         case "size":
             guard args.count == 3, let w = Double(args[1]), let h = Double(args[2]), let scene = window?.windowScene else { return "size?" }
+            // Down to a phone's size, too.
+            scene.sizeRestrictions?.minimumSize = CGSize(width: 320, height: 400)
             scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(x: 60, y: 60, width: w, height: h)))
             try? await Task.sleep(for: .milliseconds(600))
         case "tab":
@@ -105,6 +108,11 @@ enum DevDriver {
             settings.setLocation(UserLocation(latitude: 31.5204, longitude: 74.3587, city: "Lahore", country: "Pakistan", countryCode: "PK", source: "manual"))
         case "wait":
             try? await Task.sleep(for: .milliseconds(Int(args.count == 2 ? args[1] : "500") ?? 500))
+        case "scroll":
+            func all(_ view: UIView) -> [UIScrollView] { ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(all) }
+            guard args.count == 2, let y = Double(args[1]), let list = window.map(all)?.max(by: { $0.contentSize.height < $1.contentSize.height }) else { return "scroll?" }
+            list.setContentOffset(CGPoint(x: 0, y: y - list.adjustedContentInset.top), animated: false)
+            return "scroll of \(list.contentSize.height)"
         case "snap":
             // "snap <name> 2" for a Retina picture, as the store's screenshots need.
             guard args.count >= 2, let window else { return "snap?" }
@@ -167,11 +175,12 @@ enum DevDriver {
         case "prayerTimes": return .prayerTimes
         case "hijri": return .hijriCalendar
         case "asma": return .asmaList
+        case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)
         case "wudu": return .wudu
         case "reader": return .quranReader(surah: number ?? 1, ayah: nil, juz: nil)
         case "sixteen": return .sixteenLine
-        case "picture": return .ayahPicture(surah: nil, ayah: nil, asma: nil)
+        case "picture": return .ayahPicture(surah: nil, ayah: nil)
         case "version": return .version
         case "insights": return .insights
         case "notifications": return .notificationSettings

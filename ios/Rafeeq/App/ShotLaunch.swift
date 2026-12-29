@@ -8,7 +8,7 @@ import UIKit
  *   -shotLahore              the location: Lahore, a big city, not the phone's own
  *   -shotTheme light|dark    -shotLang en|ur
  *   -shotTab home|quran|qibla|settings
- *   -shotRoute <name> [n]    prayerTimes, hijri, asma, namaz, wudu, reader, sixteen, insights
+ *   -shotRoute <name> [n]    prayerTimes, hijri, asma, name <n>, namaz, wudu, reader, sixteen, insights
  *   -shotPage <n>            the 16 line page to open on
  */
 @MainActor
@@ -42,6 +42,7 @@ enum ShotLaunch {
         case "prayerTimes": return .prayerTimes
         case "hijri": return .hijriCalendar
         case "asma": return .asmaList
+        case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)
         case "wudu": return .wudu
         case "reader": return .quranReader(surah: number ?? 1, ayah: nil, juz: nil)
