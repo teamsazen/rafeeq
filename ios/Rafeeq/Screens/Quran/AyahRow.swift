@@ -3,11 +3,14 @@ import SwiftUI
 
 /// An ayah on the reader's page: its number on a star and its actions, then the Arabic, the
 /// transliteration and the translation. The ayah being recited lies on a band of gold, eased
-/// in and out as the recitation moves on; a tap plays from it, or pauses it while it plays.
+/// in and out as the recitation moves on; a tap plays from it, or pauses it while it plays,
+/// and holding it opens the view settings.
 struct AyahRow: View {
     let ayah: Ayah
     let zoom: ReaderZoom
     let play: () -> Void
+    let openSettings: () -> Void
+    @State private var held = 0
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
     @State private var audio = QuranAudio.shared
@@ -85,6 +88,14 @@ struct AyahRow: View {
         .animation(.easeOut(duration: lit ? 0.25 : 0.8), value: lit)
         .contentShape(.rect)
         .onTapGesture(perform: tap)
+        .onLongPressGesture(minimumDuration: 0.45) {
+            // Two fingers resting on the page are about to zoom.
+            guard !zoom.pinching else { return }
+            held += 1
+            openSettings()
+        }
+        .haptic(.impact(weight: .medium), trigger: held)
+        .accessibilityAction(named: tr("viewSettings"), openSettings)
         .loadsTransliteration(of: ayah.surahNumber)
         .task(id: view.showTranslation ? key : "") {
             if view.showTranslation { await cache.load(ayah.surahNumber, edition) }

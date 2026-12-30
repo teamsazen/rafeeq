@@ -223,6 +223,8 @@ struct ReaderScreen: View {
                                         following = true
                                         Insights.shared.touch()
                                         playFrom(reader.section, a)
+                                    } openSettings: {
+                                        sheet = .settings
                                     }
                                         .paper(first: false, last: item.id == items.last?.id)
                                         .zoomRow(zoom, item.id)

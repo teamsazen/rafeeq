@@ -11,6 +11,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.DragInteraction
@@ -53,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -396,8 +398,8 @@ internal object TranslationCache {
 
 /**
  * An ayah on the page: its number on a star and its actions, then the Arabic and the translation.
- * The ayah being recited lies on a band of gold; a tap plays from it, or pauses it while it plays.
- * [zoom] is what two fingers are making of the sizes at the moment.
+ * The ayah being recited lies on a band of gold; a tap plays from it, or pauses it while it plays,
+ * and holding it opens the view settings. [zoom] is what two fingers are making of the sizes at the moment.
  */
 @Composable
 private fun AyahRow(ayah: Ayah, zoom: Float, onPlay: () -> Unit) {
@@ -433,7 +435,7 @@ private fun AyahRow(ayah: Ayah, zoom: Float, onPlay: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .drawBehind { drawRect(band, alpha = glow) }
-            .pressable(tap, scale = 1f)
+            .combinedClickable(null, null, role = Role.Button, onLongClickLabel = tr(R.string.viewSettings), onLongClick = { nav.push(Route.QuranSettings) }, onClick = tap)
             .padding(top = 8.dp, bottom = 18.dp),
     ) {
         // The icons' own room reaches past the text's edge, so that they end where it does.
