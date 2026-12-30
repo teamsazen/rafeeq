@@ -33,7 +33,7 @@ struct BookmarkDetail: View {
                     }
                 }
                 action(tr("share"), "square.and.arrow.up") {
-                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah))
+                    ShareAyah.open(ayah)
                 }
                 action(tr("read"), "chevron.forward") {
                     nav.push(.quranReader(surah: ayah.surahNumber, ayah: ayah.numberInSurah, juz: nil))

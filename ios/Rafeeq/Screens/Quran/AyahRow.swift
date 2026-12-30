@@ -11,7 +11,6 @@ struct AyahRow: View {
     let play: () -> Void
     let openSettings: () -> Void
     @State private var held = 0
-    @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
     @State private var audio = QuranAudio.shared
     @State private var cache = TranslationCache.shared
@@ -62,7 +61,7 @@ struct AyahRow: View {
                 // Kept: a firm tap; let go: a light one.
                 .haptic(trigger: bookmarked) { _, now in now ? .impact(weight: .medium) : .impact(weight: .light) }
                 Button {
-                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah))
+                    ShareAyah.open(ayah)
                 } label: {
                     Image(systemName: "square.and.arrow.up").foregroundStyle(quiet).actionPlace()
                 }

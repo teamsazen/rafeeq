@@ -1,8 +1,7 @@
 import RafeeqCore
 import SwiftUI
-import UIKit
 
-/// Choices made in the picture maker's pickers, read back when it shows again.
+/// Choices made in the picture's pickers, read back when it shows again.
 @MainActor @Observable
 final class PicturePick {
     static let shared = PicturePick()
@@ -13,208 +12,150 @@ final class PicturePick {
     var current = (surah: 1, ayah: 1, edition: "")
 }
 
-let pictureShareText = Brand.quran
-    ? "Shared From Quran: Qibla & Prayer Times.\n\nYou Can Also Install The App: \(Links.store)"
-    : "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\nYou Can Also Install The App: \(Links.website)"
-
-/// Makes a square picture of an ayah to share: the picture held in
-/// the top half, so every change shows as it is made, and under it, scrolling on their own,
-/// its style, what it shows and which ayah and translation. Share is in the system bar. The
-/// picture is laid out the way its translation reads (right to left for Urdu and the like).
+/// An ayah's picture with everything about it that can be changed: the picture stays in sight
+/// above, and under it are its design, what it shows, its words and its shape. It opens from the
+/// share sheet, or from Explore, where the ayah is chosen here.
 struct AyahPictureScreen: View {
     @Environment(\.appLanguage) private var language
+    @Environment(\.palette) private var p
     @State private var pick = PicturePick.shared
-    @State private var indoPak = IndoPakStore.shared
-    @State private var list = EditionList.shared
+    @State private var sender = PictureSender()
     @State private var surah: Int
-    @State private var ayahNumber: Int
-    @State private var showArabic = true
-    @State private var showTranslation = true
-    @State private var editionId: String?
-    @State private var quran: QuranText?
-    @State private var translation: [Int: String]?
-    @State private var loadingTranslation = false
-    @State private var shared: SharedPicture?
-    @AppStorage("pictureStyle") private var style = PictureStyle.paper
-    @AppStorage("pictureRatio") private var ratio = PictureRatio.square
+    @State private var first: Int
+    @State private var last: Int
+    @State private var edition = RafeeqCore.Settings.shared.quranView.translationEditionId
+    @State private var look: ShareLook
+    /// Nobody chose a look yet: it takes the shape the ayah reads well in.
+    @State private var untouched: Bool
+    @State private var keep = ShareLook.kept != nil
+    @State private var words: ShareWords?
+    @State private var tab = PictureTab.design
 
-    init(surah: Int?, ayah: Int?) {
+    init(surah: Int?, ayah: Int?, look: ShareLook?) {
         _surah = State(initialValue: surah ?? 1)
-        _ayahNumber = State(initialValue: ayah ?? 1)
+        _first = State(initialValue: ayah ?? 1)
+        _last = State(initialValue: ayah ?? 1)
+        _look = State(initialValue: look ?? ShareLook.kept ?? ShareLook())
+        _untouched = State(initialValue: look == nil && ShareLook.kept == nil)
     }
 
     var body: some View {
-        let edition = editionId ?? RafeeqCore.Settings.shared.quranView.translationEditionId
-        let ayah: Ayah? = quran.map { q in
-            let ayahs = q.surah(min(max(surah, 1), 114)).ayahs
-            return ayahs.first { $0.numberInSurah == ayahNumber } ?? ayahs[0]
-        }
-        let card = pictureCard(ayah: ayah, edition: edition)
-        Group {
-            if let card {
-                GeometryReader { geo in
-                    let size = ratio.fit(in: CGSize(width: max(min(geo.size.width - 48, 520), 120), height: max(geo.size.height * 0.46, 120)))
-                    VStack(spacing: 0) {
-                        // A torn sheet is drawn on nothing, with its own shadow; the rest are cards.
-                        card
-                            .clipShape(.rect(cornerRadius: style.transparent ? 0 : 20, style: .continuous))
-                            .shadow(color: .black.opacity(style.transparent ? 0 : 0.14), radius: 16, y: 6)
-                            .frame(width: size.width, height: size.height)
-                            .padding(.top, 8)
-                            .padding(.bottom, 14)
-                            .frame(maxWidth: .infinity)
-                            .animation(.smooth, value: style)
-                            .animation(.smooth, value: ratio)
-                            .haptic(.selection, trigger: ratio)
-                        List {
-                            Section {
-                                PictureStylePicker(style: $style)
-                            } header: {
-                                SettingsSectionHeader(title: tr("pictureStyle"))
-                            }
-                            Section {
-                                Picker(tr("pictureSize"), selection: $ratio.animation(.smooth)) {
-                                    ForEach(PictureRatio.allCases) { Text($0.label).tag($0) }
-                                }
-                                .pickerStyle(.segmented)
-                                .labelsHidden()
-                                .listRowInsets(EdgeInsets())
-                                .listRowBackground(Color.clear)
-                            } header: {
-                                SettingsSectionHeader(title: tr("pictureSize"))
-                            }
-                            options(ayah: ayah, edition: edition)
-                        }
-                        .listStyle(.insetGrouped)
-                        .listSectionSpacing(.compact)
-                        .readableMargins()
-                        .contentMargins(.top, 0, for: .scrollContent)
-                        // The list runs under a soft edge rather than a hard cut below the picture.
-                        .mask {
-                            VStack(spacing: 0) {
-                                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 14)
-                                Color.black
-                            }
-                        }
-                    }
+        GeometryReader { geo in
+            if geo.size.width > geo.size.height, geo.size.width > 600 {
+                HStack(spacing: 0) {
+                    picture.padding(.bottom, 12)
+                    panel(corners: .init(topLeading: 30)).frame(width: 400)
                 }
-                .background(Color(uiColor: .systemGroupedBackground))
             } else {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 0) {
+                    picture
+                    panel(corners: .init(topLeading: 30, topTrailing: 30))
+                        .frame(maxWidth: 640)
+                        .frame(height: min(364, geo.size.height * 0.52))
+                }
+                .frame(maxWidth: .infinity)
             }
         }
-        .settingsPageTitle(tr("homeAyahPicture"), large: false)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .settingsPageTitle(tr("shareCustomize"), large: false)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(tr("share"), systemImage: "square.and.arrow.up") {
-                    if let card { share(card) }
+                Button {
+                    if let words { sender.share(look, words, dark: look.dark(p.dark)) }
+                } label: {
+                    HStack(spacing: 6) {
+                        if sender.busy { ProgressView().tint(p.checkForeground).controlSize(.small) } else { Image(systemName: "square.and.arrow.up") }
+                        Text(tr("share")).homeFont(15, urdu: 18, .semibold, relativeTo: .subheadline)
+                    }
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(p.checkForeground)
                 }
-                .disabled(card == nil)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .disabled(words == nil)
             }
         }
-        .task {
-            quran = try? await AppData.shared.quran()
-            await indoPak.load()
-            await list.load()
-        }
-        .task(id: "\(surah)/\(edition)") {
-            loadingTranslation = true
-            if let q = try? await AppData.shared.quran() {
-                translation = try? await AppData.shared.editions.surah(surah, edition, quran: q)
+        .sharesPicture(sender)
+        .task(id: "\(surah) \(first) \(last) \(edition) \(language.code)") {
+            let loaded = await ShareWords.load(surah: surah, first: first, last: last, edition: edition)
+            guard !Task.isCancelled, let loaded else { return }
+            if untouched {
+                look.shape = await ShareCard.shape(for: look, loaded)
+                untouched = false
             }
-            loadingTranslation = false
+            words = loaded
         }
+        .onChange(of: look) { if keep { ShareLook.kept = look } }
         .onAppear {
             // Picks made while away.
-            if let s = pick.surah { surah = s; ayahNumber = 1 }
-            if let a = pick.ayah { ayahNumber = a }
-            if let e = pick.edition { editionId = e }
+            if let s = pick.surah { surah = s; first = 1; last = 1 }
+            if let a = pick.ayah { first = a; last = a }
+            if let e = pick.edition { edition = e }
             pick.surah = nil
             pick.ayah = nil
             pick.edition = nil
         }
-        .onChange(of: "\(surah)/\(ayahNumber)/\(edition)", initial: true) {
-            pick.current = (surah, ayahNumber, edition)
-        }
-        .sheet(item: $shared) { picture in
-            ActivityView(items: [picture.file, pictureShareText]) { Insights.shared.countPicture() }.presentationDetents([.medium, .large])
+        .onChange(of: "\(surah)/\(first)/\(edition)", initial: true) { pick.current = (surah, first, edition) }
+    }
+
+    private var picture: some View {
+        GeometryReader { geo in
+            let size = look.shape.fit(CGSize(width: min(geo.size.width - 40, 560), height: geo.size.height - 32))
+            SharePicture(look: look, words: words, width: size.width)
+                .frame(width: size.width, height: size.height)
+                .clipShape(.rect(cornerRadius: 18, style: .continuous))
+                .shadow(color: .black.opacity(0.16), radius: 12, y: 5)
+                .animation(.smooth(duration: 0.35), value: look.shape)
+                .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
     }
 
-    private func pictureCard(ayah: Ayah?, edition: String) -> PictureCard? {
-        guard let ayah else { return nil }
-        let ref = "\(ayah.surahNumber):\(ayah.numberInSurah)"
-        let language = edition.split(separator: ".").first.map { $0.lowercased() } ?? ""
-        // An ayah's picture is laid out the way its translation reads.
-        let useUrdu = rtlLanguages.contains(language)
-        return PictureCard(
-            arabic: indoPak.words(ayah)?.text ?? ayah.withoutBismillah,
-            translation: translation?[ayah.number],
-            translationRtl: rtlLanguages.contains(language),
-            reference: useUrdu ? "القرآن \(ref)" : "Qur'an \(ref)",
-            showArabic: showArabic,
-            showTranslation: showTranslation,
-            loading: showTranslation && loadingTranslation,
-            urduMode: useUrdu,
-            indoPak: true,
-            style: style,
-            ratio: ratio
-        )
-    }
-
-    @ViewBuilder
-    private func options(ayah: Ayah?, edition: String) -> some View {
-        let urdu = language.rtl
-        Section {
-            // One of Arabic and translation always stays on.
-            SettingsToggleRow(title: tr("showArabic"), subtitle: tr("includeArabicAyah"),
-                              icon: .symbol("character.textbox"), isOn: { showArabic }) { on in
-                if on || showTranslation { withAnimation(.smooth) { showArabic = on } }
-            }
-            SettingsToggleRow(title: tr("showTranslation"), subtitle: tr("includeTranslation"),
-                              icon: .symbol("text.quote"), isOn: { showTranslation }) { on in
-                if on || showArabic { withAnimation(.smooth) { showTranslation = on } }
-            }
-        } header: {
-            SettingsSectionHeader(title: tr("pictureShow"))
-        }
-        if let ayah, let quran {
-            Section {
-                if showArabic {
-                    NavigationLink(value: Route.pictureSurahPicker) {
-                        SettingsRowLabel(title: tr("chooseSurah"), icon: .symbol("book"),
-                                         value: urdu ? "\(localNumber(surah)) - \(SurahNames.urdu[surah])" : "\(surah) - \(quran.surah(surah).englishName)")
+    private func panel(corners: RectangleCornerRadii) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                ForEach(PictureTab.allCases) { each in
+                    Button { tab = each } label: {
+                        Text(tr(each.title))
+                            .homeFont(15, urdu: 19, each == tab ? .semibold : .medium, relativeTo: .subheadline)
+                            .lineLimit(1)
+                            .foregroundStyle(each == tab ? p.accent : Color.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(p.accent.opacity(each == tab ? 0.13 : 0), in: .capsule)
+                            .contentShape(.rect)
                     }
-                    NavigationLink(value: Route.pictureAyahPicker) {
-                        SettingsRowLabel(title: tr("jumpToAyah"), icon: .symbol("number"), value: localNumber(ayah.numberInSurah))
-                    }
+                    .buttonStyle(HomePress(scale: 0.95))
+                    .accessibilityAddTraits(each == tab ? .isSelected : [])
                 }
-                if showTranslation {
-                    let name = list.find(edition).map { urdu ? $0.name : $0.englishName } ?? edition
-                    NavigationLink(value: Route.translationPicker(forPicture: true)) {
-                        SettingsRowLabel(title: tr("translationEdition"), icon: .symbol("globe"), value: name, stacked: true)
-                    }
-                }
-            } header: {
-                SettingsSectionHeader(title: tr("pictureAyahSection"))
             }
+            .animation(.smooth(duration: 0.2), value: tab)
+            .haptic(.selection, trigger: tab)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            Group {
+                switch tab {
+                case .design: PictureDesignTab(look: $look, words: words)
+                case .show: PictureShowTab(look: $look, words: words, surah: surah)
+                case .text: PictureTextTab(look: $look, surah: surah, first: $first, last: $last, edition: edition)
+                case .size: PictureSizeTab(look: $look, keep: $keep)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .transition(.opacity)
         }
-    }
-
-    /// Draws the picture with its shortest side 1080 pixels and shares it as a PNG, so a torn
-    /// sheet keeps its see-through edges.
-    private func share(_ card: PictureCard) {
-        let short: CGFloat = 400
-        let size = ratio.value >= 1 ? CGSize(width: short * ratio.value, height: short) : CGSize(width: short, height: short / ratio.value)
-        let renderer = ImageRenderer(content: card
-            .frame(width: size.width, height: size.height)
-            .environment(\.appLanguage, language))
-        renderer.scale = 1080 / short
-        renderer.isOpaque = !style.transparent
-        guard let image = renderer.uiImage, let png = image.pngData() else { return }
-        let url = FileManager.default.temporaryDirectory.appending(path: "\(Brand.quran ? "Quran" : "Rafeeq") Picture.png")
-        try? png.write(to: url)
-        shared = SharedPicture(file: url)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .background {
+            UnevenRoundedRectangle(cornerRadii: corners, style: .continuous)
+                .fill(HomeStyle.card)
+                .shadow(color: .black.opacity(0.08), radius: 14, y: -2)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .onChange(of: keep) { ShareLook.kept = keep ? look : nil }
     }
 }
 
+private enum PictureTab: String, CaseIterable, Identifiable {
+    case design, show, text, size
+
+    var id: String { rawValue }
+    var title: String { "shareTab" + rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
+}

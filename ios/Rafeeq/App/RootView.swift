@@ -39,6 +39,7 @@ struct RootView: View {
         // Softly out of focus behind an open sheet.
         .blur(radius: SheetBlur.shared.open > 0 ? SheetBlur.radius : 0, opaque: true)
         .locationSheetHost()
+        .shareAyahHost()
         .overlay { ToastHost() }
         // The ayah of the day's notification: back to Home, which scrolls to the ayah.
         .onChange(of: DailyAyah.shared.requests) {
@@ -124,7 +125,7 @@ struct RootView: View {
         case .namaz(let tab): NamazScreen(tab: tab)
         case .namazGuide: NamazGuideScreen()
         case .wudu: WuduScreen()
-        case .ayahPicture(let surah, let ayah): AyahPictureScreen(surah: surah, ayah: ayah)
+        case .ayahPicture(let surah, let ayah, let look): AyahPictureScreen(surah: surah, ayah: ayah, look: look)
         case .pictureSurahPicker: PictureSurahPickerScreen()
         case .pictureAyahPicker: PictureAyahPickerScreen()
         case .sixteenLine: SixteenLineScreen()

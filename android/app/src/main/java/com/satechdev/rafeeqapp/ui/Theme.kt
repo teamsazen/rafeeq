@@ -159,6 +159,7 @@ object AppFonts {
     lateinit var urduFace: Typeface; private set
     /** QUL's surah name font: the text "surah001" draws surah 1's banner. */
     lateinit var surahNames: FontFamily; private set
+    lateinit var surahFace: Typeface; private set
 
     fun init(context: Context) {
         val assets = context.assets
@@ -169,7 +170,8 @@ object AppFonts {
         urdu = FontFamily(Font("fonts/JameelNooriNastaleeq.ttf", assets))
         quran = FontFamily(Font("fonts/PDMSSaleemQuran.ttf", assets))
         indopak = FontFamily(Font("fonts/AlQuranNeo5x3-Arabic.ttf", assets))
-        surahNames = FontFamily(Font("fonts/SurahNameV2.ttf", assets))
+        surahFace = Typeface.createFromAsset(assets, "fonts/SurahNameV2.ttf")
+        surahNames = FontFamily(surahFace)
         khatt = FontFamily(Font("fonts/DigitalKhattIndoPak.otf", assets))
         khattFace = Typeface.createFromAsset(assets, "fonts/DigitalKhattIndoPak.otf")
         sansFace = ResourcesCompat.getFont(context, R.font.google_sans) ?: Typeface.DEFAULT

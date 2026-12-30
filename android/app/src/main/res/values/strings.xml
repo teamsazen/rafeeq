@@ -190,8 +190,6 @@
     <string name="homeToday">Today</string>
     <string name="iftar">Iftar</string>
     <string name="imageLoadError">Unable to load image</string>
-    <string name="includeArabicAyah">Include the Arabic Ayah in the picture</string>
-    <string name="includeTranslation">Include the selected translation in the picture</string>
     <string name="installNow">Install Now</string>
     <string name="jumpToAyah">Jump To Ayah</string>
     <string name="juristicMethod">Juristic Method</string>
@@ -366,7 +364,6 @@
     <string name="shareAyah">Share ayah</string>
     <string name="shareThisApp">Share this app</string>
     <string name="shareThisAppSubtitle">Share Rafeeq with friends and family</string>
-    <string name="showArabic">Show Arabic</string>
     <string name="showTranslation">Show Translation</string>
     <string name="showTransliteration">Show Transliteration</string>
     <string name="showTransliterationSubtitle">Show phonetic line under Arabic.</string>

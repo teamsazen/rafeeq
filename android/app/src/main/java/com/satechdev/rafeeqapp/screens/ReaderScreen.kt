@@ -450,7 +450,7 @@ private fun AyahRow(ayah: Ayah, zoom: Float, onPlay: () -> Unit) {
                 }
             }
             BookmarkButton(bookmarked, if (bookmarked) tone.label else quiet) { Settings.toggleBookmark(ayah.surahNumber, ayah.numberInSurah) }
-            RowAction(tr(R.string.share), { nav.push(Route.AyahPicture(surah = ayah.surahNumber, ayah = ayah.numberInSurah)) }) {
+            RowAction(tr(R.string.share), { shareAyah(nav, ayah.surahNumber, ayah.numberInSurah) }) {
                 AppIcon(Glyph.CupertinoShare, quiet, 21.dp)
             }
         }

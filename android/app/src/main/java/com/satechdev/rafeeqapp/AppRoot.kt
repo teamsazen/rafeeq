@@ -173,7 +173,7 @@ sealed interface Route {
     data object ChooseReciter : Route { override val key = "choose-reciter" }
     /** [forPicture]: the choice is for the Ayah Picture, not the reader's setting. */
     data class TranslationPicker(val forPicture: Boolean = false) : Route { override val key = "translation-picker-$forPicture" }
-    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null) : Route { override val key = "ayah-picture-$surah-$ayah" }
+    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val look: String? = null) : Route { override val key = "ayah-picture-$surah-$ayah" }
     data object PictureSurahPicker : Route { override val key = "picture-surah" }
     data object PictureAyahPicker : Route { override val key = "picture-ayah" }
     data object SixteenLine : Route { override val key = "sixteen-line" }
