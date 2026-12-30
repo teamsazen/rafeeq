@@ -154,6 +154,8 @@ fun ReaderScreen(route: Route.QuranReader) {
         if (route.ayah != null && surah != null) {
             ReaderState.jumpTo = q.surah(surah).ayahs.firstOrNull { it.numberInSurah == route.ayah }?.number
             ReaderState.lit = ReaderState.jumpTo
+        } else if (route.juz != null && route.ayah != null) {
+            ReaderState.jumpTo = route.ayah
         }
     }
     LaunchedEffect(items, ReaderState.jumpTo) {
@@ -275,7 +277,7 @@ fun ReaderScreen(route: Route.QuranReader) {
     }
     // The player sits under the reader rather than over the last ayah.
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.background(if (audio.isVisible) homeCardColor else Color.Transparent).navigationBarsPadding()) { MiniPlayerSlot(PlayerPlace.Reader) }
+        Box(Modifier.background(if (audio.isVisible) homeCardColor else Color.Transparent).navigationBarsPadding()) { MiniPlayerSlot(color = homeCardColor) }
     }
 }
 
@@ -466,23 +468,23 @@ private val unspacedLanguages = setOf("zh", "ja", "th", "my", "km", "lo")
 
 /** An ayah's translation, word by word as the Arabic, so that both are set again as one when their size changes. */
 @Composable
-private fun Translation(text: String, language: String, size: Float, color: Color, modifier: Modifier) {
+internal fun Translation(text: String, language: String, size: Float, color: Color, modifier: Modifier, centered: Boolean = false) {
     val urdu = language == "ur"
     val rtl = language in rtlLanguages
     val sp = (size * if (urdu) URDU_SCALE else 1f).sp
     if (language in unspacedLanguages || '\n' in text) {
         Txt(
             text,
-            style(sp, color, family = AppFonts.sans, lineHeight = 1.55f, align = if (rtl) TextAlign.Right else TextAlign.Left)
+            style(sp, color, family = AppFonts.sans, lineHeight = 1.55f, align = if (centered) TextAlign.Center else if (rtl) TextAlign.Right else TextAlign.Left)
                 .copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
             modifier.fillMaxWidth(),
         )
         return
     }
     val words = remember(text) { text.split(' ').filter { it.isNotEmpty() } }
-    val style = remember(language) {
-        if (urdu) FlowStyle(AppFonts.urduFace, rtl = true, line = 1.6f, baseline = 1.05f, space = .22f)
-        else FlowStyle(AppFonts.sansFace, rtl, line = 1.55f, baseline = 1.1f, space = .25f)
+    val style = remember(language, centered) {
+        if (urdu) FlowStyle(AppFonts.urduFace, rtl = true, line = 1.6f, baseline = 1.05f, space = .22f, centered)
+        else FlowStyle(AppFonts.sansFace, rtl, line = 1.55f, baseline = 1.1f, space = .25f, centered)
     }
     TextFlow(words, sp, color, style, modifier)
 }

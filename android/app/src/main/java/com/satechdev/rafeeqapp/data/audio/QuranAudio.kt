@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
@@ -92,6 +93,12 @@ object QuranAudio {
     var sleepEnds by mutableStateOf<Long?>(null)
         private set
 
+    /** How many times each ayah is recited before the next, for learning it by heart; 0 is without end. */
+    var repeats by mutableIntStateOf(1)
+        private set
+    /** Which time the ayah is being recited. */
+    private var recital = 1
+
     private val listener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = syncIndex()
 
@@ -99,6 +106,11 @@ object QuranAudio {
             // After stop() the player still reports its wind-down; there is nothing left to show.
             if (state.ayahs.isEmpty() || player.mediaItemCount != state.ayahs.size) return
             val ended = player.playbackState == Player.STATE_ENDED
+            // Playing again after the end: the countdown to hiding the player is off.
+            if (state.isComplete && player.isPlaying && !ended) {
+                endTimer?.cancel()
+                state = state.copy(isVisible = true, isComplete = false, endRemaining = 0)
+            }
             state = state.copy(
                 isPlaying = player.isPlaying && !ended,
                 isLoading = player.playbackState == Player.STATE_IDLE && state.isLoading,
@@ -127,7 +139,27 @@ object QuranAudio {
         }.also {
             it.addListener(listener)
             controller = it
+            syncRepeats()
         }
+    }
+
+    /** Recites each ayah [times] over, counted from now; 0 is without end. */
+    fun repeatEach(times: Int) {
+        repeats = times
+        recital = 1
+        syncRepeats()
+    }
+
+    private val repeatMode get() = if (repeats == 0 || recital < repeats) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+
+    private fun syncRepeats() {
+        controller?.repeatMode = repeatMode
+    }
+
+    /** Counts an ayah as it begins, [again] if it has only just ended; what comes after it. Called by the service's player, as a controller is not told of repeats. */
+    internal fun ayahBegins(again: Boolean): Int {
+        recital = if (again) recital + 1 else 1
+        return repeatMode
     }
 
     /** The ayah reciter chosen in Quran settings (Flutter's KEY_SELECTED_RECITER). */
@@ -288,6 +320,7 @@ object QuranAudio {
         endTimer?.cancel()
         ticker?.cancel()
         generation++
+        repeatEach(1)
         controller?.run {
             stop()
             clearMediaItems()

@@ -95,7 +95,7 @@ fun AppShell() {
         }
         // The mini player rides on the tab bar, as in Flutter's app home.
         Column(Modifier.align(Alignment.BottomCenter)) {
-            MiniPlayerSlot(PlayerPlace.Elsewhere)
+            MiniPlayerSlot()
             BottomBar(
                 selected = nav.tab,
                 // The Quran app's name is the Quran tab's too, so its Home is "Home".

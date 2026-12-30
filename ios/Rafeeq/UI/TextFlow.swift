@@ -10,6 +10,7 @@ struct FlowStyle: Hashable {
     let line: CGFloat
     let baseline: CGFloat
     let space: CGFloat
+    var centered = false
 
     static let ayah = FlowStyle(font: AppFont.khattName, rtl: true, line: 1.9, baseline: 1.24, space: 0.26)
 }
@@ -169,6 +170,30 @@ private final class FlowSetting {
 
     func height(at now: TimeInterval) -> CGFloat { full + gapHeight * left(at: now) }
 
+    /// The narrowest the lines can be without there being more of them: centred lines come out about
+    /// as long as each other, with no word left alone on the last.
+    private func evenWidth(_ width: CGFloat, _ size: CGFloat) -> CGFloat {
+        func lines(_ room: CGFloat) -> Int {
+            var pen: CGFloat = 0, count = 1
+            for word in widths {
+                if pen > 0, pen + word * size > room + 0.5 {
+                    pen = 0
+                    count += 1
+                }
+                pen += (word + style.space) * size
+            }
+            return count
+        }
+        let wanted = lines(width)
+        guard wanted > 1 else { return width }
+        var narrow = min(width, (widths.max() ?? 0) * size), wide = width
+        while wide - narrow > 1 {
+            let middle = (narrow + wide) / 2
+            if lines(middle) > wanted { narrow = middle } else { wide = middle }
+        }
+        return wide
+    }
+
     func arrange(width: CGFloat, size wanted: CGFloat, glides: Bool, now: TimeInterval) {
         guard width != self.width || wanted != asked else {
             if isMoving, left(at: now) * max(abs(gapHeight), 200) < 0.3 { isMoving = false }
@@ -188,15 +213,25 @@ private final class FlowSetting {
         asked = wanted
         var pen: CGFloat = 0
         var line: CGFloat = 0
+        var first = 0
+        let breakAt = style.centered ? evenWidth(width, size) : width
+        func endLine(before next: Int) {
+            guard style.centered else { return }
+            let room = max(0, width - (pen - style.space * size)) / 2
+            for i in first..<next { places[i].x += room }
+            first = next
+        }
         for i in places.indices {
             let w = widths[i] * size
-            if pen > 0, pen + w > width + 0.5 {
+            if pen > 0, pen + w > breakAt + 0.5 {
+                endLine(before: i)
                 pen = 0
                 line += 1
             }
             places[i] = CGPoint(x: pen, y: (line * style.line + style.baseline) * size)
             pen += w + style.space * size
         }
+        endLine(before: places.count)
         full = (line + 1) * style.line * size
         isMoving = glide
         started = now

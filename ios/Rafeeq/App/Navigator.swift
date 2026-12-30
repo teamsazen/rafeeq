@@ -35,10 +35,10 @@ enum Route: Hashable {
     #endif
     case chooseReciter
     case translationPicker(forPicture: Bool)
+    /// [ayah] is the surah's own number, or with a juz the ayah's number in the whole Quran.
     case quranReader(surah: Int?, ayah: Int?, juz: Int?)
     case quranSectionPicker(juz: Bool, audio: Bool)
     case quranAyahPicker(audio: Bool)
-    case ayahFocus
     case prayerAdvanced
     case feedback
     case customizeToday
@@ -59,12 +59,18 @@ final class Navigator {
     var sidebar = false
     /// Asked from the menu (⌘F): Home's search field takes the typing.
     var searchRequests = 0
+    /// The Tilawat screen, risen from the mini player over whatever was open.
+    private(set) var listening = false
     /// False until onboarding is finished; till then it stands in for the tabs.
     var onboarded = RafeeqCore.Settings.shared.flag(onboardingDone)
 
     enum Tab: Int, CaseIterable { case home, quran, qibla, settings }
 
     func push(_ route: Route) { path.append(route) }
+
+    func listen(_ on: Bool = true) {
+        withAnimation(UIAccessibility.isReduceMotionEnabled ? .easeOut(duration: 0.2) : .spring(response: 0.46, dampingFraction: 0.9)) { listening = on }
+    }
 
     /// A tab or a sidebar page, as the sidebar shows which one is open.
     enum Place: Hashable {

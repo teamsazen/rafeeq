@@ -201,6 +201,12 @@
     <string name="sleepTimerOff">Turn off</string>
     <string name="sleepStopsAtEnd">Stops at the end</string>
     <string name="sleepStopsIn">Stops in %1$s</string>
+    <string name="tilawat">Tilawat</string>
+    <string name="readHere">Read here</string>
+    <string name="repeatAyah">Repeat each ayah</string>
+    <string name="repeatOff">Don\'t repeat</string>
+    <string name="repeatTimes">%1$s times</string>
+    <string name="repeatEndless">Endlessly</string>
     <string name="haptics">Haptics</string>
     <string name="hapticsSubtitle">A gentle tap as you choose, play or bookmark</string>
     <!-- Home -->

@@ -32,12 +32,8 @@ func playingTitle(_ state: AudioState) -> String {
     return state.surahName
 }
 
-/// Where the mini player sits, which decides what tapping it opens.
-enum PlayerPlace { case elsewhere, reader, ayahFocus }
-
 /// Slides the mini player up from the bottom while something is playing.
 struct MiniPlayerSlot: View {
-    let place: PlayerPlace
     var show = true
     /// Over the tabs: a rounded card floating above the tab bar, glass on iOS 26.
     var floating = false
@@ -52,11 +48,11 @@ struct MiniPlayerSlot: View {
             if show && audio.state.isVisible {
                 Group {
                     if floating {
-                        MiniPlayer(place: place).floatingCard(p.card)
+                        MiniPlayer().floatingCard(p.card)
                             .frame(maxWidth: maxWidth)
                             .frame(maxWidth: .infinity)
                     } else {
-                        MiniPlayer(place: place).background(p.card)
+                        MiniPlayer().background(p.card)
                     }
                 }
                     .transition(still ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -69,9 +65,9 @@ struct MiniPlayerSlot: View {
     }
 }
 
-/// The Quran mini player.
+/// The Quran mini player: who is reciting, and which ayah. A tap opens the Tilawat screen, where
+/// the reciter is changed and the recitation stopped.
 private struct MiniPlayer: View {
-    let place: PlayerPlace
     @State private var audio = QuranAudio.shared
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
@@ -81,31 +77,28 @@ private struct MiniPlayer: View {
         let state = audio.state
         let urdu = language.rtl
         HStack(spacing: 0) {
-            // The reciter, round; a tap on it changes the reciter. Stopping lives in the expanded player.
-            Button { nav.push(.chooseReciter) } label: {
-                ReciterPhoto(reciter: state.reciter, size: 36)
-                    .padding(.horizontal, 6)
-                    .frame(maxHeight: .infinity)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(tr("chooseReciter"))
+            ReciterPhoto(reciter: state.reciter, size: 36)
+                .padding(.horizontal, 6)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 let unit = tr(state.scope == .juz ? "juz" : "surah")
-                let idle = switch place {
-                case .ayahFocus: urdu ? state.reciter.nativeName : state.reciter.englishName
-                case .reader: tr("tapToExpand")
-                case .elsewhere: tr("tapToView")
-                }
                 let title = state.isComplete ? tr("playbackComplete", unit) : playingTitle(state)
                 let label = state.scope == .juz ? "Juz \(state.scopeNumber.map(String.init) ?? "")" : state.surahName
                 let subtitle = state.isComplete
                     ? "\(label) • \(localNumber((state.endRemaining + 999) / 1000))s"
-                    : "\(idle) • \(localNumber(state.currentAyah?.numberInSurah ?? 1))"
-                Text(title)
-                    .settingsFont(.subheadline)
-                    .bold()
-                    .lineLimit(1)
+                    : "\(urdu ? state.reciter.nativeName : state.reciter.englishName) · \(tr("ayahNumber", localNumber(state.currentAyah?.numberInSurah ?? 1)))"
+                HStack(spacing: 5) {
+                    Text(title)
+                        .settingsFont(.subheadline)
+                        .bold()
+                        .lineLimit(1)
+                    if !state.isComplete {
+                        Image(systemName: "chevron.up")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(Color.secondary)
+                            .accessibilityHidden(true)
+                    }
+                }
                 // The ayah number rolls over as the recitation moves on.
                 Text(subtitle)
                     .settingsFont(.footnote)
@@ -132,24 +125,12 @@ private struct MiniPlayer: View {
         .overlay(alignment: .top) { ProgressLine(state: state) }
         .contentShape(Rectangle())
         .onTapGesture(perform: open)
+        .accessibilityAction(named: tr("tilawat"), open)
     }
 
     /// Once finished it opens nothing.
     private func open() {
-        let state = audio.state
-        guard !state.isComplete else { return }
-        switch place {
-        case .reader: nav.push(.ayahFocus)
-        case .ayahFocus: nav.push(.chooseReciter)
-        case .elsewhere:
-            guard let ayah = state.currentAyah else { return }
-            if state.scope == .juz, let juz = state.scopeNumber {
-                nav.push(.quranReader(surah: nil, ayah: nil, juz: juz))
-            } else {
-                nav.push(.quranReader(surah: ayah.surahNumber, ayah: ayah.numberInSurah, juz: nil))
-            }
-            ReaderState.shared.jumpTo = ayah.number
-        }
+        if !audio.state.isComplete { nav.listen() }
     }
 }
 

@@ -35,7 +35,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** How a flow of words is set. Lengths are in ems, so one measurement serves every size. */
-data class FlowStyle(val face: Typeface, val rtl: Boolean, val line: Float, val baseline: Float, val space: Float)
+data class FlowStyle(val face: Typeface, val rtl: Boolean, val line: Float, val baseline: Float, val space: Float, val centered: Boolean = false)
 
 /** An ayah's number and its signs, drawn after its last word. */
 data class FlowEnd(val number: Int, val signs: String, val style: AyahEnd)
@@ -118,9 +118,18 @@ private class Flow(words: List<String>, private val style: FlowStyle, private va
         asked = wanted
         var pen = 0f
         var line = 0
+        var first = 0
+        val breakAt = if (style.centered) evenWidth(width.toFloat(), size) else width.toFloat()
+        fun endLine(next: Int) {
+            if (!style.centered) return
+            val room = (width - (pen - style.space * size)).coerceAtLeast(0f) / 2
+            for (i in first until next) x[i] += room
+            first = next
+        }
         for (i in x.indices) {
             val w = widths[i] * size
-            if (pen > 0f && pen + w > width + .5f) {
+            if (pen > 0f && pen + w > breakAt + .5f) {
+                endLine(i)
                 pen = 0f
                 line++
             }
@@ -128,6 +137,7 @@ private class Flow(words: List<String>, private val style: FlowStyle, private va
             y[i] = (line * style.line + style.baseline) * size
             pen += w + style.space * size
         }
+        endLine(x.size)
         full = (line + 1) * style.line * size
         if (glide) {
             for (i in x.indices) {
@@ -138,6 +148,34 @@ private class Flow(words: List<String>, private val style: FlowStyle, private va
         }
         left = if (glide) 1f else 0f
         version++
+    }
+
+    /**
+     * The narrowest the lines can be without there being more of them: centred lines come out about
+     * as long as each other, with no word left alone on the last.
+     */
+    private fun evenWidth(width: Float, size: Float): Float {
+        fun lines(room: Float): Int {
+            var pen = 0f
+            var count = 1
+            for (word in widths) {
+                if (pen > 0f && pen + word * size > room + .5f) {
+                    pen = 0f
+                    count++
+                }
+                pen += (word + style.space) * size
+            }
+            return count
+        }
+        val wanted = lines(width)
+        if (wanted == 1) return width
+        var narrow = min(width, widths.max() * size)
+        var wide = width
+        while (wide - narrow > 1f) {
+            val middle = (narrow + wide) / 2
+            if (lines(middle) > wanted) narrow = middle else wide = middle
+        }
+        return wide
     }
 
     fun settle(seconds: Float) {

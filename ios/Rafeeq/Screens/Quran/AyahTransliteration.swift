@@ -8,6 +8,7 @@ struct AyahTransliteration: View {
     let ayah: Ayah
     let color: Color
     var zoom: CGFloat = 1
+    var centered = false
     @State private var cache = TranslationCache.shared
 
     var body: some View {
@@ -15,7 +16,7 @@ struct AyahTransliteration: View {
         let key = TranslationCache.key(ayah.surahNumber, view.transliterationEditionId)
         if view.showTransliteration, let value = cache.texts[key]?[ayah.number], !value.isEmpty {
             TextFlow(words: value.split(whereSeparator: \.isWhitespace).map(String.init), size: view.transliterationFontSize * zoom, color: color,
-                     style: FlowStyle(font: nil, rtl: false, line: 1.5, baseline: 1.1, space: 0.27))
+                     style: FlowStyle(font: nil, rtl: false, line: 1.5, baseline: 1.1, space: 0.27, centered: centered))
         }
     }
 }

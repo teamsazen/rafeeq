@@ -56,7 +56,6 @@
 "ayahFontSize" = "آیت فونٹ کا سائز";
 "ayahNumber" = "آیت %1$@";
 "ayahNumberHint" = "آیت نمبر";
-"ayahOf" = "آیت %@ از %@";
 "ayahProgress" = "آیت %1$@/%2$@";
 "ayahTheme" = "آیت تھیم";
 "ayahThemeSubtitle" = "آیت کارڈ کی ظاہری شکل منتخب کریں۔";
@@ -93,7 +92,7 @@
 "cancel" = "منسوخ کریں";
 "cardAppLine" = "قبلہ اور نماز کے اوقات";
 "change" = "تبدیل کریں";
-"changeReciter" = "تلاوت کرنے والے کو تبدیل کریں";
+"changeReciter" = "قاری تبدیل کریں";
 "changeTranslation" = "ترجمہ تبدیل کریں";
 "chooseJuz" = "پارہ منتخب کریں";
 "chooseLanguage" = "زبان منتخب کریں";
@@ -360,7 +359,6 @@
 "nameOfTheDay" = "آج کا نام";
 "next" = "اگلا";
 "no" = "نہیں";
-"noAyahPlaying" = "کوئی آیت نہیں چل رہی";
 "noBookmarksYet" = "ابھی کوئی بک مارک نہیں";
 "noQuranAudioPlaying" = "قرآن کی تلاوت نہیں چل رہی";
 "noResultsFound" = "کوئی نتیجہ نہیں ملا";
@@ -497,6 +495,7 @@
 "rateThisAppSubtitle" = "ایپ پسند آئی؟ پلے اسٹور پر ہمیں بتائیں";
 "rateThisAppSubtitleAppStore" = "ایپ پسند آئی؟ ایپ اسٹور پر ہمیں بتائیں";
 "read" = "پڑھیں";
+"readHere" = "یہاں سے پڑھیں";
 "readSurahKahf" = "سورۃ الکہف پڑھیں";
 "redesignAdaptiveTheme" = "خودکار تھیم سپورٹ";
 "redesignAdaptiveThemeDescription" = "لائٹ اور ڈارک تھیم کے درمیان تبدیل کریں، یا رفیق کی مکمل شکل خودکار طور پر بدلنے کے لیے سسٹم تھیم استعمال کریں۔";
@@ -519,6 +518,10 @@
 "reminderOff" = "یاد دہانی بند";
 "reminderOn" = "یاد دہانی آن";
 "removeBookmark" = "بک مارک ہٹائیں";
+"repeatAyah" = "ہر آیت دہرائیں";
+"repeatEndless" = "مسلسل";
+"repeatOff" = "نہ دہرائیں";
+"repeatTimes" = "%1$@ بار";
 "reportIssue" = "مسئلہ رپورٹ کریں";
 "reportIssueSubtitle" = "کوئی خرابی ملی؟ GitHub پر ہمیں بتائیں";
 "reportMistake" = "غلطی کی اطلاع دیں";
@@ -643,8 +646,6 @@
 "tabHome" = "ہوم";
 "takbeer" = "تکبیر";
 "takbeerText" = "اللہ اکبر";
-"tapToExpand" = "تفصیل کے لیے ٹیپ کریں";
-"tapToView" = "دیکھنے کے لیے ٹیپ کریں";
 "tenDhulHijjah" = "10 ذوالحجہ";
 "termsAndConditions" = "شرائط و ضوابط";
 "termsAndConditionsSubtitle" = "اس ایپ اور اس کے مواد کا استعمال";
@@ -671,6 +672,7 @@
 "themeSelectShortGrey" = "سرمئی";
 "themeSelectShortTeal" = "فیروزی";
 "themeSlateGrey" = "سلیٹی بھوری";
+"tilawat" = "تلاوت";
 "timeFormat" = "وقت کا فارمیٹ";
 "timeFormat12Hour" = "12 گھنٹوں والا فارمیٹ";
 "timeFormat24Hour" = "24 گھنٹوں والا فارمیٹ";

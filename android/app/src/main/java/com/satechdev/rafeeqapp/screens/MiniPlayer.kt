@@ -47,13 +47,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
-import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.audio.AudioState
@@ -117,7 +117,7 @@ internal fun playingTitle(state: AudioState): String {
  * [overlay] adds the system bar inset, for screens without a bar of their own.
  */
 @Composable
-fun MiniPlayerSlot(where: PlayerPlace, modifier: Modifier = Modifier, overlay: Boolean = false, show: Boolean = true) {
+fun MiniPlayerSlot(modifier: Modifier = Modifier, overlay: Boolean = false, show: Boolean = true, color: Color = palette.card) {
     val still = reducedMotion()
     AnimatedVisibility(
         show && QuranAudio.state.isVisible,
@@ -125,18 +125,18 @@ fun MiniPlayerSlot(where: PlayerPlace, modifier: Modifier = Modifier, overlay: B
         enter = if (still) fadeIn(tween(0)) else slideInVertically(spring(dampingRatio = .82f, stiffness = 420f)) { it } + fadeIn(tween(160)),
         exit = if (still) fadeOut(tween(0)) else slideOutVertically(tween(220)) { it } + fadeOut(tween(220)),
     ) {
-        Box(Modifier.background(if (where == PlayerPlace.Reader) homeCardColor else palette.card).then(if (overlay) Modifier.navigationBarsPadding() else Modifier)) {
-            MiniPlayer(where)
+        Box(Modifier.background(color).then(if (overlay) Modifier.navigationBarsPadding() else Modifier)) {
+            MiniPlayer()
         }
     }
 }
 
-/** Where the mini player sits, which decides what tapping it opens. */
-enum class PlayerPlace { Elsewhere, Reader, AyahFocus }
-
-/** The Quran mini player, as QuranMiniPlayer in quran_player_overlay.dart. */
+/**
+ * The Quran mini player: who is reciting, and which ayah. A tap opens the Tilawat screen, where the
+ * reciter is changed and the recitation stopped.
+ */
 @Composable
-private fun MiniPlayer(where: PlayerPlace) {
+private fun MiniPlayer() {
     val p = palette
     val nav = LocalNavigator.current
     val context = LocalContext.current
@@ -149,36 +149,21 @@ private fun MiniPlayer(where: PlayerPlace) {
     }
     val progress = smoothProgress(state, progressTarget)
     // Once finished it opens nothing, but still takes the tap so it cannot reach the screen behind.
-    val open: () -> Unit = if (state.isComplete) ({}) else ({
-        when (where) {
-            PlayerPlace.Reader -> nav.push(Route.AyahFocus)
-            PlayerPlace.AyahFocus -> nav.push(Route.ChooseReciter)
-            PlayerPlace.Elsewhere -> state.currentAyah?.let { ayah ->
-                val juz = state.scopeNumber.takeIf { state.scope == PlaybackScope.Juz }
-                nav.push(if (juz != null) Route.QuranReader(juz = juz) else Route.QuranReader(surah = ayah.surahNumber, ayah = ayah.numberInSurah))
-                ReaderState.jumpTo = ayah.number
-            }
-        }
-    })
+    val open: () -> Unit = { if (!state.isComplete) nav.listen() }
 
     Box(Modifier.fillMaxWidth().height(MiniPlayerHeight).pressable(open, scale = 1f)) {
         Row(Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).pressable(QuranAudio::stop, scale = .85f), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.CupertinoClear, p.title, 16.dp)
-            }
-            Spacer(Modifier.width(2.dp))
+            ReciterPhoto(state.reciter, 36.dp, Modifier.padding(start = 6.dp, end = 10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 val unit = tr(if (state.scope == PlaybackScope.Juz) R.string.juz else R.string.surah)
-                val idle = when (where) {
-                    PlayerPlace.AyahFocus -> if (urdu) state.reciter.nativeName else state.reciter.englishName
-                    PlayerPlace.Reader -> tr(R.string.tapToExpand)
-                    PlayerPlace.Elsewhere -> tr(R.string.tapToView)
-                }
                 val title = if (state.isComplete) tr(R.string.playbackComplete, unit) else playingTitle(state)
                 val label = if (state.scope == PlaybackScope.Juz) "Juz ${state.scopeNumber ?: ""}".trim() else state.surahName
                 val subtitle = if (state.isComplete) "$label • ${localNumber(((state.endRemaining + 999) / 1000).toInt())}s"
-                else "$idle • ${localNumber(state.currentAyah?.numberInSurah ?: 1)}"
-                Txt(title, style(15.sp, p.title, FontWeight.Bold), maxLines = 1)
+                else "${if (urdu) state.reciter.nativeName else state.reciter.englishName} · ${tr(R.string.ayahNumber, localNumber(state.currentAyah?.numberInSurah ?: 1))}"
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Txt(title, style(15.sp, p.title, FontWeight.Bold), Modifier.weight(1f, fill = false), maxLines = 1)
+                    if (!state.isComplete) AppIcon(Glyph.ArrowDown, p.subtitle, 16.dp, Modifier.padding(start = 3.dp).graphicsLayer { rotationZ = 180f })
+                }
                 // The ayah number rolls over as the recitation moves on.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // The moon while the sleep timer is on.
@@ -292,7 +277,7 @@ fun PlayingWave(color: Color, modifier: Modifier = Modifier) {
  * from the last report by the time since, and a new report just corrects it.
  */
 @Composable
-private fun smoothProgress(state: AudioState, reported: Float): Float {
+internal fun smoothProgress(state: AudioState, reported: Float): Float {
     var shown by remember { mutableFloatStateOf(reported) }
     val running = state.isPlaying && !state.isComplete && state.duration > 0
     val position = state.position

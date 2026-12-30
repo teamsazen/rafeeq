@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -86,7 +87,6 @@ import com.satechdev.rafeeqapp.screens.QuranSettingsScreen
 import com.satechdev.rafeeqapp.screens.TranslationPickerScreen
 import com.satechdev.rafeeqapp.screens.QuranSectionPickerScreen
 import com.satechdev.rafeeqapp.screens.ReaderScreen
-import com.satechdev.rafeeqapp.screens.AyahFocusScreen
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.screens.UpdateReadyDialog
 import com.satechdev.rafeeqapp.screens.DeveloperPanelScreen
@@ -107,7 +107,7 @@ import com.satechdev.rafeeqapp.screens.NamazGuideScreen
 import com.satechdev.rafeeqapp.screens.NamazScreen
 import com.satechdev.rafeeqapp.screens.WuduScreen
 import com.satechdev.rafeeqapp.screens.MiniPlayerSlot
-import com.satechdev.rafeeqapp.screens.PlayerPlace
+import com.satechdev.rafeeqapp.screens.TilawatHost
 import com.satechdev.rafeeqapp.screens.SixteenLineIndexScreen
 import com.satechdev.rafeeqapp.screens.SixteenLineScreen
 import com.satechdev.rafeeqapp.screens.OnboardingScreen
@@ -145,15 +145,14 @@ sealed interface Route {
     data object CountryPicker : Route { override val key = "country-picker" }
     data object CityPicker : Route { override val key = "city-picker" }
 
-    /** The reader at a surah or juz, optionally scrolled to an ayah of the surah. */
+    /** The reader at a surah or juz, optionally scrolled to an ayah: its number in the surah, or with a juz in the whole Quran. */
     data class QuranReader(val surah: Int? = null, val juz: Int? = null, val ayah: Int? = null) : Route {
         override val key = "reader-${surah ?: "j$juz"}"
     }
-    /** [audio]: the choice is played, from Ayah Focus, rather than opened in the reader. */
+    /** [audio]: the choice is played, from Tilawat, rather than opened in the reader. */
     data class QuranSectionPicker(val juz: Boolean, val audio: Boolean = false) : Route { override val key = "section-picker-$juz-$audio" }
     data class QuranAyahPicker(val audio: Boolean = false) : Route { override val key = "ayah-picker-$audio" }
     data object QuranSettings : Route { override val key = "quran-settings" }
-    data object AyahFocus : Route { override val key = "ayah-focus" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
     data object AsmaList : Route { override val key = "asma-list" }
     // Each tab its own key, so opening Eid from search is not restored to the last tab seen.
@@ -195,11 +194,17 @@ class Navigator(start: Route) {
     /** The bottom bar's tab while [Route.Shell] is showing. */
     var tab by mutableIntStateOf(0)
 
+    /** The Tilawat screen, risen from the mini player over the app: how deep the stack was then, or 0. A page opened from it lies over it, and going back shows it again. */
+    var listening by mutableIntStateOf(0); private set
+    val listeningHere get() = listening > 0 && listening == stack.size
+
+    fun listen(on: Boolean = true) { listening = if (on) stack.size else 0 }
+
     fun push(route: Route) { forward = true; stack.add(route) }
     fun pop() { if (stack.size > 1) { forward = false; stack.removeAt(stack.lastIndex) } }
 
     /** Starts over at [route], with nothing to go back to (onboarding into the app). */
-    fun reset(route: Route) { forward = true; stack.clear(); stack.add(route) }
+    fun reset(route: Route) { listening = 0; forward = true; stack.clear(); stack.add(route) }
 }
 
 val LocalNavigator = compositionLocalOf<Navigator> { error("No navigator") }
@@ -347,13 +352,14 @@ fun AppRoot() {
                 },
         ) {
             Box(
-                Modifier.fillMaxSize().sheetBlur().drawWithContent {
+                // Under the Tilawat screen it is not there for a screen reader.
+                Modifier.fillMaxSize().then(if (nav.listeningHere) Modifier.clearAndSetSemantics { } else Modifier).sheetBlur().drawWithContent {
                     layer.record { this@drawWithContent.drawContent() }
                     drawLayer(layer)
                 },
             ) {
                 // Each screen (or tab) shown, under its Flutter analytics name.
-        val shown = screenName(nav.stack.last(), nav.tab)
+        val shown = if (nav.listeningHere) "Ayah Focus Screen" else screenName(nav.stack.last(), nav.tab)
         LaunchedEffect(shown) { Analytics.screen(shown) }
         SharedTransitionLayout {
                     AnimatedContent(
@@ -391,7 +397,6 @@ fun AppRoot() {
                                         is Route.QuranSectionPicker -> QuranSectionPickerScreen(route.juz, route.audio)
                                         is Route.QuranAyahPicker -> QuranAyahPickerScreen(route.audio)
                                         Route.QuranSettings -> QuranSettingsScreen()
-                                        Route.AyahFocus -> AyahFocusScreen()
                                         Route.HijriCalendar -> HijriCalendarScreen()
                                         Route.AsmaList -> AsmaListScreen()
                                         is Route.Namaz -> NamazScreen(route.tab)
@@ -448,8 +453,10 @@ fun AppRoot() {
 
             // The player floats over pushed screens; the tabs and the reader place it themselves.
             val top = nav.stack.last()
-            val ownSlot = top == Route.Shell || top is Route.QuranReader || top == Route.AyahFocus || top == Route.Onboarding || top == Route.SixteenLine || top is Route.SixteenLineIndex
-            MiniPlayerSlot(PlayerPlace.Elsewhere, Modifier.align(Alignment.BottomCenter).sheetBlur(), overlay = true, show = !ownSlot)
+            val ownSlot = top == Route.Shell || top is Route.QuranReader || top == Route.Onboarding || top == Route.SixteenLine || top is Route.SixteenLineIndex
+            MiniPlayerSlot(Modifier.align(Alignment.BottomCenter).sheetBlur(), overlay = true, show = !ownSlot)
+
+            TilawatHost()
 
             FirstLaunchNote(onHome = top == Route.Shell)
             SearchOverlay()

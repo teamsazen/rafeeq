@@ -67,13 +67,16 @@ struct QuranArabic: View {
     let size: CGFloat
     let color: Color
     var lines: Int?
+    var centered = false
     @State private var store = IndoPakStore.shared
 
     var body: some View {
         let words = store.words(ayah)
+        var style = FlowStyle.ayah
+        let _ = style.centered = centered
         Group {
             if let words, lines == nil {
-                TextFlow(words: words.words, size: size, color: color, style: .ayah,
+                TextFlow(words: words.words, size: size, color: color, style: style,
                          end: FlowEnd(number: ayah.numberInSurah, signs: words.signs, style: RafeeqCore.Settings.shared.quranView.ayahEnd))
             } else {
                 Text(verbatim: words?.text ?? ayah.withoutBismillah)
@@ -82,8 +85,8 @@ struct QuranArabic: View {
                     .lineSpacing(size * 0.4)
                     .lineLimit(lines)
                     // In a right-to-left layout, leading is the right-hand edge.
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(centered ? .center : .leading)
+                    .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
                     .environment(\.layoutDirection, .rightToLeft)
             }
         }
@@ -100,6 +103,7 @@ struct TranslationText: View {
     let edition: String
     let size: CGFloat
     let color: Color
+    var centered = false
 
     var body: some View {
         let language = edition.split(separator: ".").first.map { $0.lowercased() } ?? ""
@@ -109,8 +113,8 @@ struct TranslationText: View {
             .font(urdu ? AppFont.urdu(size) : AppFont.sans(size))
             .foregroundStyle(color)
             .lineSpacing(urdu ? size * 0.1 : size * 0.35)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(centered ? .center : .leading)
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
             .environment(\.layoutDirection, rtlLanguages.contains(language) ? .rightToLeft : .leftToRight)
     }
 }
@@ -125,17 +129,18 @@ struct TranslationFlow: View {
     let edition: String
     let size: CGFloat
     let color: Color
+    var centered = false
 
     var body: some View {
         let language = edition.split(separator: ".").first.map { $0.lowercased() } ?? ""
         if unspacedLanguages.contains(language) || text.contains("\n") {
-            TranslationText(text: text, edition: edition, size: size, color: color)
+            TranslationText(text: text, edition: edition, size: size, color: color, centered: centered)
         } else {
             let urdu = language == "ur"
             // The system font as AppFont.sans sets it.
             TextFlow(words: text.split(separator: " ").map(String.init), size: size * (urdu ? urduScale : 0.94), color: color,
-                     style: urdu ? FlowStyle(font: AppFont.urduName, rtl: true, line: 1.6, baseline: 1.05, space: 0.22)
-                         : FlowStyle(font: nil, rtl: rtlLanguages.contains(language), line: 1.6, baseline: 1.14, space: 0.27))
+                     style: urdu ? FlowStyle(font: AppFont.urduName, rtl: true, line: 1.6, baseline: 1.05, space: 0.22, centered: centered)
+                         : FlowStyle(font: nil, rtl: rtlLanguages.contains(language), line: 1.6, baseline: 1.14, space: 0.27, centered: centered))
         }
     }
 }
@@ -271,7 +276,7 @@ struct ReaderScreen: View {
                     }
                     .animation(.smooth(duration: 0.35), value: following)
                     // The player floats over the list in glass; the list keeps its room at the end.
-                    .safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerSlot(place: .reader, floating: true) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerSlot(floating: true) }
                     .onChange(of: reader.jumpTo, initial: true) { jump(scroller) }
                     .onChange(of: items.first?.id) {
                         if reader.jumpTo == nil, let first = items.first { scroller.scrollTo(first.id, anchor: .top) }
@@ -327,6 +332,8 @@ struct ReaderScreen: View {
             if quran == nil, let surah, let ayah {
                 reader.jumpTo = text.surah(surah).ayahs.first { $0.numberInSurah == ayah }?.number
                 reader.lit = reader.jumpTo
+            } else if quran == nil, juz != nil, let ayah {
+                reader.jumpTo = ayah
             }
             quran = text
             items = readerItems(text, reader.section)

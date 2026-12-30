@@ -144,6 +144,8 @@ class SearchGo(
 ) {
     /** Opens [route]; back from it comes back to search. */
     fun push(route: Route) { if (overlay) SearchUi.away = nav.stack.size to nav.tab; leave(); nav.push(route) }
+    /** The Tilawat screen, over whatever is open. */
+    fun listen() { leave(); nav.listen() }
     /** Opens a tab; back from it (which goes Home) comes back to search. */
     fun tab(index: Int) { if (overlay) SearchUi.away = nav.stack.size to 0; leave(); nav.tab = index }
 }
@@ -199,9 +201,10 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Juz (para) list", "پاروں کی فہرست"), Both("Qur'an", "قرآن"), Glyph.QuranBookSolid, "quran juz para sipara list index all 30 قرآن پارے سپارہ فہرست") { tab(1); QuranTabPage.requested = 1 },
     AppEntry(Both("Bookmarks", "بک مارکس"), Both("Qur'an", "قرآن"), Glyph.Bookmark, "quran bookmarks bookmark saved ayahs favourite favorite قرآن بک مارک محفوظ") { tab(1); QuranTabPage.requested = 2 },
     AppEntry(Both("Listen to a surah", "سورت سنیں"), Both("Qur'an", "قرآن"), Glyph.RecordVoice, "quran listen audio recitation play surah tilawat qari قرآن سنیں تلاوت") { push(Route.QuranSectionPicker(juz = false, audio = true)) },
-    AppEntry(Both("Now playing", "اب چل رہا ہے"), Both("Qur'an", "قرآن"), Glyph.RecordVoice, "quran player now playing recitation audio ayah focus listening قرآن تلاوت پلیئر") { push(Route.AyahFocus) },
+    AppEntry(Both("Tilawat (now playing)", "تلاوت (اب چل رہا ہے)"), Both("Qur'an", "قرآن"), Glyph.RecordVoice, "quran player now playing recitation audio ayah focus listening listen full screen قرآن تلاوت پلیئر") { listen() },
+    AppEntry(Both("Repeat each ayah", "ہر آیت دہرائیں"), Both("Qur'an", "قرآن"), Glyph.RecordVoice, "repeat ayah loop again hifz memorise memorize learn by heart times recitation دہرائیں حفظ بار بار") { listen() },
     AppEntry(Both("Choose reciter", "قاری منتخب کریں"), Both("Settings › Qur'an", "ترتیبات › قرآن"), Glyph.RecordVoice, "reciter qari audio recitation sudais alafasy قاری تلاوت") { push(Route.ChooseReciter) },
-    AppEntry(Both("Sleep timer", "سلیپ ٹائمر"), Both("Settings › Qur'an", "ترتیبات › قرآن"), Glyph.Bedtime, "sleep timer stop recitation player audio end of surah juz نیند ٹائمر") { push(Route.AyahFocus) },
+    AppEntry(Both("Sleep timer", "سلیپ ٹائمر"), Both("Settings › Qur'an", "ترتیبات › قرآن"), Glyph.Bedtime, "sleep timer stop recitation player audio end of surah juz نیند ٹائمر") { listen() },
     AppEntry(Both("Translation", "ترجمہ"), Both("Settings › Qur'an", "ترتیبات › قرآن"), Glyph.TranslateRounded, "translation tarjuma asad jalandhari ترجمہ") { push(Route.TranslationPicker()) },
     AppEntry(Both("Feedback", "فیڈبیک"), Both("Settings › Support", "ترتیبات › مدد"), Glyph.ChatBubble, "feedback suggestion contact report mistake error wrong ghalti feature request bug issue email support تبصرہ غلطی فیچر") { push(Route.Feedback) },
     AppEntry(Both("Rate this app", "ایپ کو ریٹ کریں"), Both("Settings › Support", "ترتیبات › مدد"), Glyph.StarBorder, "rate review stars play store ریٹ") { context.openLink(Links.PLAY_STORE, "") },

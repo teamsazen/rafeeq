@@ -65,12 +65,17 @@ final class QuranAudio {
     /// The sleep timer, if one is set, and when a timed one stops the recitation.
     private(set) var sleep: SleepTimer?
     private(set) var sleepEnds: Date?
+    /// How many times each ayah is recited before the next, for learning it by heart; 0 is without end.
+    private(set) var repeats = 1
     /// The ayah reciter chosen in Quran settings.
     private(set) var selectedReciter = Reciter.of(RafeeqCore.Settings.shared.string(selectedReciterKey))
 
     @ObservationIgnored private let player = AVQueuePlayer()
     @ObservationIgnored private var indexes: [ObjectIdentifier: Int] = [:]
-    @ObservationIgnored private var queuedThrough = -1
+    /// The item playing, which time its ayah is being recited, and the ayah queued after it.
+    @ObservationIgnored private var playing: AVPlayerItem?
+    @ObservationIgnored private var recital = 1
+    @ObservationIgnored private var queued: Int?
     @ObservationIgnored private var switching = false
     @ObservationIgnored private var endTimer: Task<Void, Never>?
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
@@ -233,7 +238,17 @@ final class QuranAudio {
         }
     }
 
+    /// Recites each ayah [times] over, counted from now; 0 is without end.
+    func setRepeats(_ times: Int) {
+        repeats = times
+        recital = 1
+        for item in player.items() where item !== player.currentItem { player.remove(item) }
+        queued = nil
+        if player.currentItem != nil { enqueueNext() }
+    }
+
     func stop() {
+        repeats = 1
         endTimer?.cancel()
         sleepTask?.cancel()
         sleep = nil
@@ -243,7 +258,8 @@ final class QuranAudio {
         player.pause()
         player.removeAllItems()
         indexes = [:]
-        queuedThrough = -1
+        playing = nil
+        queued = nil
         switching = false
         state = AudioState()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
@@ -266,7 +282,7 @@ final class QuranAudio {
         return item
     }
 
-    /// Starts the queue at [index]: that ayah and the one after it.
+    /// Starts the queue at [index]: that ayah and what follows it.
     private func load(_ index: Int) {
         switching = true
         player.removeAllItems()
@@ -274,18 +290,22 @@ final class QuranAudio {
         state.currentIndex = index
         state.position = 0
         state.duration = 0
-        player.insert(item(index), after: nil)
-        queuedThrough = index
+        let first = item(index)
+        player.insert(first, after: nil)
+        playing = first
+        recital = 1
+        queued = nil
         enqueueNext()
         switching = false
         itemChanged()
     }
 
     private func enqueueNext() {
-        let next = queuedThrough + 1
-        guard next < state.ayahs.count, next <= state.currentIndex + 1 else { return }
+        guard queued == nil else { return }
+        let next = repeats == 0 || recital < repeats ? state.currentIndex : state.currentIndex + 1
+        guard next < state.ayahs.count else { return }
         player.insert(item(next), after: player.items().last)
-        queuedThrough = next
+        queued = next
     }
 
     private func itemChanged() {
@@ -294,7 +314,7 @@ final class QuranAudio {
             // The queue ran out: the last ayah has ended. The recitation carries on into the
             // next surah or juz until it is stopped (or the sleep timer says so); only after
             // the last one does the player wait, then hide.
-            if !state.ayahs.isEmpty, !state.isComplete, generation > 0, queuedThrough == state.ayahs.count - 1 {
+            if !state.ayahs.isEmpty, !state.isComplete, generation > 0, queued == nil, state.currentIndex == state.ayahs.count - 1 {
                 if sleep == .endOfSection {
                     stop()
                 } else if state.canPlayNextSelection {
@@ -306,6 +326,11 @@ final class QuranAudio {
             return
         }
         guard let index = indexes[ObjectIdentifier(current)] else { return }
+        if current !== playing {
+            recital = index == state.currentIndex ? recital + 1 : 1
+            playing = current
+            queued = nil
+        }
         state.currentIndex = index
         if let ayah = state.currentAyah {
             state.surahNumber = ayah.surahNumber

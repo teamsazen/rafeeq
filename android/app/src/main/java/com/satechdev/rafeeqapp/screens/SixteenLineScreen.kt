@@ -122,7 +122,7 @@ fun SixteenLineScreen() {
             }
         }
         // The player sits under the page while something is recited.
-        Box(Modifier.background(if (audio.isVisible) p.card else p.background).navigationBarsPadding()) { MiniPlayerSlot(PlayerPlace.Elsewhere) }
+        Box(Modifier.background(if (audio.isVisible) p.card else p.background).navigationBarsPadding()) { MiniPlayerSlot() }
     }
 }
 

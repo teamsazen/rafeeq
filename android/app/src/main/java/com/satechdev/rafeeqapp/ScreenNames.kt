@@ -19,7 +19,6 @@ fun screenName(route: Route, tab: Int): String = when (route) {
     is Route.QuranSectionPicker -> "Quran Section Picker Screen"
     is Route.QuranAyahPicker -> "Quran Ayah Picker Screen"
     Route.QuranSettings -> "Quran View Settings Screen"
-    Route.AyahFocus -> "Ayah Focus Screen"
     Route.ChooseReciter -> "Choose Reciter Screen"
     is Route.TranslationPicker -> "Translation Selection Screen"
     Route.HijriCalendar -> "Hijri Calendar Screen"

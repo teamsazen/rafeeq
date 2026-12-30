@@ -48,13 +48,13 @@ fun quranArabicStyle(size: TextUnit, color: Color, align: TextAlign): TextStyle 
 
 /** An ayah in the IndoPak script, with the end mark chosen in the view settings. */
 @Composable
-fun QuranArabic(ayah: Ayah, size: TextUnit, color: Color, modifier: Modifier = Modifier) {
+fun QuranArabic(ayah: Ayah, size: TextUnit, color: Color, modifier: Modifier = Modifier, centered: Boolean = false) {
     val words = ayahWords(ayah)
     if (words == null) {
-        BasicText(ayah.withoutBismillah(), modifier, quranArabicStyle(size, color, TextAlign.Right))
+        BasicText(ayah.withoutBismillah(), modifier, quranArabicStyle(size, color, if (centered) TextAlign.Center else TextAlign.Right))
         return
     }
-    TextFlow(words.words, size, color, ayahFlow(), modifier, FlowEnd(ayah.numberInSurah, words.signs, Settings.quranView.ayahEnd))
+    TextFlow(words.words, size, color, ayahFlow(centered), modifier, FlowEnd(ayah.numberInSurah, words.signs, Settings.quranView.ayahEnd))
 }
 
 /** An ayah end mark on its own, for choosing one. */
@@ -62,4 +62,4 @@ fun QuranArabic(ayah: Ayah, size: TextUnit, color: Color, modifier: Modifier = M
 fun AyahEndMark(number: Int, signs: String, end: AyahEnd, size: TextUnit, color: Color) = TextFlow(emptyList(), size, color, ayahFlow(), end = FlowEnd(number, signs, end))
 
 @Composable
-private fun ayahFlow() = remember { FlowStyle(AppFonts.khattFace, rtl = true, line = 1.9f, baseline = 1.24f, space = .26f) }
+private fun ayahFlow(centered: Boolean = false) = remember(centered) { FlowStyle(AppFonts.khattFace, rtl = true, line = 1.9f, baseline = 1.24f, space = .26f, centered = centered) }

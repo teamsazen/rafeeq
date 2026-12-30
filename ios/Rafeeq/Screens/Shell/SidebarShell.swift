@@ -77,7 +77,7 @@ struct SidebarShell<Destination: View>: View {
             .id(nav.place)
             // The player under the page, a player's width in its middle, not the window's.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                MiniPlayerSlot(place: .elsewhere, show: showPlayer, floating: true, maxWidth: 620)
+                MiniPlayerSlot(show: showPlayer, floating: true, maxWidth: 620)
             }
         }
         .navigationSplitViewStyle(.balanced)

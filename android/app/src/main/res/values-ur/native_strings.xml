@@ -199,6 +199,12 @@
     <string name="sleepTimerOff">بند کریں</string>
     <string name="sleepStopsAtEnd">آخر پر رک جائے گی</string>
     <string name="sleepStopsIn">%1$s میں رک جائے گی</string>
+    <string name="tilawat">تلاوت</string>
+    <string name="readHere">یہاں سے پڑھیں</string>
+    <string name="repeatAyah">ہر آیت دہرائیں</string>
+    <string name="repeatOff">نہ دہرائیں</string>
+    <string name="repeatTimes">%1$s بار</string>
+    <string name="repeatEndless">مسلسل</string>
     <string name="haptics">ہیپٹکس</string>
     <string name="hapticsSubtitle">انتخاب، تلاوت یا بک مارک پر ہلکی سی تھرتھراہٹ</string>
     <!-- Home -->

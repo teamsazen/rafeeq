@@ -35,7 +35,7 @@ struct AppShell: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .environment(\.miniPlayerRoom, miniPlayerRoom)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                MiniPlayerSlot(place: .elsewhere, floating: true)
+                MiniPlayerSlot(floating: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { miniPlayerRoom = $0 }
             }
             .tabItem {

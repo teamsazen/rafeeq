@@ -87,8 +87,7 @@ IOS_ONLY = {
            "homePrayerCard": "Prayer card",
            "homeForbiddenSubtitle": "Sunrise, noon and sunset",
            "versionEarlier": "Earlier versions",
-           "openInStore": "Open in the App Store",
-           "ayahOf": "Ayah %@ of %@"},
+           "openInStore": "Open in the App Store"},
     "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات",
            "menuGo": "جائیں",
            "sixteenLineNextPage": "اگلا صفحہ",
@@ -140,8 +139,7 @@ IOS_ONLY = {
            "homePrayerCard": "نماز کارڈ",
            "homeForbiddenSubtitle": "طلوع، زوال اور غروب",
            "versionEarlier": "پچھلے ورژن",
-           "openInStore": "ایپ اسٹور میں کھولیں",
-           "ayahOf": "آیت %@ از %@"},
+           "openInStore": "ایپ اسٹور میں کھولیں"},
 }
 
 def read(path, strings):

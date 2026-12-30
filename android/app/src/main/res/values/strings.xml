@@ -229,7 +229,6 @@
     <string name="medinan">Medinan</string>
     <string name="next">Next</string>
     <string name="no">No</string>
-    <string name="noAyahPlaying">No ayah playing</string>
     <string name="noBookmarksYet">No bookmarks yet</string>
     <string name="noQuranAudioPlaying">No Quran audio is playing</string>
     <string name="noResultsFound">No results found</string>
@@ -422,8 +421,6 @@
     <string name="switchToListView">Switch to List View</string>
     <string name="takbeer">Takbeer</string>
     <string name="takbeerText">Allahu Akbar</string>
-    <string name="tapToExpand">Tap to expand</string>
-    <string name="tapToView">Tap to view</string>
     <string name="tenDhulHijjah">10 Dhul Hijjah</string>
     <string name="termsAndConditions">Terms &amp; Conditions</string>
     <string name="termsAndConditionsSubtitle">Using Rafeeq and its content</string>

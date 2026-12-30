@@ -37,10 +37,11 @@ import kotlinx.coroutines.launch
 /**
  * Two fingers on the reader make the ayahs bigger or smaller: the Arabic and the translation
  * together, inside the limits of the view settings, which keep the new sizes once the fingers
- * lift. The ayah under the fingers stays under them while the page around it is set again.
+ * lift. The ayah under the fingers stays under them while the page around it, the [list], is set
+ * again.
  */
 @Stable
-class ReaderZoom(private val list: LazyListState, private val scope: CoroutineScope, private val haptics: HapticFeedback) {
+class ReaderZoom(private val list: LazyListState?, private val scope: CoroutineScope, private val haptics: HapticFeedback) {
     /** What the fingers have made of the sizes in the settings, 1 when they are off the page. */
     var factor by mutableFloatStateOf(1f)
         private set
@@ -62,12 +63,12 @@ class ReaderZoom(private val list: LazyListState, private val scope: CoroutineSc
         commit()
         target = 1f
         atLimit = false
-        val layout = list.layoutInfo
+        holding = true
+        val layout = list?.layoutInfo ?: return
         fingers = y - layout.beforeContentPadding
         val held = layout.visibleItemsInfo.firstOrNull { fingers < it.offset + it.size } ?: layout.visibleItemsInfo.lastOrNull() ?: return
         index = held.index
         fraction = ((fingers - held.offset) / held.size).coerceIn(0f, 1f)
-        holding = true
     }
 
     fun zoomBy(change: Float) {
@@ -96,7 +97,7 @@ class ReaderZoom(private val list: LazyListState, private val scope: CoroutineSc
 
     /** Keeps the held ayah under the fingers, whatever the ayahs above it have grown to. */
     fun hold() {
-        val held = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index } ?: return
+        val held = list?.layoutInfo?.visibleItemsInfo?.firstOrNull { it.index == index } ?: return
         list.requestScrollToItem(index, (fraction * held.size - fingers).roundToInt())
     }
 
@@ -132,7 +133,7 @@ internal val ARABIC_SIZES = 18f..60f
 internal val TRANSLATION_SIZES = 11f..36f
 
 @Composable
-fun rememberReaderZoom(list: LazyListState): ReaderZoom {
+fun rememberReaderZoom(list: LazyListState? = null): ReaderZoom {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val zoom = remember(list) { ReaderZoom(list, scope, haptics) }

@@ -81,7 +81,7 @@
     <string name="calendarView">کیلنڈر</string>
     <string name="cancel">منسوخ کریں</string>
     <string name="change">تبدیل کریں</string>
-    <string name="changeReciter">تلاوت کرنے والے کو تبدیل کریں</string>
+    <string name="changeReciter">قاری تبدیل کریں</string>
     <string name="changeTranslation">ترجمہ تبدیل کریں</string>
     <string name="chooseLanguage">زبان منتخب کریں</string>
     <string name="chooseReciter">قاری منتخب کریں</string>
@@ -229,7 +229,6 @@
     <string name="medinan">مدنی</string>
     <string name="next">اگلا</string>
     <string name="no">نہیں</string>
-    <string name="noAyahPlaying">کوئی آیت نہیں چل رہی</string>
     <string name="noBookmarksYet">ابھی کوئی بک مارک نہیں</string>
     <string name="noQuranAudioPlaying">قرآن کی تلاوت نہیں چل رہی</string>
     <string name="noResultsFound">کوئی نتیجہ نہیں ملا</string>
@@ -421,8 +420,6 @@
     <string name="switchToListView">لسٹ ویو پر جائیں</string>
     <string name="takbeer">تکبیر</string>
     <string name="takbeerText">اللہ اکبر</string>
-    <string name="tapToExpand">تفصیل کے لیے ٹیپ کریں</string>
-    <string name="tapToView">دیکھنے کے لیے ٹیپ کریں</string>
     <string name="tenDhulHijjah">10 ذوالحجہ</string>
     <string name="termsAndConditions">شرائط و ضوابط</string>
     <string name="termsAndConditionsSubtitle">رفیق اور اس کے مواد کا استعمال</string>

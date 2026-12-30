@@ -9,18 +9,27 @@ struct ReaderMenu: View {
 
     var body: some View {
         Menu {
-            Section {
-                Button(tr("jumpToAyah"), systemImage: "list.number") { open(.ayah) }
-                Button(tr("chooseSurah"), systemImage: "book.closed") { open(.surah) }
-                Button(tr("chooseJuz"), systemImage: "square.stack") { open(.juz) }
-            }
-            Section {
-                Button(tr("viewSettings"), systemImage: "textformat.size") { open(.settings) }
-                Button(tr("translationEdition"), systemImage: "books.vertical") { open(.translation) }
-                Button(tr("changeReciter"), systemImage: "person.wave.2") { open(.reciter) }
-            }
+            ReaderMenuItems(open: open)
         } label: {
             Label(tr("moreOptions"), systemImage: "ellipsis")
+        }
+    }
+}
+
+/// What the reader's menu offers; the Tilawat screen's has the same.
+struct ReaderMenuItems: View {
+    let open: (ReaderSheet) -> Void
+
+    var body: some View {
+        Section {
+            Button(tr("jumpToAyah"), systemImage: "list.number") { open(.ayah) }
+            Button(tr("chooseSurah"), systemImage: "book.closed") { open(.surah) }
+            Button(tr("chooseJuz"), systemImage: "square.stack") { open(.juz) }
+        }
+        Section {
+            Button(tr("viewSettings"), systemImage: "textformat.size") { open(.settings) }
+            Button(tr("translationEdition"), systemImage: "books.vertical") { open(.translation) }
+            Button(tr("changeReciter"), systemImage: "person.wave.2") { open(.reciter) }
         }
     }
 }

@@ -109,9 +109,10 @@ func appEntries() -> [AppEntry] {
             QuranTabPage.shared.page = .bookmarks
         },
         AppEntry(title: Bi("Listen to a surah", "سورت سنیں"), place: quranTab, icon: .recordVoice, keys: "quran listen audio recitation play surah tilawat qari قرآن سنیں تلاوت") { $0.push(.quranSectionPicker(juz: false, audio: true)) },
-        AppEntry(title: Bi("Now playing", "اب چل رہا ہے"), place: quranTab, icon: .recordVoice, keys: "quran player now playing recitation audio ayah focus listening قرآن تلاوت پلیئر") { $0.push(.ayahFocus) },
+        AppEntry(title: Bi("Tilawat (now playing)", "تلاوت (اب چل رہا ہے)"), place: quranTab, icon: .recordVoice, keys: "quran player now playing recitation audio ayah focus listening listen full screen قرآن تلاوت پلیئر") { _ in Navigator.shared.listen() },
+        AppEntry(title: Bi("Repeat each ayah", "ہر آیت دہرائیں"), place: quranTab, icon: .recordVoice, keys: "repeat ayah loop again hifz memorise memorize learn by heart times recitation دہرائیں حفظ بار بار") { _ in Navigator.shared.listen() },
         AppEntry(title: Bi("Choose reciter", "قاری منتخب کریں"), place: quran, icon: .recordVoice, keys: "reciter qari audio recitation sudais alafasy قاری تلاوت") { $0.push(.chooseReciter) },
-        AppEntry(title: Bi("Sleep timer", "سلیپ ٹائمر"), place: quran, icon: .nightlight, keys: "sleep timer stop recitation player audio end of surah juz نیند ٹائمر") { $0.push(.ayahFocus) },
+        AppEntry(title: Bi("Sleep timer", "سلیپ ٹائمر"), place: quran, icon: .nightlight, keys: "sleep timer stop recitation player audio end of surah juz نیند ٹائمر") { _ in Navigator.shared.listen() },
         AppEntry(title: Bi("Translation", "ترجمہ"), place: quran, icon: .translateRounded, keys: "translation tarjuma asad jalandhari ترجمہ") { $0.push(.translationPicker(forPicture: false)) },
         AppEntry(title: Bi("Feedback", "فیڈبیک"), place: support, icon: .chatBubble, keys: "feedback suggestion contact report mistake error wrong ghalti feature request bug issue email support تبصرہ غلطی فیچر") { $0.push(.feedback) },
         AppEntry(title: Bi("Share this app", "ایپ شیئر کریں"), place: support, icon: .share, keys: "share app friends family download link شیئر") { $0.open(Links.download) },

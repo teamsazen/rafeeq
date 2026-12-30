@@ -53,7 +53,7 @@ struct SixteenLineScreen: View {
                 geo.size.width >= 900 && geo.size.width > geo.size.height * 1.2
             } action: { spread = $0 }
             // The player sits under the page while something is recited.
-            MiniPlayerSlot(place: .elsewhere, floating: true)
+            MiniPlayerSlot(floating: true)
         }
         .background(p.background)
         .navigationBarTitleDisplayMode(.inline)

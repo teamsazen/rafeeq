@@ -84,6 +84,10 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/res/raw/bismillah_path.txt
         buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/jali_light.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/wall_grain.webp
+        buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/JameelNooriNastaleeq.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf
@@ -249,6 +253,10 @@ targets:
       - path: ../android/app/src/main/res/raw/quran_mark_path.txt
         buildPhase: resources
       - path: ../android/app/src/main/res/raw/bismillah_path.txt
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/jali_light.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/wall_grain.webp
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/JameelNooriNastaleeq.ttf
         buildPhase: resources

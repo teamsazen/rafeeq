@@ -33,8 +33,9 @@ struct RootView: View {
             // The player floats over pushed screens in glass, and their lists keep its room at
             // the end, as the tabs do; the tabs and the reader place it themselves.
             // Beside the sidebar it sits in the page's own column (SidebarShell).
-            MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer && !wide, floating: true)
+            MiniPlayerSlot(show: !ownsPlayer && !wide, floating: true)
         }
+        .overlay { TilawatHost() }
         // Softly out of focus behind an open sheet.
         .blur(radius: SheetBlur.shared.open > 0 ? SheetBlur.radius : 0, opaque: true)
         .locationSheetHost()
@@ -87,7 +88,7 @@ struct RootView: View {
         guard let top = nav.path.last ?? (nav.sidebar ? nav.root ?? .prayerTimes : nil) else { return true }
         switch top {
         // The reciters too: from there the player would only lead back into this flow.
-        case .quranReader, .ayahFocus, .sixteenLine, .chooseReciter: return true
+        case .quranReader, .sixteenLine, .chooseReciter: return true
         default: return false
         }
     }
@@ -99,7 +100,7 @@ struct RootView: View {
         switch route {
         case .customizeToday, .notificationSettings, .notificationEditor, .notificationSound,
              .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLine, .sixteenLineIndex,
-             .quranReader, .ayahFocus, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
+             .quranReader, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
         default:
             #if DEBUG
@@ -150,7 +151,6 @@ struct RootView: View {
         case .quranReader(let surah, let ayah, let juz): ReaderScreen(surah: surah, ayah: ayah, juz: juz)
         case .quranSectionPicker(let juz, let audio): QuranSectionPickerScreen(juz: juz, audio: audio)
         case .quranAyahPicker(let audio): QuranAyahPickerScreen(audio: audio)
-        case .ayahFocus: AyahFocusScreen()
         case .prayerAdvanced: PrayerAdvancedScreen()
         case .feedback: FeedbackScreen()
         case .customizeToday: CustomizeTodayScreen()
