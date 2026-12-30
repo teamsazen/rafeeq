@@ -67,18 +67,21 @@ struct HomePrayerCard: View {
                 VStack(spacing: 0) {
                     ForEach(all.filter { HomeLayout.shared.showsOnToday($0.time) }) { entry in
                         let isNext = entry.time == nextKind
+                        // A span (sunrise, noon, sunset) is on only while it lasts: from sunrise's end to Dhuhr nothing is.
+                        let on = entry.end.map { entry.start <= now && now < $0 } ?? (entry.time == currentKind)
                         HomePrayerRow(
                             kind: entry.time,
                             name: tr(entry.time.labelKey(friday: friday)),
                             // After Isha the next one is tomorrow's Fajr.
                             time: isNext && next == nil ? time(nextAt) : timeText(entry),
-                            state: isNext ? .next : entry.time == currentKind ? .now : (entry.end ?? entry.start) <= now ? .past : .later
+                            state: on ? .now : isNext ? .next : (entry.end ?? entry.start) <= now ? .past : .later
                         )
                     }
                 }
                 .padding(.top, 6)
                 .padding(.bottom, 5)
                 .animation(still ? nil : .smooth(duration: 0.5), value: nextKind)
+                .animation(still ? nil : .smooth(duration: 0.5), value: now.minute)
             }
         }
         .buttonStyle(HomePress(scale: 0.985))
@@ -93,8 +96,8 @@ struct HomePrayerCard: View {
     private func openPrayerTimes() { nav.push(.prayerTimes) }
 }
 
-/// One of the day's times on the prayer card: done (soft), in its time, next (on the app's
-/// colour) or still to come, with its reminder's bell.
+/// One of the day's times on the prayer card: done (soft), in its time (on the
+/// app's colour), next or still to come, with its reminder's bell.
 private struct HomePrayerRow: View {
     enum Place { case past, now, next, later }
 
@@ -111,22 +114,22 @@ private struct HomePrayerRow: View {
         let weight: Font.Weight = state == .now || state == .next ? .semibold : .regular
         let ink: Color = switch state {
         case .past: .secondary
-        case .next: p.checkForeground
+        case .now: p.checkForeground
         default: .primary
         }
         HStack(spacing: 0) {
             Image(systemName: kind.symbol)
                 .font(.system(size: 15))
-                .foregroundStyle(state == .next ? ink : state == .now ? p.accent : Color.secondary)
+                .foregroundStyle(state == .now ? ink : state == .next ? p.accent : Color.secondary)
                 .frame(width: 18)
                 .padding(.trailing, 12)
                 .accessibilityHidden(true)
             Text(name)
                 .homeFont(16, urdu: 17, weight, relativeTo: .callout)
-            if state == .now {
-                Text(tr("homeNow"))
+            if state == .now || state == .next {
+                Text(tr(state == .now ? "homeNow" : "homeNext"))
                     .homeFont(14, urdu: 14, .medium, relativeTo: .footnote)
-                    .foregroundStyle(p.accent)
+                    .foregroundStyle(state == .now ? ink : p.accent)
                     .padding(.leading, 8)
             }
             Spacer(minLength: 8)
@@ -138,7 +141,7 @@ private struct HomePrayerRow: View {
                 .padding(.trailing, 12)
             Image(systemName: bell ? "bell.fill" : "bell.slash")
                 .font(.system(size: 13))
-                .foregroundStyle(state == .next ? ink : bell ? p.accent : Color(uiColor: .tertiaryLabel))
+                .foregroundStyle(state == .now ? ink : bell ? p.accent : Color(uiColor: .tertiaryLabel))
                 .frame(width: 15)
                 .accessibilityLabel(tr(bell ? "reminderOn" : "reminderOff"))
         }
@@ -148,7 +151,7 @@ private struct HomePrayerRow: View {
         .padding(.trailing, 10)
         .frame(height: height)
         .background {
-            if state == .next {
+            if state == .now {
                 RoundedRectangle(cornerRadius: 10, style: .continuous).fill(p.accent).transition(.opacity)
             }
         }

@@ -165,14 +165,16 @@ private fun PrayerPart(day: PrayerDay, now: LocalDateTime) {
         Spacer(Modifier.height(6.dp))
         all.filter { HomeLayout.showsOnToday(it.time) }.forEach { entry ->
             val isNext = entry.time == nextKind
+            // A span (sunrise, noon, sunset) is on only while it lasts: from sunrise's end to Dhuhr nothing is.
+            val on = if (entry.end != null) !now.isBefore(entry.start) && now.isBefore(entry.end) else entry.time == currentKind
             PrayerRow(
                 kind = entry.time,
                 name = tr(entry.time.label(friday)),
                 // After Isha the next one is tomorrow's Fajr.
                 time = if (isNext && next < 0) time(nextAt) else formatDayTime(entry, Settings.timeFormat, language),
                 place = when {
+                    on -> Place.Now
                     isNext -> Place.Next
-                    entry.time == currentKind -> Place.Now
                     !(entry.end ?: entry.start).isAfter(now) -> Place.Past
                     else -> Place.Later
                 },
@@ -184,18 +186,19 @@ private fun PrayerPart(day: PrayerDay, now: LocalDateTime) {
 
 private enum class Place { Past, Now, Next, Later }
 
-/** One of the day's times: done (soft), in its time, next (on the app's colour) or still to come, with its reminder's bell. */
+/** One of the day's times: done (soft), in its time (on the app's colour), next or still to come, with its reminder's bell. */
 @Composable
 private fun PrayerRow(kind: DayTime, name: String, time: String, place: Place) {
     val p = palette
     val bell = Settings.notifications.isEnabled(kind.notifKey)
+    val on = place == Place.Now
     val next = place == Place.Next
-    val pill by animateColorAsState(if (next) p.accent else p.accent.copy(alpha = 0f), tween(500), label = "pill")
-    val ink by animateColorAsState(if (next) p.checkForeground else if (place == Place.Past) homeSoft else homeInk, tween(500), label = "ink")
-    val weight = if (next || place == Place.Now) FontWeight.SemiBold else FontWeight.Normal
+    val pill by animateColorAsState(if (on) p.accent else p.accent.copy(alpha = 0f), tween(500), label = "pill")
+    val ink by animateColorAsState(if (on) p.checkForeground else if (place == Place.Past) homeSoft else homeInk, tween(500), label = "ink")
+    val weight = if (on || next) FontWeight.SemiBold else FontWeight.Normal
     Row(
         // The current prayer's row flies to its card on Prayer Times.
-        (if (place == Place.Now && kind.isPrayer) Modifier.hero("prayer-focus") else Modifier)
+        (if (on && kind.isPrayer) Modifier.hero("prayer-focus") else Modifier)
             .padding(horizontal = 8.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
@@ -204,18 +207,18 @@ private fun PrayerRow(kind: DayTime, name: String, time: String, place: Place) {
             .padding(start = 8.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(kind.icon, if (next) ink else if (place == Place.Now) p.accent else homeSoft, 18.dp)
+        AppIcon(kind.icon, if (on) ink else if (next) p.accent else homeSoft, 18.dp)
         Spacer(Modifier.width(12.dp))
         Txt(name, homeStyle(16, 17, ink, weight), maxLines = 1)
-        if (place == Place.Now) {
+        if (on || next) {
             Spacer(Modifier.width(8.dp))
-            Txt(tr(R.string.homeNow), homeStyle(14, 14, p.accent, FontWeight.Medium), maxLines = 1)
+            Txt(tr(if (on) R.string.homeNow else R.string.homeNext), homeStyle(14, 14, if (on) ink else p.accent, FontWeight.Medium), maxLines = 1)
         }
         Txt(
             time, style(16.sp, ink, weight, family = AppFonts.sans, align = TextAlign.End, lineHeight = 1.24f).merge(tabularFigures),
             Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1, autoSize = true,
         )
-        AppIcon(if (bell) Glyph.BellFill else Glyph.Bell, if (next) ink else if (bell) p.accent else homeSoft.copy(alpha = .45f), 15.dp)
+        AppIcon(if (bell) Glyph.BellFill else Glyph.Bell, if (on) ink else if (bell) p.accent else homeSoft.copy(alpha = .45f), 15.dp)
     }
 }
 
