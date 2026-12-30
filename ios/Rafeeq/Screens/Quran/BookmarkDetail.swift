@@ -2,15 +2,14 @@ import RafeeqCore
 import SwiftUI
 
 /// A bookmark opened in its row: the ayah in full at the reader's size, its transliteration
-/// and translation as the reader shows them, and its actions as icons: play or pause, the
-/// bookmark (filled; a tap takes it off and the row goes), share, and read in the reader.
+/// and translation as the reader shows them, and its actions as icons: play or pause, share,
+/// and read in the reader.
 struct BookmarkDetail: View {
     let ayah: Ayah
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
     @State private var audio = QuranAudio.shared
     @State private var cache = TranslationCache.shared
-    @State private var removed = 0
 
     var body: some View {
         let view = RafeeqCore.Settings.shared.quranView
@@ -33,13 +32,6 @@ struct BookmarkDetail: View {
                         Task { await audio.playSurah(ayah.surahNumber, startAyah: ayah.numberInSurah) }
                     }
                 }
-                action(tr("removeBookmark"), "bookmark.fill") {
-                    removed += 1
-                    withAnimation(.snappy(duration: 0.25)) {
-                        RafeeqCore.Settings.shared.toggleBookmark(surah: ayah.surahNumber, ayah: ayah.numberInSurah)
-                    }
-                }
-                .haptic(.impact(weight: .light), trigger: removed)
                 action(tr("share"), "square.and.arrow.up") {
                     nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah))
                 }

@@ -202,10 +202,14 @@
     <string name="homeDay">day</string>
     <string name="homeDays">days</string>
     <string name="homeNow">now</string>
+    <string name="homeNext">next</string>
     <string name="homeContinueReading">Continue reading</string>
     <string name="homeStartReading">Start reading</string>
     <string name="homePageOf">%1$s of %2$s</string>
     <string name="homeSurahName">Surah %1$s</string>
+    <string name="quranPageOf">Page %1$s of %2$s</string>
+    <string name="quranOpenQuickly">Open quickly</string>
+    <string name="quranJuzFrom">From %1$s %2$s</string>
     <string name="exploreSurahs">%1$s surahs</string>
     <string name="explorePageByPage">Page by page</string>
     <string name="exploreStepByStep">Step by step</string>

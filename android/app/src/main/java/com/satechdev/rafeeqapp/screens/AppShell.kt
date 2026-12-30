@@ -88,7 +88,7 @@ fun AppShell() {
         ) { tab ->
             when (tab) {
                 HOME -> HomeScreen()
-                1 -> QuranHomeScreen(onBack = goHome)
+                1 -> QuranHomeScreen()
                 2 -> QiblaScreen(onBack = goHome)
                 else -> SettingsScreen(onBack = goHome)
             }

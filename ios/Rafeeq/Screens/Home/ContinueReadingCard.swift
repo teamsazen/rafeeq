@@ -6,17 +6,8 @@ import SwiftUI
 struct ContinueReadingCard: View {
     @Environment(Navigator.self) private var nav
     @Environment(\.appLanguage) private var language
-    @State private var stored: Int?
-    @State private var place: Place?
+    @State private var place: ReadingPlace?
     @ScaledMetric(relativeTo: .headline) private var height: CGFloat = 60
-
-    private struct Place: Equatable {
-        let page: Int
-        let pages: Int
-        let surah: Int
-        let juz: Int
-        let english: String
-    }
 
     var body: some View {
         Button { nav.open(.sixteenLine) } label: {
@@ -36,7 +27,7 @@ struct ContinueReadingCard: View {
                                 .contentTransition(.numericText())
                         }
                     }
-                    Text([tr(stored == nil ? "homeStartReading" : "homeContinueReading"), place.map { "\(tr("juz")) \(localNumber($0.juz))" }]
+                    Text([tr(place?.started == false ? "homeStartReading" : "homeContinueReading"), place.map { "\(tr("juz")) \(localNumber($0.juz))" }]
                         .compactMap { $0 }.joined(separator: " · "))
                         .homeFont(13, urdu: 14, relativeTo: .footnote)
                         .foregroundStyle(Color.secondary)
@@ -57,17 +48,7 @@ struct ContinueReadingCard: View {
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(HomePress(scale: 0.98))
-        // Read again on coming back from the reader.
-        .onAppear { stored = RafeeqCore.Settings.shared.int(sixteenLineLastPage) }
-        .task(id: stored) { await find() }
-    }
-
-    private func find() async {
-        guard let book = try? await AppData.shared.sixteenLineQuran(), let quran = try? await AppData.shared.quran() else { return }
-        let page = min(max(stored ?? 1, 1), book.pageCount)
-        let surah = book.surahForPage(page)
-        let found = Place(page: page, pages: book.pageCount, surah: surah, juz: book.juzForPage(page), english: quran.surah(surah).englishName)
-        withAnimation(.smooth(duration: 0.4)) { place = found }
+        .readingPlace($place)
     }
 }
 

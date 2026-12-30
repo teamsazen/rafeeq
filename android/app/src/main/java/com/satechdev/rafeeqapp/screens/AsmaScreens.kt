@@ -161,7 +161,7 @@ fun AsmaListScreen() {
             onBack = { if (searching) closeSearch() else nav.pop() },
             onToggle = { if (searching) closeSearch() else searching = true },
         )
-        NameTabs(
+        PillTabs(
             listOf(tr(R.string.asmaAll), tr(R.string.asmaTabFavourites) + if (favourites.isEmpty()) "" else "  ${localNumber(favourites.size)}"),
             pager.currentPage,
         ) { scope.launch { pager.animateScrollToPage(it) } }
@@ -254,9 +254,9 @@ private fun SearchAppBar(title: String, searching: Boolean, query: String, onQue
     }
 }
 
-/** Two tabs in a pill; the accent slides to the chosen one. */
+/** Two or three tabs in a pill; the accent slides to the chosen one. */
 @Composable
-private fun NameTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun PillTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     val p = palette
     val at by animateFloatAsState(selected.toFloat(), spring(.85f, 500f), label = "tab")
     val mirror = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1

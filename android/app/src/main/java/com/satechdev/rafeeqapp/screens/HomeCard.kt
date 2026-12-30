@@ -115,8 +115,8 @@ internal fun Modifier.homeCard(corner: Dp = HomeCorner, light: (() -> Color)? = 
 
 /** A section's title on Home; with [onClick] it opens more of it, and has a chevron at the far end that says so. */
 @Composable
-internal fun HomeSectionTitle(text: String, onClick: (() -> Unit)? = null) = Row(
-    Modifier.fillMaxWidth().padding(start = 8.dp, top = 28.dp, end = 8.dp, bottom = 12.dp),
+internal fun HomeSectionTitle(text: String, top: Dp = 28.dp, onClick: (() -> Unit)? = null) = Row(
+    Modifier.fillMaxWidth().padding(start = 8.dp, top = top, end = 8.dp, bottom = 12.dp),
 ) {
     Row(if (onClick != null) Modifier.fillMaxWidth().pressable(onClick, scale = .98f) else Modifier, verticalAlignment = Alignment.CenterVertically) {
         Txt(text, homeStyle(22, 25, homeInk, FontWeight.Bold), if (onClick != null) Modifier.weight(1f) else Modifier, maxLines = 1)
@@ -128,18 +128,16 @@ internal fun HomeSectionTitle(text: String, onClick: (() -> Unit)? = null) = Row
 
 /** A thin bar of how far along something is; it fills from the start the first time it shows. */
 @Composable
-internal fun HomeProgressBar(value: Float, height: Dp = 6.dp) {
+internal fun HomeProgressBar(value: Float, height: Dp = 6.dp, color: Color = palette.accent, track: Color = homeTrack) {
     val still = reducedMotion()
     val filled = remember { Animatable(if (still) value else 0f) }
     LaunchedEffect(value) { if (still) filled.snapTo(value) else filled.animateTo(value, tween(900, easing = AppMotion.easeOut)) }
-    val track = homeTrack
-    val accent = palette.accent
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(Modifier.fillMaxWidth().height(height)) {
         val round = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = round)
         val width = (size.width * filled.value.coerceIn(0f, 1f)).coerceAtLeast(size.height)
-        drawRoundRect(accent, Offset(if (rtl) size.width - width else 0f, 0f), Size(width, size.height), round)
+        drawRoundRect(color, Offset(if (rtl) size.width - width else 0f, 0f), Size(width, size.height), round)
     }
 }
 

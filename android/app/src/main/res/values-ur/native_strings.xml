@@ -200,10 +200,14 @@
     <string name="homeDay">دن</string>
     <string name="homeDays">دن</string>
     <string name="homeNow">ابھی</string>
+    <string name="homeNext">اگلا</string>
     <string name="homeContinueReading">پڑھنا جاری رکھیں</string>
     <string name="homeStartReading">پڑھنا شروع کریں</string>
     <string name="homePageOf">%2$s میں سے %1$s</string>
     <string name="homeSurahName">سورۃ %1$s</string>
+    <string name="quranPageOf">صفحہ %1$s از %2$s</string>
+    <string name="quranOpenQuickly">جلدی کھولیں</string>
+    <string name="quranJuzFrom">%1$s %2$s سے</string>
     <string name="exploreSurahs">%1$s سورتیں</string>
     <string name="explorePageByPage">صفحہ بہ صفحہ</string>
     <string name="exploreStepByStep">قدم بہ قدم</string>

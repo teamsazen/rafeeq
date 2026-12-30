@@ -93,6 +93,7 @@ private struct HomeRise: ViewModifier {
 /// A section's title on Home.
 struct HomeSectionTitle: View {
     let title: String
+    var top: CGFloat = 28
     /// Where a tap leads, if anywhere; a chevron at the far end says so.
     var action: (() -> Void)?
 
@@ -116,7 +117,7 @@ struct HomeSectionTitle: View {
         }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)
-            .padding(.top, 28)
+            .padding(.top, top)
             .padding(.bottom, 12)
     }
 
@@ -134,17 +135,20 @@ struct HomeSectionTitle: View {
 struct HomeProgressBar: View {
     let value: Double
     var height: CGFloat = 6
+    /// Its colours, when not the app's.
+    var color: Color?
+    var track = HomeStyle.track
     @Environment(\.palette) private var p
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var filled = false
 
     var body: some View {
         Capsule()
-            .fill(HomeStyle.track)
+            .fill(track)
             .overlay {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(p.accent)
+                        .fill(color ?? p.accent)
                         .frame(width: max(height, geo.size.width * (filled || still ? min(max(value, 0), 1) : 0)))
                 }
             }

@@ -66,19 +66,8 @@ import java.time.LocalDate
 @Composable
 internal fun ContinueReadingCard(modifier: Modifier = Modifier) {
     val nav = LocalNavigator.current
-    val context = LocalContext.current
     val urdu = Settings.language == AppLanguage.Urdu
-    // Read again on coming back from the reader.
-    val stored = Settings.int(SIXTEEN_LINE_LAST_PAGE)
-    var place by remember { mutableStateOf<ReadingPlace?>(null) }
-    LaunchedEffect(stored) {
-        val book = runCatching { SixteenLineStore.get(context) }.getOrNull() ?: return@LaunchedEffect
-        val page = (stored ?: 1).coerceIn(1, book.pageCount)
-        val surah = book.surahForPage(page)
-        val english = runCatching { QuranStore.get(context).surah(surah).englishName }.getOrDefault("")
-        place = ReadingPlace(page, book.pageCount, surah, book.juzForPage(page), english)
-    }
-    val at = place
+    val at = rememberReadingPlace()
     Row(
         modifier.pressable({ nav.push(Route.SixteenLine) }, scale = .98f).homeCard(22.dp).heightIn(min = 60.dp).padding(start = 12.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -95,7 +84,7 @@ internal fun ContinueReadingCard(modifier: Modifier = Modifier) {
                 Txt(at?.let { tr(R.string.homePageOf, localNumber(it.page), localNumber(it.pages)) }.orEmpty(), homeStyle(13, 14, homeSoft).merge(tabularFigures), maxLines = 1)
             }
             Txt(
-                listOfNotNull(tr(if (stored == null) R.string.homeStartReading else R.string.homeContinueReading), at?.let { "${tr(R.string.juz)} ${localNumber(it.juz)}" })
+                listOfNotNull(tr(if (at?.started != true) R.string.homeStartReading else R.string.homeContinueReading), at?.let { "${tr(R.string.juz)} ${localNumber(it.juz)}" })
                     .joinToString(" · "),
                 homeStyle(13, 14, homeSoft), maxLines = 1,
             )
@@ -107,7 +96,24 @@ internal fun ContinueReadingCard(modifier: Modifier = Modifier) {
     }
 }
 
-private class ReadingPlace(val page: Int, val pages: Int, val surah: Int, val juz: Int, val english: String)
+/** Where the 16 line Quran was left, or its first page when it has not been [started]. */
+internal class ReadingPlace(val page: Int, val pages: Int, val surah: Int, val juz: Int, val english: String, val started: Boolean)
+
+/** Read again on coming back from the reader; null until the book is read. */
+@Composable
+internal fun rememberReadingPlace(): ReadingPlace? {
+    val context = LocalContext.current
+    val stored = Settings.int(SIXTEEN_LINE_LAST_PAGE)
+    var place by remember { mutableStateOf<ReadingPlace?>(null) }
+    LaunchedEffect(stored) {
+        val book = runCatching { SixteenLineStore.get(context) }.getOrNull() ?: return@LaunchedEffect
+        val page = (stored ?: 1).coerceIn(1, book.pageCount)
+        val surah = book.surahForPage(page)
+        val english = runCatching { QuranStore.get(context).surah(surah).englishName }.getOrDefault("")
+        place = ReadingPlace(page, book.pageCount, surah, book.juzForPage(page), english, stored != null)
+    }
+    return place
+}
 
 /** A page of the mushaf, small: a sheet of paper with its lines. */
 @Composable

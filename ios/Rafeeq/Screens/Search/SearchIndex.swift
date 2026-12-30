@@ -99,6 +99,7 @@ func appEntries() -> [AppEntry] {
             go.tab(.quran)
             QuranTabPage.shared.page = .surahs
         },
+        AppEntry(title: Bi("Open quickly", "جلدی کھولیں"), place: quranTab, icon: .quranSolid, keys: "open quickly quick surahs yaseen yasin kahf mulk rahman friday jumma قرآن جلدی یٰس کہف ملک رحمن") { $0.tab(.quran) },
         AppEntry(title: Bi("Juz (para) list", "پاروں کی فہرست"), place: quranTab, icon: .quranBookSolid, keys: "quran juz para sipara list index all 30 قرآن پارے سپارہ فہرست") { go in
             go.tab(.quran)
             QuranTabPage.shared.page = .juz

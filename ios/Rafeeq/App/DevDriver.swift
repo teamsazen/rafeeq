@@ -17,6 +17,8 @@ import UIKit
  *   onboard on|off
  *   lahore         a manual location, for the prayer times
  *   wait <ms>
+ *   list surahs|juz|bookmarks   what the Qur'an tab lists
+ *   mark <surah> <ayah>          a bookmark, put on or taken off
  *   scroll <y>     the tallest scroll view, to y points from its top
  *   snap <name>    the window, as /tmp/rafeeq-dev/<name>.png
  */
@@ -89,6 +91,13 @@ enum DevDriver {
         case "turn":
             guard args.count == 2, let page = Int(args[1]) else { return "turn?" }
             SixteenLineJump.shared.turn = page
+        case "list":
+            let pages: [String: QuranPage] = ["surahs": .surahs, "juz": .juz, "bookmarks": .bookmarks]
+            guard args.count == 2, let page = pages[args[1]] else { return "list?" }
+            QuranTabPage.shared.page = page
+        case "mark":
+            guard args.count == 3, let surah = Int(args[1]), let ayah = Int(args[2]) else { return "mark?" }
+            settings.toggleBookmark(surah: surah, ayah: ayah)
         case "play":
             // A surah, paused at once: the mini player shows, nothing is heard for long.
             await QuranAudio.shared.playSurah(Int(args.count == 2 ? args[1] : "1") ?? 1, startAyah: 1)

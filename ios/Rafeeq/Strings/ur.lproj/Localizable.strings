@@ -252,6 +252,7 @@
 "homeLayoutCountdown" = "رمضان اور عید کی الٹی گنتی";
 "homeMosques" = "مساجد";
 "homeNewLook" = "نیا انداز";
+"homeNext" = "اگلا";
 "homeNoon" = "نصف النہار";
 "homeNow" = "ابھی";
 "homePageOf" = "%2$@ میں سے %1$@";
@@ -461,6 +462,9 @@
 "quran" = "قرآن";
 "quranAutoScrollDisabled" = "خودکار اسکرول بند ہے";
 "quranAutoScrollEnabled" = "خودکار اسکرول چالو ہے";
+"quranJuzFrom" = "%1$@ %2$@ سے";
+"quranOpenQuickly" = "جلدی کھولیں";
+"quranPageOf" = "صفحہ %1$@ از %2$@";
 "quranPageTab" = "صفحہ";
 "quranRecitation" = "قرآن کی تلاوت";
 "quranReference" = "قرآن %1$@";

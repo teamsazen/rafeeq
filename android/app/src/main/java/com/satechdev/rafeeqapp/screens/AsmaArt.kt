@@ -211,11 +211,11 @@ internal fun NamePage(item: AsmaName, modifier: Modifier = Modifier, corner: Dp 
 }
 
 /** The braid round a page of [size]: two crossing waves of gold along a band, a dot in each loop and a star at each corner. */
-private class Braid(size: Size, private val dp: Float) {
-    private val edge = 24 * dp
-    private val band = 15 * dp
-    private val frame = Size(size.width - 2 * edge, size.height - 2 * edge)
-    private val corners = listOf(Offset(edge, edge), Offset(size.width - edge, edge), Offset(edge, size.height - edge), Offset(size.width - edge, size.height - edge))
+internal class Braid(size: Size, private val dp: Float, edge: Float = 24f, band: Float = 15f) {
+    private val edge = edge * dp
+    private val band = band * dp
+    private val frame = Size(size.width - 2 * this.edge, size.height - 2 * this.edge)
+    private val corners = this.edge.let { listOf(Offset(it, it), Offset(size.width - it, it), Offset(it, size.height - it), Offset(size.width - it, size.height - it)) }
     private val waves = Path()
     private val dots = ArrayList<Offset>()
     private val star = Path().apply {
@@ -233,7 +233,7 @@ private class Braid(size: Size, private val dp: Float) {
             for (phase in 0..1) {
                 at(0f, 0f).let { waves.moveTo(it.x, it.y) }
                 for (i in 0 until loops) {
-                    val swing = band * .36f * 1.3f * if ((i + phase) % 2 == 1) 1 else -1
+                    val swing = this.band * .36f * 1.3f * if ((i + phase) % 2 == 1) 1 else -1
                     val a = at(step * (i + .32f), swing)
                     val b = at(step * (i + .68f), swing)
                     val end = at(step * (i + 1), 0f)
@@ -272,7 +272,7 @@ private class Braid(size: Size, private val dp: Float) {
     }
 }
 
-/** A name's number on the eight-pointed star that marks the ayahs in a mushaf. */
+/** A name's, surah's or juz's number on the eight-pointed star that marks the ayahs in a mushaf. */
 @Composable
 internal fun StarNumber(number: Int, modifier: Modifier = Modifier) {
     val band = nameTone.band

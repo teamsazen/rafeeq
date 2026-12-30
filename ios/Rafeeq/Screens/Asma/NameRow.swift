@@ -47,8 +47,8 @@ struct NameRow: View {
     }
 }
 
-/// A name's number on the eight-pointed star that marks the ayahs in a mushaf.
-private struct StarNumber: View {
+/// A name's, surah's or juz's number on the eight-pointed star that marks the ayahs in a mushaf.
+struct StarNumber: View {
     let number: Int
     @Environment(\.palette) private var p
 
@@ -64,7 +64,7 @@ private struct StarNumber: View {
             }
             Circle().fill(band).frame(width: 26.6, height: 26.6)
             Text(localNumber(number))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: number > 99 ? 12 : 13, weight: .semibold))
                 .foregroundStyle(NameTone.starInk)
         }
         .frame(width: 40, height: 40)

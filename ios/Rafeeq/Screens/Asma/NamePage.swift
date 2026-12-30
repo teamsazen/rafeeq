@@ -76,10 +76,10 @@ struct NamePage: View {
 
 /// The braid round a page: two crossing waves of gold along a band, a dot in each loop and a star
 /// at each corner.
-private struct NameBraid: View {
+struct NameBraid: View {
     let tone: NameTone
-    private let edge: CGFloat = 24
-    private let band: CGFloat = 15
+    var edge: CGFloat = 24
+    var band: CGFloat = 15
 
     var body: some View {
         Canvas { context, size in

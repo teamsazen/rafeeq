@@ -252,6 +252,7 @@
 "homeLayoutCountdown" = "Ramadan & Eid countdown";
 "homeMosques" = "Mosques";
 "homeNewLook" = "New Look";
+"homeNext" = "next";
 "homeNoon" = "Noon";
 "homeNow" = "now";
 "homePageOf" = "%1$@ of %2$@";
@@ -461,6 +462,9 @@
 "quran" = "Qur'an";
 "quranAutoScrollDisabled" = "Auto Scroll Disabled";
 "quranAutoScrollEnabled" = "Auto Scroll Enabled";
+"quranJuzFrom" = "From %1$@ %2$@";
+"quranOpenQuickly" = "Open quickly";
+"quranPageOf" = "Page %1$@ of %2$@";
 "quranPageTab" = "Page";
 "quranRecitation" = "Quran recitation";
 "quranReference" = "Quran %1$@";
