@@ -14,6 +14,10 @@ enum Calligraphy {
     nonisolated(unsafe) static let quranMark: CGPath = load("quran_mark_path")
     static let quranMarkBox = CGRect(x: 0, y: 0, width: 1000, height: 1022.2)
 
+    /// The bismillah that opens a surah, in the Thuluth of the surah names (bismillah_path.txt), at the origin.
+    nonisolated(unsafe) static let bismillah: CGPath = load("bismillah_path")
+    static let bismillahBox = CGRect(x: 0, y: 0, width: 1000, height: 364.3)
+
     /// A path file of the app's: absolute M, L and Z commands only.
     private static func load(_ name: String) -> CGPath {
         let path = CGMutablePath()
@@ -49,6 +53,16 @@ enum Calligraphy {
         endToken()
         flush()
         return path
+    }
+}
+
+/// The bismillah, fitted and centred in its frame.
+struct BismillahShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let box = Calligraphy.bismillahBox
+        let s = min(rect.width / box.width, rect.height / box.height)
+        return Path(Calligraphy.bismillah).applying(
+            CGAffineTransform(translationX: rect.midX - box.width * s / 2, y: rect.midY - box.height * s / 2).scaledBy(x: s, y: s))
     }
 }
 

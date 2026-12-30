@@ -5,49 +5,42 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+
+/** An ayah in the IndoPak script: its [words], and the pause signs that go with its end mark. */
+class AyahWords(val words: List<String>, val signs: String) {
+    val text: String = words.joinToString(" ")
+}
 
 /**
- * Each ayah in the IndoPak script that South Asia reads from print: the
- * QuranWBW IndoPak v5.4 text of the 16 line Quran, gathered ayah by ayah
- * with SixteenLineQuran.wordAyahs, for the reader (drawn with the same
- * AlQuran Neo font; QuranWBW's permission covers showing their text).
- *
- * The words are kept as given. Only the ayah's own end ring is left off,
- * since the reader numbers each ayah beside it, and the IndoPak count of
- * Al-Fatiha differs from recitation's, so its rings would read one short.
+ * Every ayah in the IndoPak script that South Asia reads from print, for the
+ * ayah by ayah views: QUL's text for the DigitalKhatt IndoPak font
+ * (scripts/build_indopak_text.py). The 16 line Quran has its own text and font.
  */
 object IndoPakText {
+    private const val AYAH_END = '\u06DD'
     private val lock = Mutex()
-    @Volatile private var loaded: Map<Int, String>? = null
+    @Volatile private var loaded: Map<Int, AyahWords>? = null
 
     val cached get() = loaded
 
-    /** IndoPak text by surah * 1000 + ayah. */
-    suspend fun get(context: Context): Map<Int, String> = loaded ?: lock.withLock {
-        loaded ?: withContext(Dispatchers.Default) { build(SixteenLineStore.get(context)) }.also { loaded = it }
+    /** By surah * 1000 + ayah. */
+    suspend fun get(context: Context): Map<Int, AyahWords> = loaded ?: lock.withLock {
+        loaded ?: withContext(Dispatchers.Default) {
+            parse(context.assets.open("quran_indopak.json").bufferedReader().use { it.readText() })
+        }.also { loaded = it }
     }
 
-    fun build(quran: SixteenLineQuran): Map<Int, String> {
-        val words = LinkedHashMap<Int, MutableList<String>>()
-        quran.pages.forEachIndexed { p, page ->
-            page.forEachIndexed { l, line ->
-                val keys = quran.wordAyahs[p][l] ?: return@forEachIndexed
-                (line as AyahLine).words.forEachIndexed { w, word -> words.getOrPut(keys[w]) { ArrayList() } += word }
+    fun parse(json: String): Map<Int, AyahWords> {
+        val surahs = JSONArray(json)
+        val ayahs = HashMap<Int, AyahWords>(9000)
+        for (s in 0 until surahs.length()) {
+            val surah = surahs.getJSONArray(s)
+            for (a in 0 until surah.length()) {
+                val ayah = surah.getString(a)
+                ayahs[(s + 1) * 1000 + a + 1] = AyahWords(ayah.substringBefore(AYAH_END).split(' '), ayah.substringAfter(AYAH_END))
             }
         }
-        return words.mapValues { (_, list) -> withoutEndRing(list).joinToString(" ") }
-    }
-
-    /** Drops the end ring, the last word's numbered circle (and sajdah variants), keeping any sign with it. */
-    internal fun withoutEndRing(words: List<String>): List<String> {
-        if (words.isEmpty()) return words
-        val last = words.last()
-        val kept = last.filterNot { it.code in 0xF500..0xF6FF }
-        val hasLetters = last.any { it.code in 0x0600..0x06FF }
-        return when {
-            hasLetters -> words // a word that ends the ayah with no ring of its own
-            kept.isBlank() -> words.dropLast(1)
-            else -> words.dropLast(1) + kept
-        }
+        return ayahs
     }
 }

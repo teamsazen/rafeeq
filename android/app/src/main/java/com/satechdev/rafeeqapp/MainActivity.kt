@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         DailyAyah.init(this)
         Insights.init(this)
         opened(intent)
-        AppFonts.init(assets)
+        AppFonts.init(this)
         setContent { AppRoot() }
         // Tops up the reminders if anything changed since they were last scheduled (Flutter does this on start too).
         lifecycleScope.launch(Dispatchers.Default) { Reminders.schedule(applicationContext) }

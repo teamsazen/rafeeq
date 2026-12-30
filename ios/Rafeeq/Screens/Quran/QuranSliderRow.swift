@@ -12,7 +12,7 @@ struct QuranSliderRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             LabeledContent {
-                Text(localNumber(Int(current))).monospacedDigit().foregroundStyle(Color.secondary)
+                Text(localNumber(Int(current.rounded()))).monospacedDigit().foregroundStyle(Color.secondary)
             } label: {
                 Label {
                     Text(title).settingsFont(.body).foregroundStyle(Color.primary)
@@ -24,6 +24,7 @@ struct QuranSliderRow: View {
         }
         .onAppear { current = value }
         .onChange(of: value) { _, new in current = new }
-        .onChange(of: current) { _, new in if new != value { set(new) } }
+        // Two fingers can leave a size between the slider's steps: only a real move sets it.
+        .onChange(of: current) { _, new in if abs(new - value) >= 0.5 { set(new) } }
     }
 }

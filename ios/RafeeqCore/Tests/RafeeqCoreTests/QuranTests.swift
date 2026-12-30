@@ -73,18 +73,21 @@ struct QuranTests {
         #expect(q.surahForPage(q.pageCount) == 114 || q.surahForPage(q.pageCount) > 100)
     }
 
-    @Test func indoPakTextHasEveryAyahWithoutItsRing() {
-        let text = IndoPakText.build(Self.sixteen)
+    @Test func indoPakTextHasEveryAyahWithoutItsNumber() throws {
+        let text = try IndoPakText.load(from: Paths.assets.appendingPathComponent("quran_indopak.json"))
         #expect(text.count == 6236)
         for (key, ayah) in text {
-            #expect(ayah.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }, "\(key) is empty")
-            #expect(!ayah.unicodeScalars.contains { (0xF500...0xF61E).contains($0.value) }, "\(key) keeps its ring")
+            #expect(ayah.words.allSatisfy { $0.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) } }, "\(key) has an empty word")
+            #expect(!(ayah.text + ayah.signs).unicodeScalars.contains { $0.value == 0x06DD || (0x0660...0x0669).contains($0.value) }, "\(key) keeps its number")
         }
-        #expect(text[1001]!.hasPrefix("بِسْمِ"))
-        #expect(text[1002]!.hasPrefix("اَلْحَمْدُ"))
-        #expect(text[1007]!.hasPrefix("صِرَاطَ"))
-        #expect(!text[2001]!.isEmpty)
-        #expect(!text[114006]!.isEmpty)
+        #expect(text[1001]!.text.hasPrefix("بِسْمِ"))
+        #expect(text[1002]!.text.hasPrefix("اَلْحَمْدُ"))
+        #expect(text[1007]!.text.hasPrefix("صِرَاطَ"))
+        #expect(!text[2001]!.text.isEmpty)
+        #expect(!text[114006]!.text.isEmpty)
+        // Al-Baqarah's second ayah ends on لا, and Al-Fatiha on a ruku.
+        #expect(text[2002]!.signs == "\u{06D9}")
+        #expect(text[1007]!.signs == "\u{08D6}")
     }
 
     @Test func bundledEditionsHaveEveryAyah() async {

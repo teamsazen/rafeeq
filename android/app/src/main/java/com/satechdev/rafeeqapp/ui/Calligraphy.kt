@@ -53,6 +53,33 @@ object QuranMark {
     }
 }
 
+/** The bismillah that opens a surah, in the Thuluth of the surah names (res/raw/bismillah_path.txt), 1000 × 364.3 at the origin. */
+object Bismillah {
+    const val WIDTH = 1000f
+    const val HEIGHT = 364.3f
+
+    @Volatile private var path: Path? = null
+
+    fun path(context: Context): Path = path ?: synchronized(this) {
+        path ?: run {
+            val data = context.resources.openRawResource(R.raw.bismillah_path).bufferedReader().use { it.readText() }
+            PathParser().parsePathString(data).toPath().also { path = it }
+        }
+    }
+}
+
+/** The bismillah in [color], fitted and centred in its bounds. */
+@Composable
+fun BismillahCalligraphy(color: Color, modifier: Modifier = Modifier) {
+    val path = Bismillah.path(LocalContext.current)
+    Canvas(modifier) {
+        val s = min(size.width / Bismillah.WIDTH, size.height / Bismillah.HEIGHT)
+        translate((size.width - Bismillah.WIDTH * s) / 2, (size.height - Bismillah.HEIGHT * s) / 2) {
+            scale(s, pivot = Offset.Zero) { drawPath(path, color) }
+        }
+    }
+}
+
 /** The Qur'an tab's round mark in [color], fitted and centred in its bounds. */
 @Composable
 fun QuranMarkIcon(color: Color, modifier: Modifier = Modifier) {

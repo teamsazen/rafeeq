@@ -18,10 +18,22 @@ struct QuranSettingsScreen: View {
         let reciter = audio.selectedReciter
         List {
             Section {
-                QuranSliderRow(title: tr("arabicFontSize"), icon: "textformat.size", value: view.arabicFontSize, range: 20...40) { size in
+                QuranSliderRow(title: tr("arabicFontSize"), icon: "textformat.size", value: view.arabicFontSize, range: QuranSizes.arabic) { size in
                     change { $0.arabicFontSize = size }
                 }
                 AyahPreview(arabic: true)
+            }
+
+            Section {
+                VStack(alignment: .leading, spacing: 12) {
+                    SettingsRowLabel(title: tr("ayahEndMark"), icon: .symbol("number.circle"), value: tr("ayahEndMarkSubtitle"), stacked: true)
+                    HStack(spacing: 10) {
+                        ForEach(AyahEnd.allCases, id: \.self) { end in
+                            AyahEndChoice(end: end, selected: view.ayahEnd == end) { change { $0.ayahEnd = end } }
+                        }
+                    }
+                }
+                .haptic(.selection, trigger: view.ayahEnd)
             }
 
             Section {
@@ -29,7 +41,7 @@ struct QuranSettingsScreen: View {
                     change { $0.showTranslation = on }
                 }
                 if view.showTranslation {
-                    QuranSliderRow(title: tr("translationFontSize"), icon: "textformat.size", value: view.translationFontSize, range: 12...36) { size in
+                    QuranSliderRow(title: tr("translationFontSize"), icon: "textformat.size", value: view.translationFontSize, range: QuranSizes.translation) { size in
                         change { $0.translationFontSize = size }
                     }
                     NavigationLink {
@@ -46,7 +58,7 @@ struct QuranSettingsScreen: View {
                     change { $0.showTransliteration = on }
                 }
                 if view.showTransliteration {
-                    QuranSliderRow(title: tr("transliterationFontSize"), icon: "textformat.size", value: view.transliterationFontSize, range: 10...30) { size in
+                    QuranSliderRow(title: tr("transliterationFontSize"), icon: "textformat.size", value: view.transliterationFontSize, range: QuranSizes.transliteration) { size in
                         change { $0.transliterationFontSize = size }
                     }
                     TransliterationPreview()

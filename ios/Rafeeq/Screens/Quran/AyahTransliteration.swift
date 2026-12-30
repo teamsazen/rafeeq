@@ -7,18 +7,15 @@ import SwiftUI
 struct AyahTransliteration: View {
     let ayah: Ayah
     let color: Color
+    var zoom: CGFloat = 1
     @State private var cache = TranslationCache.shared
 
     var body: some View {
         let view = RafeeqCore.Settings.shared.quranView
         let key = TranslationCache.key(ayah.surahNumber, view.transliterationEditionId)
         if view.showTransliteration, let value = cache.texts[key]?[ayah.number], !value.isEmpty {
-            Text(verbatim: value)
-                .font(.system(size: view.transliterationFontSize))
-                .foregroundStyle(color)
-                .lineSpacing(view.transliterationFontSize * 0.3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .environment(\.layoutDirection, .leftToRight)
+            TextFlow(words: value.split(whereSeparator: \.isWhitespace).map(String.init), size: view.transliterationFontSize * zoom, color: color,
+                     style: FlowStyle(font: nil, rtl: false, line: 1.5, baseline: 1.1, space: 0.27))
         }
     }
 }

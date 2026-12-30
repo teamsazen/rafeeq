@@ -39,7 +39,7 @@ struct PictureCard: View {
                         SharedColumn(firstShare: hasArabic && hasTranslation ? arabicShare : 1, spacing: 8) {
                             if hasArabic {
                                 Text(verbatim: arabic)
-                                    .font(indoPak ? AppFont.indopak(arabicMax * 1.08) : AppFont.quran(arabicMax))
+                                    .font(indoPak ? AppFont.khatt(arabicMax) : AppFont.quran(arabicMax))
                                     .foregroundStyle(style.ink)
                                     .lineSpacing(arabicMax * 0.35)
                                     .multilineTextAlignment(.center)

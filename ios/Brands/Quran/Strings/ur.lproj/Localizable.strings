@@ -49,6 +49,10 @@
 "auto" = "خودکار";
 "autoHidePlayerControls" = "آٹو ہائیڈ کنٹرولز";
 "autoHidePlayerControlsSubtitle" = "30 سیکنڈ غیر فعالیت کے بعد پلیئر کنٹرولز چھپائیں";
+"ayahEndBook" = "کتاب";
+"ayahEndFlower" = "گول پھول";
+"ayahEndMark" = "آیت کا نشان";
+"ayahEndMarkSubtitle" = "ہر آیت کے آخر کا نشان";
 "ayahFontSize" = "آیت فونٹ کا سائز";
 "ayahNumber" = "آیت %1$@";
 "ayahNumberHint" = "آیت نمبر";
@@ -59,6 +63,7 @@
 "ayahs" = "آیات";
 "ayahsCount" = "%1$@ آیات";
 "back" = "واپس";
+"bismillah" = "بسم اللہ الرحمٰن الرحیم";
 "bookmarkAyah" = "آیت محفوظ کریں";
 "bookmarkAyahsPrompt" = "آیات کو بک مارک کریں تاکہ وہ یہاں دکھائی دیں";
 "bookmarks" = "بک مارکس";

@@ -145,11 +145,15 @@ enum AppFont {
     /// whose sizes the screens were laid out for, so it is set a little smaller.
     static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: (size * 0.94).rounded(), weight: weight) }
     /// Jameel Noori Nastaleeq, for everything in Urdu.
-    static func urdu(_ size: CGFloat) -> Font { .custom("Jameel Noori Nastaleeq", size: size) }
+    static let urduName = "Jameel Noori Nastaleeq"
+    static func urdu(_ size: CGFloat) -> Font { .custom(urduName, size: size) }
     /// PDMS Saleem for the Quran's Arabic.
     static func quran(_ size: CGFloat) -> Font { .custom("_PDMS_Saleem_QuranFont", size: size) }
     /// QuranWBW's AlQuran Neo for the 16 line Quran (not in git; see CONTRIBUTING.md).
     static func indopak(_ size: CGFloat) -> Font { .custom("AlQuranNeo5x3-Arabic", size: size) }
+    /// DigitalKhatt IndoPak for the ayah by ayah views.
+    static let khattName = "DigitalKhattIndoPakRegular"
+    static func khatt(_ size: CGFloat) -> Font { .custom(khattName, size: size) }
     /// QUL's surah name font: the text "surah001" draws surah 1's banner.
     static func surahNames(_ size: CGFloat) -> Font { .custom("surah-name-v2", size: size) }
 }

@@ -47,6 +47,8 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/assets/quran_16_line.json
         buildPhase: resources
+      - path: ../android/app/src/main/assets/quran_indopak.json
+        buildPhase: resources
       - path: ../android/app/src/main/assets/legal.json
         buildPhase: resources
         buildPhase: resources
@@ -80,11 +82,15 @@ targets:
       - path: ../android/app/src/main/res/raw/calligraphy_path.txt
       - path: ../android/app/src/main/res/raw/quran_mark_path.txt
         buildPhase: resources
+      - path: ../android/app/src/main/res/raw/bismillah_path.txt
+        buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/JameelNooriNastaleeq.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/SurahNameV2.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/fonts/DigitalKhattIndoPak.otf
         buildPhase: resources
       # Not in git, like on Android (see CONTRIBUTING.md).
       - path: ../android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
@@ -132,6 +138,7 @@ targets:
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf
           - AlQuranNeo5x3-Arabic.ttf
+          - DigitalKhattIndoPak.otf
         UILaunchScreen:
           UIColorName: $(LAUNCH_COLOR)
         UIApplicationSceneManifest:
@@ -206,6 +213,8 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/assets/quran_16_line.json
         buildPhase: resources
+      - path: ../android/app/src/main/assets/quran_indopak.json
+        buildPhase: resources
       - path: ../android/app/src/main/assets/legal.json
         buildPhase: resources
         buildPhase: resources
@@ -239,11 +248,15 @@ targets:
       - path: ../android/app/src/quran/res/raw/calligraphy_path.txt
       - path: ../android/app/src/main/res/raw/quran_mark_path.txt
         buildPhase: resources
+      - path: ../android/app/src/main/res/raw/bismillah_path.txt
+        buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/JameelNooriNastaleeq.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/SurahNameV2.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/fonts/DigitalKhattIndoPak.otf
         buildPhase: resources
       # Not in git, like on Android (see CONTRIBUTING.md).
       - path: ../android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
@@ -288,6 +301,7 @@ targets:
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf
           - AlQuranNeo5x3-Arabic.ttf
+          - DigitalKhattIndoPak.otf
         UILaunchScreen:
           UIColorName: $(LAUNCH_COLOR)
         UIApplicationSceneManifest:

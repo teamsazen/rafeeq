@@ -161,7 +161,7 @@ fun AyahFocusScreen() {
                                 Txt(
                                     value,
                                     style(
-                                        (view.translationFontSize + 4).sp, p.subtitle,
+                                        ((view.translationFontSize + 4) * if (language == "ur") URDU_SCALE else 1f).sp, p.subtitle,
                                         family = if (language == "ur") AppFonts.urdu else AppFonts.sans,
                                         lineHeight = 1.55f,
                                         align = if (rtl) TextAlign.Right else TextAlign.Left,

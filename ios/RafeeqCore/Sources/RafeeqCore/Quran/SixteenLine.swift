@@ -254,28 +254,3 @@ private let ringlessEnds: [RinglessKey: Int] = [
     RinglessKey(539, 7, 1): 91011,
     RinglessKey(541, 15, 4): 96019,
 ]
-
-/// Each ayah in the IndoPak script, from the 16 line Quran's words (the Android
-/// app's IndoPakText.kt): by surah * 1000 + ayah, without the ayah's own end ring.
-public enum IndoPakText {
-    public static func build(_ quran: SixteenLineQuran) -> [Int: String] {
-        var words: [Int: [String]] = [:]
-        for (p, page) in quran.pages.enumerated() {
-            for (l, line) in page.enumerated() {
-                guard let keys = quran.wordAyahs[p][l], case .ayahs(let ayahLine) = line else { continue }
-                for (w, word) in ayahLine.words.enumerated() { words[keys[w], default: []].append(word) }
-            }
-        }
-        return words.mapValues { withoutEndRing($0).joined(separator: " ") }
-    }
-
-    /// Drops the end ring, the last word's numbered circle (and sajdah variants), keeping any sign with it.
-    static func withoutEndRing(_ words: [String]) -> [String] {
-        guard let last = words.last else { return words }
-        let kept = String(String.UnicodeScalarView(last.unicodeScalars.filter { !(0xF500...0xF6FF).contains($0.value) }))
-        let hasLetters = last.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }
-        if hasLetters { return words } // a word that ends the ayah with no ring of its own
-        if kept.trimmingCharacters(in: .whitespaces).isEmpty { return Array(words.dropLast()) }
-        return Array(words.dropLast()) + [kept]
-    }
-}

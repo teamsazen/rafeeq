@@ -14,6 +14,15 @@ enum class AyahViewMode {
     }
 }
 
+/** How the reader marks the end of an ayah, as in Lafzi Quran: its number in brackets, or in a flower. */
+enum class AyahEnd {
+    Book, Roundel;
+
+    companion object {
+        fun of(index: Int?) = entries.getOrNull(index ?: 0) ?: Book
+    }
+}
+
 /** lib/ui/quran/quran_view_settings.dart's QuranViewSettings, with its defaults. */
 data class QuranViewSettings(
     val arabicFontSize: Float = 28f,
@@ -26,6 +35,7 @@ data class QuranViewSettings(
     val arabicFontFamily: String = "PDMS Saleem Quran",
     val translationFontFamily: String = "GoogleSans",
     val viewMode: AyahViewMode = AyahViewMode.Default,
+    val ayahEnd: AyahEnd = AyahEnd.Book,
     val continueToNextSurah: Boolean = false,
     val surahRepeat: Boolean = false,
     val autoHidePlayerControls: Boolean = false,

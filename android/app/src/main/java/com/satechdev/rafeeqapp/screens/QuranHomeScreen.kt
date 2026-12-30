@@ -335,7 +335,7 @@ internal fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) 
 
 /** A row of the cream page the lists are written on: round at its [first] row's top and its [last] one's foot, with a fine gold [line] over the others. */
 @Composable
-private fun PaperItem(first: Boolean, last: Boolean, modifier: Modifier = Modifier, line: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+internal fun PaperItem(first: Boolean, last: Boolean, modifier: Modifier = Modifier, line: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val top = if (first) 26.dp else 0.dp
     val foot = if (last) 26.dp else 0.dp
     Column(modifier.fillMaxWidth().padding(horizontal = HomeSide).clip(RoundedCornerShape(top, top, foot, foot)).background(nameTone.paper)) {

@@ -148,7 +148,7 @@ struct AyahPictureScreen: View {
         // An ayah's picture is laid out the way its translation reads.
         let useUrdu = rtlLanguages.contains(language)
         return PictureCard(
-            arabic: indoPak.text?[ayah.surahNumber * 1000 + ayah.numberInSurah] ?? ayah.withoutBismillah,
+            arabic: indoPak.words(ayah)?.text ?? ayah.withoutBismillah,
             translation: translation?[ayah.number],
             translationRtl: rtlLanguages.contains(language),
             reference: useUrdu ? "القرآن \(ref)" : "Qur'an \(ref)",

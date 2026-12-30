@@ -7,6 +7,13 @@ public enum AyahViewMode: Int, CaseIterable, Sendable {
     public static func of(_ index: Int?) -> AyahViewMode { AyahViewMode(rawValue: index ?? 0) ?? .default }
 }
 
+/// How the reader marks the end of an ayah, as in Lafzi Quran: its number in brackets, or in a flower.
+public enum AyahEnd: Int, CaseIterable, Sendable {
+    case book, roundel
+
+    public static func of(_ index: Int?) -> AyahEnd { AyahEnd(rawValue: index ?? 0) ?? .book }
+}
+
 /// The Quran reader's settings, with the Flutter app's defaults.
 public struct QuranViewSettings: Hashable, Sendable {
     public var arabicFontSize: Double = 28
@@ -19,6 +26,7 @@ public struct QuranViewSettings: Hashable, Sendable {
     public var arabicFontFamily = "PDMS Saleem Quran"
     public var translationFontFamily = "GoogleSans"
     public var viewMode = AyahViewMode.default
+    public var ayahEnd = AyahEnd.book
     public var continueToNextSurah = false
     public var surahRepeat = false
     public var autoHidePlayerControls = false

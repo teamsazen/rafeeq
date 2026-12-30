@@ -74,6 +74,8 @@ the apps yourself, see [CONTRIBUTING.md](CONTRIBUTING.md#building-the-app).
 - **Quran text, translations and recitations**: [alquran.cloud](https://alquran.cloud)
 - **Names of Allah**: [UmmahAPI](https://ummahapi.com); the Urdu meanings are from
   Jami' at-Tirmidhi 3507
+- **IndoPak script in the reader**: QUL's DigitalKhatt IndoPak text and font by
+  [Tarteel](https://qul.tarteel.ai) and DigitalKhatt, from the work of Ayman Siddiqui and R. Siddiqua
 - **16 Line Quran**: text and font are QuranWBW's IndoPak v5.4, used with their
   permission; the page layout is from [QUL](https://qul.tarteel.ai) by Tarteel
 - **Reciters' photos**: Wikimedia Commons

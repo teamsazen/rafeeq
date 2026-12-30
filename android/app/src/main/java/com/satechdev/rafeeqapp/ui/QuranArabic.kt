@@ -13,48 +13,53 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
+import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.quran.Ayah
+import com.satechdev.rafeeqapp.data.quran.AyahEnd
+import com.satechdev.rafeeqapp.data.quran.AyahWords
 import com.satechdev.rafeeqapp.data.quran.IndoPakText
 import com.satechdev.rafeeqapp.data.quran.withoutBismillah
 
-/** AlQuran Neo draws smaller than PDMS Saleem at the same size; this evens them out. */
-private const val INDOPAK_SCALE = 1.08f
-
-/**
- * The ayah in IndoPak, the script South Asia reads from print. Until the
- * IndoPak text has loaded (a moment, once), the Uthmani stands in.
- */
+/** The ayah in IndoPak, the script South Asia reads from print; null until the text has loaded (a moment, once). */
 @Composable
-fun quranText(ayah: Ayah): String {
+private fun ayahWords(ayah: Ayah): AyahWords? {
     val context = LocalContext.current
     var text by remember { mutableStateOf(IndoPakText.cached) }
     LaunchedEffect(Unit) { if (text == null) text = runCatching { IndoPakText.get(context) }.getOrNull() }
-    return text?.get(ayah.surahNumber * 1000 + ayah.numberInSurah) ?: ayah.withoutBismillah()
+    return text?.get(ayah.surahNumber * 1000 + ayah.numberInSurah)
 }
 
-/** The style for Quran Arabic at [size]: AlQuran Neo, in the font's own weight. */
+/** The ayah's IndoPak text; until it has loaded, the Uthmani stands in. */
+@Composable
+fun quranText(ayah: Ayah): String = ayahWords(ayah)?.text ?: ayah.withoutBismillah()
+
+/** The style for Quran Arabic at [size]: DigitalKhatt IndoPak. */
 fun quranArabicStyle(size: TextUnit, color: Color, align: TextAlign): TextStyle = TextStyle(
-    fontFamily = AppFonts.indopak,
-    fontSize = size * INDOPAK_SCALE,
-    lineHeight = 2.05.em,
+    fontFamily = AppFonts.khatt,
+    fontSize = size,
+    lineHeight = 1.9.em,
     letterSpacing = 0.em,
     color = color,
     textAlign = align,
     textDirection = TextDirection.Rtl,
 )
 
-/** An ayah in IndoPak script. */
+/** An ayah in the IndoPak script, with the end mark chosen in the view settings. */
 @Composable
-fun QuranArabic(
-    ayah: Ayah,
-    size: TextUnit,
-    color: Color,
-    modifier: Modifier = Modifier,
-    align: TextAlign = TextAlign.Right,
-    maxLines: Int = Int.MAX_VALUE,
-) {
-    BasicText(quranText(ayah), modifier, quranArabicStyle(size, color, align), overflow = TextOverflow.Ellipsis, maxLines = maxLines)
+fun QuranArabic(ayah: Ayah, size: TextUnit, color: Color, modifier: Modifier = Modifier) {
+    val words = ayahWords(ayah)
+    if (words == null) {
+        BasicText(ayah.withoutBismillah(), modifier, quranArabicStyle(size, color, TextAlign.Right))
+        return
+    }
+    TextFlow(words.words, size, color, ayahFlow(), modifier, FlowEnd(ayah.numberInSurah, words.signs, Settings.quranView.ayahEnd))
 }
+
+/** An ayah end mark on its own, for choosing one. */
+@Composable
+fun AyahEndMark(number: Int, signs: String, end: AyahEnd, size: TextUnit, color: Color) = TextFlow(emptyList(), size, color, ayahFlow(), end = FlowEnd(number, signs, end))
+
+@Composable
+private fun ayahFlow() = remember { FlowStyle(AppFonts.khattFace, rtl = true, line = 1.9f, baseline = 1.24f, space = .26f) }

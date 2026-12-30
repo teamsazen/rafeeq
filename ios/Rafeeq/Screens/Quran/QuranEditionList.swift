@@ -30,7 +30,7 @@ struct AyahPreview: View {
         Group {
             if let ayah = quran?.ayahs.first {
                 if arabic {
-                    QuranArabic(ayah: ayah, size: view.arabicFontSize, color: Color.primary, lines: 2)
+                    QuranArabic(ayah: ayah, size: view.arabicFontSize, color: Color.primary)
                 } else if let text = cache.texts[TranslationCache.key(1, edition)]?[1] {
                     TranslationText(text: text, edition: edition, size: view.translationFontSize, color: Color.secondary).lineLimit(3)
                 } else {

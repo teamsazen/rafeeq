@@ -125,7 +125,7 @@ fun MiniPlayerSlot(where: PlayerPlace, modifier: Modifier = Modifier, overlay: B
         enter = if (still) fadeIn(tween(0)) else slideInVertically(spring(dampingRatio = .82f, stiffness = 420f)) { it } + fadeIn(tween(160)),
         exit = if (still) fadeOut(tween(0)) else slideOutVertically(tween(220)) { it } + fadeOut(tween(220)),
     ) {
-        Box(Modifier.background(palette.card).then(if (overlay) Modifier.navigationBarsPadding() else Modifier)) {
+        Box(Modifier.background(if (where == PlayerPlace.Reader) homeCardColor else palette.card).then(if (overlay) Modifier.navigationBarsPadding() else Modifier)) {
             MiniPlayer(where)
         }
     }

@@ -45,20 +45,23 @@ final class TranslationCache {
     }
 }
 
-/// The IndoPak text of every ayah, built once from the 16 line mushaf.
+/// The IndoPak text of every ayah, read once.
 @MainActor @Observable
 final class IndoPakStore {
     static let shared = IndoPakStore()
-    private(set) var text: [Int: String]?
+    private(set) var text: [Int: AyahWords]?
 
     func load() async {
         guard text == nil else { return }
         text = try? await AppData.shared.indoPakText()
     }
+
+    /// The ayah's words; nil until the text has loaded (a moment, once).
+    func words(_ ayah: Ayah) -> AyahWords? { text?[ayah.surahNumber * 1000 + ayah.numberInSurah] }
 }
 
-/// An ayah in the IndoPak script South Asia reads from print. Until the IndoPak text has
-/// loaded (a moment, once), the Uthmani stands in.
+/// An ayah in the IndoPak script South Asia reads from print, with the end mark chosen in the
+/// view settings; or only its first [lines]. Until the text has loaded the Uthmani stands in.
 struct QuranArabic: View {
     let ayah: Ayah
     let size: CGFloat
@@ -66,24 +69,30 @@ struct QuranArabic: View {
     var lines: Int?
     @State private var store = IndoPakStore.shared
 
-    /// AlQuran Neo draws smaller than PDMS Saleem at the same size; this evens them out.
-    private static let scale: CGFloat = 1.08
-
     var body: some View {
-        let text = store.text?[ayah.surahNumber * 1000 + ayah.numberInSurah] ?? ayah.withoutBismillah
-        let size = size * Self.scale
-        Text(verbatim: text)
-            .font(AppFont.indopak(size))
-            .foregroundStyle(color)
-            .lineSpacing(size * 0.45)
-            .lineLimit(lines)
-            // In a right-to-left layout, leading is the right-hand edge.
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .environment(\.layoutDirection, .rightToLeft)
-            .task { await store.load() }
+        let words = store.words(ayah)
+        Group {
+            if let words, lines == nil {
+                TextFlow(words: words.words, size: size, color: color, style: .ayah,
+                         end: FlowEnd(number: ayah.numberInSurah, signs: words.signs, style: RafeeqCore.Settings.shared.quranView.ayahEnd))
+            } else {
+                Text(verbatim: words?.text ?? ayah.withoutBismillah)
+                    .font(AppFont.khatt(size))
+                    .foregroundStyle(color)
+                    .lineSpacing(size * 0.4)
+                    .lineLimit(lines)
+                    // In a right-to-left layout, leading is the right-hand edge.
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.layoutDirection, .rightToLeft)
+            }
+        }
+        .task { await store.load() }
     }
 }
+
+/// Jameel Noori draws small for its size; this evens Urdu out with the others.
+private let urduScale: CGFloat = 1.45
 
 /// A translation, in its language's direction and font.
 struct TranslationText: View {
@@ -95,23 +104,50 @@ struct TranslationText: View {
     var body: some View {
         let language = edition.split(separator: ".").first.map { $0.lowercased() } ?? ""
         let urdu = language == "ur"
+        let size = urdu ? size * urduScale : size
         Text(verbatim: text)
             .font(urdu ? AppFont.urdu(size) : AppFont.sans(size))
             .foregroundStyle(color)
-            .lineSpacing(urdu ? size * 0.3 : size * 0.35)
+            .lineSpacing(urdu ? size * 0.1 : size * 0.35)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.layoutDirection, rtlLanguages.contains(language) ? .rightToLeft : .leftToRight)
     }
 }
 
+/// Languages written without spaces between the words.
+private let unspacedLanguages: Set<String> = ["zh", "ja", "th", "my", "km", "lo"]
+
+/// An ayah's translation word by word as the Arabic, so that both are set again as one when
+/// their size changes.
+struct TranslationFlow: View {
+    let text: String
+    let edition: String
+    let size: CGFloat
+    let color: Color
+
+    var body: some View {
+        let language = edition.split(separator: ".").first.map { $0.lowercased() } ?? ""
+        if unspacedLanguages.contains(language) || text.contains("\n") {
+            TranslationText(text: text, edition: edition, size: size, color: color)
+        } else {
+            let urdu = language == "ur"
+            // The system font as AppFont.sans sets it.
+            TextFlow(words: text.split(separator: " ").map(String.init), size: size * (urdu ? urduScale : 0.94), color: color,
+                     style: urdu ? FlowStyle(font: AppFont.urduName, rtl: true, line: 1.6, baseline: 1.05, space: 0.22)
+                         : FlowStyle(font: nil, rtl: rtlLanguages.contains(language), line: 1.6, baseline: 1.14, space: 0.27))
+        }
+    }
+}
+
 private enum ReaderItem: Identifiable {
-    case header(Surah)
+    /// A surah's opening, and the first ayah of it that follows.
+    case header(Surah, first: Ayah)
     case verse(Ayah)
 
     var id: String {
         switch self {
-        case .header(let s): "h\(s.number)"
+        case .header(let s, _): "h\(s.number)"
         case .verse(let a): "a\(a.number)"
         }
     }
@@ -121,13 +157,13 @@ private func readerItems(_ quran: QuranText, _ section: QuranSection) -> [Reader
     switch section {
     case .surah(let n):
         let s = quran.surah(n)
-        return [.header(s)] + s.ayahs.map { .verse($0) }
+        return [.header(s, first: s.ayahs[0])] + s.ayahs.map { .verse($0) }
     case .juz(let n):
         var items: [ReaderItem] = []
         var previous: Int?
         for ayah in quran.juz(n) {
             if ayah.surahNumber != previous {
-                items.append(.header(quran.surah(ayah.surahNumber)))
+                items.append(.header(quran.surah(ayah.surahNumber), first: ayah))
                 previous = ayah.surahNumber
             }
             items.append(.verse(ayah))
@@ -136,13 +172,13 @@ private func readerItems(_ quran: QuranText, _ section: QuranSection) -> [Reader
     }
 }
 
-/// The Quran reader: a surah or juz, ayah by ayah, with its translation.
+/// The Quran reader: a surah or juz, ayah by ayah, with its translation, on one page of cream
+/// paper from the surah's name to the last ayah.
 struct ReaderScreen: View {
     let surah: Int?
     let ayah: Int?
     let juz: Int?
     @Environment(Navigator.self) private var nav
-    @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
     @State private var reader = ReaderState.shared
     @State private var audio = QuranAudio.shared
@@ -152,6 +188,7 @@ struct ReaderScreen: View {
     @State private var fullyVisible: Set<Int> = []
     @State private var lastPlaying: String?
     @State private var sheet: ReaderSheet?
+    @State private var zoom = ReaderZoom()
     /// Whether the reader keeps the ayah being recited in view. Scrolling away stops it;
     /// Follow Along, playing from the page or jumping to an ayah starts it again.
     @State private var following = true
@@ -167,26 +204,28 @@ struct ReaderScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if quran != nil {
+            if let quran {
                 ScrollViewReader { scroller in
                     ScrollView {
                         LazyVStack(spacing: 0) {
                             ForEach(items) { item in
                                 switch item {
-                                case .header(let s):
-                                    SurahHeader(surah: s, ayahs: s.ayahs.count) {
-                                        if let first = items.lazy.compactMap({ if case .verse(let a) = $0, a.surahNumber == s.number { a } else { nil } }).first {
-                                            following = true
-                                            playFrom(reader.section, first)
-                                        }
+                                case .header(let s, let first):
+                                    SurahHeader(surah: s, first: first) {
+                                        following = true
+                                        playFrom(reader.section, first)
                                     }
+                                    .paper(first: item.id == items.first?.id, last: false, line: false)
+                                    .zoomRow(zoom, item.id)
                                     .id(item.id)
                                 case .verse(let a):
-                                    AyahCard(ayah: a) {
+                                    AyahRow(ayah: a, zoom: zoom) {
                                         following = true
                                         Insights.shared.touch()
                                         playFrom(reader.section, a)
                                     }
+                                        .paper(first: false, last: item.id == items.last?.id)
+                                        .zoomRow(zoom, item.id)
                                         .id(item.id)
                                         .onGeometryChange(for: Bool.self) { proxy in
                                             let frame = proxy.frame(in: .scrollView)
@@ -204,10 +243,13 @@ struct ReaderScreen: View {
                                 }
                             }
                         }
-                        .padding(12)
+                        .padding(.horizontal, HomeStyle.side)
+                        .padding(.top, 4)
+                        .padding(.bottom, 12)
                         .frame(maxWidth: ReadableWidth.reading)
                         .frame(maxWidth: .infinity)
                     }
+                    .modifier(ReaderZoomPage(zoom: zoom, scroller: scroller))
                     .modifier(UserScrollWatch {
                         // Let go where the recitation is: follow it again; anywhere else: stay.
                         following = placement == .aligned
@@ -245,7 +287,7 @@ struct ReaderScreen: View {
                 ProgressView().controlSize(.large).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(p.background)
+        .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
         .macTitle(ReaderTitle.title(quran, reader.section, urdu: language.rtl))
         .toolbar {
@@ -278,6 +320,7 @@ struct ReaderScreen: View {
                 reader.section = juz.map { .juz($0) } ?? .surah(surah ?? 1)
                 reader.jumpTo = nil
             }
+            await IndoPakStore.shared.load()
             guard let text = try? await AppData.shared.quran() else { return }
             if quran == nil, let surah, let ayah {
                 reader.jumpTo = text.surah(surah).ayahs.first { $0.numberInSurah == ayah }?.number

@@ -2,7 +2,8 @@ package com.satechdev.rafeeqapp.ui
 
 import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
-import android.content.res.AssetManager
+import android.content.Context
+import android.graphics.Typeface
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -12,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.content.res.ResourcesCompat
 
 /**
  * Every colour the app paints with, from the Flutter app's SettingsPalette
@@ -149,10 +151,17 @@ object AppFonts {
     lateinit var quran: FontFamily; private set
     /** QuranWBW's AlQuran Neo for the 16 line Quran (not in git; see README "Getting Started"). */
     lateinit var indopak: FontFamily; private set
+    /** DigitalKhatt IndoPak, for the ayah by ayah views. */
+    lateinit var khatt: FontFamily; private set
+    lateinit var khattFace: Typeface; private set
+    /** The two translation fonts again, for text drawn word by word. */
+    lateinit var sansFace: Typeface; private set
+    lateinit var urduFace: Typeface; private set
     /** QUL's surah name font: the text "surah001" draws surah 1's banner. */
     lateinit var surahNames: FontFamily; private set
 
-    fun init(assets: AssetManager) {
+    fun init(context: Context) {
+        val assets = context.assets
         // Cut to the Latin scripts by scripts/subset_fonts.py (2 MB to 116 KB).
         sans = FontFamily(Font(R.font.google_sans, FontWeight.Normal))
         // Whole: Urdu reaches nearly all its 19,000 ligatures, so a subset would save almost nothing.
@@ -161,6 +170,10 @@ object AppFonts {
         quran = FontFamily(Font("fonts/PDMSSaleemQuran.ttf", assets))
         indopak = FontFamily(Font("fonts/AlQuranNeo5x3-Arabic.ttf", assets))
         surahNames = FontFamily(Font("fonts/SurahNameV2.ttf", assets))
+        khatt = FontFamily(Font("fonts/DigitalKhattIndoPak.otf", assets))
+        khattFace = Typeface.createFromAsset(assets, "fonts/DigitalKhattIndoPak.otf")
+        sansFace = ResourcesCompat.getFont(context, R.font.google_sans) ?: Typeface.DEFAULT
+        urduFace = Typeface.createFromAsset(assets, "fonts/JameelNooriNastaleeq.ttf")
     }
 }
 

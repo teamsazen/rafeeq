@@ -91,7 +91,7 @@ func appEntries() -> [AppEntry] {
         },
         AppEntry(title: Bi("Ayah of the Day notification", "آج کی آیت کی اطلاع"), place: Bi("Settings › Notifications", "ترتیبات › اطلاعات"), icon: .notifications, keys: "daily ayah notification 9 am morning reminder verse روزانہ آیت اطلاع صبح") { $0.push(.notificationSettings) },
         AppEntry(title: Bi("Notification time", "اطلاع کا وقت"), place: prayer, icon: .schedule, keys: "notification time early before minutes reminder timing اطلاع وقت پہلے منٹ") { $0.sheet(.notificationTiming) },
-        AppEntry(title: Bi("Quran view settings", "قرآن کی ترتیبات"), place: quran, icon: .formatSize, keys: "quran settings font size arabic translation transliteration view") { $0.push(.quranSettings) },
+        AppEntry(title: Bi("Quran view settings", "قرآن کی ترتیبات"), place: quran, icon: .formatSize, keys: "quran settings font size arabic translation transliteration view ayah end mark sign number zoom") { $0.push(.quranSettings) },
         AppEntry(title: Bi("Insights", "جائزہ"), place: Bi("Home", "ہوم"), icon: .search, keys: "insights stats statistics time spent listening reading azan streak usage جائزہ اعداد") { $0.push(.insights) },
         AppEntry(title: Bi("Transliteration", "تلفظ (رومن)"), place: quran, icon: .translateRounded, keys: "transliteration roman english pronunciation phonetic latin تلفظ") { $0.push(.quranSettings) },
         AppEntry(title: Bi("Quran reader (ayah by ayah)", "قرآن ریڈر (آیت بہ آیت)"), place: quranTab, icon: .quranSolid, keys: "quran read reader ayah by ayah detail view translation tilawat open surah fatiha قرآن پڑھیں آیت ترجمہ") { $0.push(.quranReader(surah: 1, ayah: nil, juz: nil)) },

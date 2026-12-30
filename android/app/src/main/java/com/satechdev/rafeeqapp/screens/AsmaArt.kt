@@ -287,6 +287,8 @@ internal fun StarNumber(number: Int, modifier: Modifier = Modifier) {
             }
             drawCircle(band, 13.3.dp.toPx())
         }
-        Txt(localNumber(number), style(13.sp, NameTone.StarInk, FontWeight.SemiBold, family = AppFonts.sans), maxLines = 1)
+        // The star does not grow with the text, so neither does its number.
+        val size = with(LocalDensity.current) { (if (number > 99) 12.dp else 13.dp).toSp() }
+        Txt(localNumber(number), style(size, NameTone.StarInk, FontWeight.SemiBold, family = AppFonts.sans), maxLines = 1)
     }
 }

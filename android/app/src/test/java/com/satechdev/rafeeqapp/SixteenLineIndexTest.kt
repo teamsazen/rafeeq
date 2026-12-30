@@ -43,27 +43,32 @@ class SixteenLineIndexTest {
     }
 }
 
-/** The reader's IndoPak text, built from the 16 line mushaf. */
+/** The reader's IndoPak text (assets/quran_indopak.json). */
 class IndoPakTextTest {
-    private val text = com.satechdev.rafeeqapp.data.quran.IndoPakText.build(
-        SixteenLineQuran.parse(File("src/main/assets/quran_16_line.json").readText()),
-    )
+    private val text = com.satechdev.rafeeqapp.data.quran.IndoPakText.parse(File("src/main/assets/quran_indopak.json").readText())
 
     @Test
-    fun everyAyahHasItsWordsAndNoRing() {
+    fun everyAyahHasItsWordsAndNoNumber() {
         assertEquals(6236, text.size)
         text.forEach { (key, ayah) ->
-            assertTrue("$key is empty", ayah.any { it.code in 0x0600..0x06FF })
-            assertTrue("$key keeps its ring", ayah.none { it.code in 0xF500..0xF61E })
+            assertTrue("$key has an empty word", ayah.words.all { word -> word.any { it.code in 0x0600..0x06FF } })
+            assertTrue("$key keeps its number", (ayah.text + ayah.signs).none { it == '\u06DD' || it.isDigit() })
         }
     }
 
     @Test
-    fun fatihaCountsTheBismillahAsAyahOne() {
-        assertTrue(text.getValue(1001).startsWith("بِسْمِ"))
-        assertTrue(text.getValue(1002).startsWith("اَلْحَمْدُ"))
-        assertTrue(text.getValue(1007).startsWith("صِرَاطَ"))
-        assertTrue(text.getValue(2001).isNotEmpty())
-        assertTrue(text.getValue(114006).isNotEmpty())
+    fun ayahsAreCountedAsInTheRestOfTheApp() {
+        assertTrue(text.getValue(1001).text.startsWith("بِسْمِ"))
+        assertTrue(text.getValue(1002).text.startsWith("اَلْحَمْدُ"))
+        assertTrue(text.getValue(1007).text.startsWith("صِرَاطَ"))
+        assertTrue(text.getValue(2001).text.isNotEmpty())
+        assertTrue(text.getValue(114006).text.isNotEmpty())
+    }
+
+    @Test
+    fun signsAfterTheNumberAreKept() {
+        // Al-Baqarah's second ayah ends on لا, and Al-Fatiha on a ruku.
+        assertEquals("\u06D9", text.getValue(2002).signs)
+        assertEquals("\u08D6", text.getValue(1007).signs)
     }
 }

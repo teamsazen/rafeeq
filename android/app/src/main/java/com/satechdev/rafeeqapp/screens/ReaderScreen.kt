@@ -1,26 +1,19 @@
 package com.satechdev.rafeeqapp.screens
 
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.foundation.interaction.DragInteraction
-import kotlinx.coroutines.delay
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.foundation.border
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.ui.graphics.Color
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +23,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -39,9 +34,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,10 +45,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -66,6 +68,7 @@ import com.satechdev.rafeeqapp.data.audio.PlaybackScope
 import com.satechdev.rafeeqapp.data.audio.QuranAudio
 import com.satechdev.rafeeqapp.data.quran.Ayah
 import com.satechdev.rafeeqapp.data.quran.Editions
+import com.satechdev.rafeeqapp.data.quran.IndoPakText
 import com.satechdev.rafeeqapp.data.quran.JuzNames
 import com.satechdev.rafeeqapp.data.quran.QuranStore
 import com.satechdev.rafeeqapp.data.quran.QuranText
@@ -76,16 +79,18 @@ import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppFonts
 import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.AppMotion
+import com.satechdev.rafeeqapp.ui.BismillahCalligraphy
+import com.satechdev.rafeeqapp.ui.FlowStyle
 import com.satechdev.rafeeqapp.ui.Glyph
-import com.satechdev.rafeeqapp.ui.SceneArt
-import com.satechdev.rafeeqapp.ui.SceneArtwork
+import com.satechdev.rafeeqapp.ui.QuranArabic
 import com.satechdev.rafeeqapp.ui.Spinner
+import com.satechdev.rafeeqapp.ui.TextFlow
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
-import com.satechdev.rafeeqapp.ui.QuranArabic
 import com.satechdev.rafeeqapp.ui.style
+import kotlinx.coroutines.delay
 
 /** A surah or a juz. */
 sealed interface Section {
@@ -108,21 +113,28 @@ object ReaderState {
 /** Flutter Prefs.isQuranAutoScrollEnabled; on unless turned off. */
 private const val AUTO_SCROLL = "isQuranAutoScrollEnabled"
 
+/** Jameel Noori draws small for its size; this evens an Urdu translation out with the others. */
+internal const val URDU_SCALE = 1.45f
+
 internal val rtlLanguages = setOf("ar", "ur", "fa", "he", "ps", "sd", "ug", "dv", "ku", "yi")
 
 private sealed interface ReaderItem {
-    data class Header(val surah: Surah) : ReaderItem
+    /** A surah's opening, and the [first] ayah of it that follows. */
+    data class Header(val surah: Surah, val first: Ayah) : ReaderItem
     data class Verse(val ayah: Ayah) : ReaderItem
 }
 
-/** The Quran reader, as lib/ui/quran/quran_details_screen.dart. */
+/** The Quran reader: a surah or juz, ayah by ayah, on one page of cream paper from the surah's name to the last ayah; the same on iOS. */
 @Composable
 fun ReaderScreen(route: Route.QuranReader) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val p = palette
-    var quran by remember { mutableStateOf(QuranStore.cached) }
-    LaunchedEffect(Unit) { if (quran == null) quran = QuranStore.get(context) }
+    var quran by remember { mutableStateOf(QuranStore.cached.takeIf { IndoPakText.cached != null }) }
+    LaunchedEffect(Unit) {
+        if (IndoPakText.cached == null) runCatching { IndoPakText.get(context) }
+        if (quran == null) quran = QuranStore.get(context)
+    }
     // Opening a route sets the section and the ayah to show first.
     remember(route) {
         ReaderState.section = route.juz?.let { Section.OfJuz(it) } ?: Section.OfSurah(route.surah ?: 1)
@@ -132,6 +144,7 @@ fun ReaderScreen(route: Route.QuranReader) {
     val section = ReaderState.section
     val items = remember(text, section) { text?.let { readerItems(it, section) } ?: emptyList() }
     val list = rememberLazyListState()
+    val zoom = rememberReaderZoom(list)
 
     LaunchedEffect(text, route) {
         val q = text ?: return@LaunchedEffect
@@ -210,7 +223,7 @@ fun ReaderScreen(route: Route.QuranReader) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(p.background)) {
+    Column(Modifier.fillMaxSize().background(homePage)) {
         ReaderAppBar(text, section, onBack = nav::pop)
         if (text == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(p.accent, 36.dp, 3.dp) }
@@ -222,7 +235,7 @@ fun ReaderScreen(route: Route.QuranReader) {
             onDispose { com.satechdev.rafeeqapp.data.Insights.readerShown(false) }
         }
         Box(
-            Modifier.fillMaxSize().pointerInput(Unit) {
+            Modifier.fillMaxSize().readerZoom(zoom).pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
                         awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
@@ -235,15 +248,14 @@ fun ReaderScreen(route: Route.QuranReader) {
             LazyColumn(
                 Modifier.widthIn(max = 760.dp).fillMaxSize(),
                 state = list,
-                contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+                contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp),
             ) {
-                itemsIndexed(items, key = { _, item -> if (item is ReaderItem.Header) "h${item.surah.number}" else "a${(item as ReaderItem.Verse).ayah.number}" }) { _, item ->
-                    when (item) {
-                        is ReaderItem.Header -> SurahHeader(item.surah) {
-                            items.firstNotNullOfOrNull { (it as? ReaderItem.Verse)?.ayah?.takeIf { a -> a.surahNumber == item.surah.number } }
-                                ?.let { following = true; playFrom(context, section, it) }
+                itemsIndexed(items, key = { _, item -> if (item is ReaderItem.Header) "h${item.surah.number}" else "a${(item as ReaderItem.Verse).ayah.number}" }) { i, item ->
+                    PaperItem(i == 0, i == items.lastIndex, line = item is ReaderItem.Verse) {
+                        when (item) {
+                            is ReaderItem.Header -> SurahHeader(item.surah, item.first) { following = true; playFrom(context, section, item.first) }
+                            is ReaderItem.Verse -> AyahRow(item.ayah, zoom.factor) { following = true; playFrom(context, section, item.ayah) }
                         }
-                        is ReaderItem.Verse -> AyahCard(item.ayah) { following = true; playFrom(context, section, item.ayah) }
                     }
                 }
                 item { Spacer(Modifier.navigationBarsPadding().height(if (audio.isVisible) MiniPlayerHeight else 0.dp)) }
@@ -261,17 +273,17 @@ fun ReaderScreen(route: Route.QuranReader) {
     }
     // The player sits under the reader rather than over the last ayah.
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.background(if (audio.isVisible) p.card else Color.Transparent).navigationBarsPadding()) { MiniPlayerSlot(PlayerPlace.Reader) }
+        Box(Modifier.background(if (audio.isVisible) homeCardColor else Color.Transparent).navigationBarsPadding()) { MiniPlayerSlot(PlayerPlace.Reader) }
     }
 }
 
 private fun readerItems(quran: QuranText, section: Section): List<ReaderItem> = when (section) {
-    is Section.OfSurah -> quran.surah(section.number).let { s -> listOf(ReaderItem.Header(s)) + s.ayahs.map { ReaderItem.Verse(it) } }
+    is Section.OfSurah -> quran.surah(section.number).let { s -> listOf(ReaderItem.Header(s, s.ayahs.first())) + s.ayahs.map { ReaderItem.Verse(it) } }
     is Section.OfJuz -> buildList {
         var previous: Int? = null
         for (ayah in quran.juz(section.number)) {
             if (ayah.surahNumber != previous) {
-                add(ReaderItem.Header(quran.surah(ayah.surahNumber)))
+                add(ReaderItem.Header(quran.surah(ayah.surahNumber), ayah))
                 previous = ayah.surahNumber
             }
             add(ReaderItem.Verse(ayah))
@@ -279,70 +291,99 @@ private fun readerItems(quran: QuranText, section: Section): List<ReaderItem> = 
     }
 }
 
-/** Title (tap to choose another surah or juz), the juz as subtitle, and the ayah and settings actions. */
+/** Back, the title (tap to choose another surah or juz), and the ayah and settings actions. */
 @Composable
 private fun ReaderAppBar(quran: QuranText?, section: Section, onBack: () -> Unit) {
     val nav = LocalNavigator.current
-    val p = palette
     val urdu = Settings.language.rtl
     val title = when (section) {
         is Section.OfSurah -> "${localNumber(section.number)}. " + if (urdu) SurahNames.urdu[section.number] else quran?.surah(section.number)?.englishName.orEmpty()
         is Section.OfJuz -> if (urdu) "${tr(R.string.juz)} ${localNumber(section.number)} • ${JuzNames.urdu[section.number - 1]}" else "Juz ${section.number}"
     }
-    val subtitle = when (section) {
-        is Section.OfSurah -> quran?.surah(section.number)?.ayahs?.firstOrNull()?.let { "${tr(R.string.juz)} ${localNumber(it.juz)}" } ?: tr(R.string.quran)
-        is Section.OfJuz -> tr(R.string.quran)
-    }
-    Column(Modifier.fillMaxWidth().background(p.background).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-            val mirror = if (urdu) -1f else 1f
-            Box(Modifier.size(56.dp).pressable(onBack, scale = .9f), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.ArrowBack, p.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
-            }
-            Column(
-                Modifier.weight(1f).pressable({ nav.push(Route.QuranSectionPicker(juz = section is Section.OfJuz)) }).padding(vertical = 4.dp)
-                    .then(if (section is Section.OfJuz) Modifier.hero("juz-${section.number}") else Modifier),
-            ) {
-                Txt(title, style(17.sp, p.title, FontWeight.Bold), maxLines = 1)
-                Txt(subtitle, style(12.sp, p.subtitle), maxLines = 1)
-            }
-            Box(Modifier.size(48.dp).pressable({ nav.push(Route.QuranAyahPicker()) }, scale = .9f), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.NumberedList, p.title, 24.dp)
-            }
-            Box(Modifier.size(48.dp).pressable({ nav.push(Route.QuranSettings) }, scale = .9f), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.Tune, p.title, 24.dp)
-            }
+    Row(
+        Modifier.fillMaxWidth().background(homePage).statusBarsPadding().padding(horizontal = HomeSide, vertical = 6.dp).heightIn(min = 44.dp),
+        Arrangement.spacedBy(8.dp),
+        Alignment.CenterVertically,
+    ) {
+        HomeButton(Glyph.ArrowBack, tr(R.string.back), mirrored = true, onClick = onBack)
+        Row(
+            Modifier.weight(1f).pressable({ nav.push(Route.QuranSectionPicker(juz = section is Section.OfJuz)) }).padding(horizontal = 6.dp, vertical = 8.dp)
+                .then(if (section is Section.OfJuz) Modifier.hero("juz-${section.number}") else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Txt(title, homeStyle(18, 22, homeInk, FontWeight.SemiBold), Modifier.weight(1f, fill = false), maxLines = 1)
+            Spacer(Modifier.width(5.dp))
+            AppIcon(Glyph.CupertinoChevronForward, homeSoft, 13.dp, Modifier.graphicsLayer { rotationZ = 90f })
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+        HomeButton(Glyph.NumberedList, tr(R.string.jumpToAyah)) { nav.push(Route.QuranAyahPicker()) }
+        HomeButton(Glyph.Tune, tr(R.string.viewSettings)) { nav.push(Route.QuranSettings) }
     }
 }
 
-/** Makkah or Madinah, the meaning and the name (the surah name lands here from the list), and Play. */
+/**
+ * A surah's opening on the page, as in an old Quran: its name in calligraphy inside the braid, with
+ * its name, meaning, place, ayahs and juz in words, Play as a medallion on the braid's foot (Pause
+ * while it is reciting), and the bismillah where the surah opens with one. A juz can begin inside
+ * a surah, so [first] is the first ayah of it shown.
+ */
 @Composable
-private fun SurahHeader(surah: Surah, onPlay: () -> Unit) {
-    val p = palette
+private fun SurahHeader(surah: Surah, first: Ayah, onPlay: () -> Unit) {
+    val tone = nameTone
     val urdu = Settings.language.rtl
     val makki = surah.revelationType.lowercase().contains("meccan")
-    Column(Modifier.fillMaxWidth().padding(bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.height(150.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            SceneArtwork(if (makki) SceneArt.Makkah else SceneArt.Madinah, Modifier.height(150.dp))
+    val meaning = if (urdu) SurahNames.urduMeanings[surah.number] else surah.englishNameTranslation
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        CalmText {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .drawWithCache {
+                        val braid = Braid(size, density, edge = 19f, band = 12f)
+                        onDrawBehind { braid.draw(this, tone) }
+                    }
+                    .padding(start = 38.dp, top = 36.dp, end = 38.dp, bottom = 52.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.height(74.dp), contentAlignment = Alignment.Center) { SurahCalligraphy(surah.number, 66.dp, tone.ink) }
+                Txt("${surahTitle(surah)} · $meaning", nameText(16, 20, tone.text, FontWeight.SemiBold), Modifier.hero("surah-${surah.number}"), maxLines = 1)
+                Txt(
+                    "${tr(if (makki) R.string.meccan else R.string.medinan)} · ${tr(R.string.ayahsCount, localNumber(surah.ayahs.size))} · ${tr(R.string.juz)} ${localNumber(first.juz)}",
+                    nameText(14, 17, tone.text.copy(alpha = .66f)).merge(tabularFigures), maxLines = 1,
+                )
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Txt(if (urdu) SurahNames.urduMeanings[surah.number] else surah.englishNameTranslation, style(14.sp, p.subtitle, align = TextAlign.Center))
-        Spacer(Modifier.height(2.dp))
-        Txt(
-            if (urdu) SurahNames.urdu[surah.number] else surah.englishName,
-            style(24.sp, p.title, FontWeight.Bold, align = TextAlign.Center),
-            Modifier.hero("surah-${surah.number}"),
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier.pressable(onPlay, scale = .95f).clip(RoundedCornerShape(50)).background(p.card).padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AppIcon(Glyph.PlayCircle, p.title, 22.dp)
-            Spacer(Modifier.width(8.dp))
-            Txt(tr(R.string.playAudio), style(14.sp, p.title, FontWeight.SemiBold))
+        // On the middle of the braid's foot, 19 above the edge.
+        SurahPlayMedallion(surah.number, Modifier.offset(y = 6.dp), onPlay)
+    }
+    // Al-Fatiha counts the bismillah as its first ayah, and At-Tawba has none.
+    if (first.numberInSurah == 1 && surah.number != 1 && surah.number != 9) {
+        val spoken = tr(R.string.bismillah)
+        BismillahCalligraphy(tone.ink, Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 16.dp).height(66.dp).semantics { contentDescription = spoken })
+    } else {
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+/** Play on a small medallion in the braid's own colours; Pause while this surah is reciting. */
+@Composable
+private fun SurahPlayMedallion(surah: Int, modifier: Modifier, onPlay: () -> Unit) {
+    val state = QuranAudio.state
+    val ours = state.isVisible && !state.isComplete && state.surahNumber == surah
+    val playing = ours && state.isPlaying
+    val says = tr(if (playing) R.string.pause else R.string.play)
+    Box(
+        modifier
+            .size(50.dp)
+            .pressable(if (ours) QuranAudio::togglePlayPause else onPlay, scale = .9f)
+            .background(nameTone.band, CircleShape)
+            .border(1.2.dp, NameTone.Gold, CircleShape)
+            .padding(4.dp)
+            .border(.6.dp, NameTone.Gold.copy(alpha = .7f), CircleShape)
+            .semantics { contentDescription = says },
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(playing, transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) }, label = "play") {
+            AppIcon(if (it) Glyph.Pause else Glyph.Play, NameTone.StarInk, 25.dp)
         }
     }
 }
@@ -353,12 +394,18 @@ internal object TranslationCache {
     val failed = mutableStateMapOf<String, Boolean>()
 }
 
+/**
+ * An ayah on the page: its number on a star and its actions, then the Arabic and the translation.
+ * The ayah being recited lies on a band of gold; a tap plays from it, or pauses it while it plays.
+ * [zoom] is what two fingers are making of the sizes at the moment.
+ */
 @Composable
-private fun AyahCard(ayah: Ayah, onPlay: () -> Unit) {
-    val p = palette
+private fun AyahRow(ayah: Ayah, zoom: Float, onPlay: () -> Unit) {
+    val tone = nameTone
+    val dark = palette.dark
     val context = LocalContext.current
+    val nav = LocalNavigator.current
     val view = Settings.quranView
-    val urdu = Settings.language.rtl
     val bookmarked = Settings.isBookmarked(ayah.surahNumber, ayah.numberInSurah)
     val edition = view.translationEditionId
     val key = "${ayah.surahNumber}/$edition"
@@ -372,81 +419,82 @@ private fun AyahCard(ayah: Ayah, onPlay: () -> Unit) {
         }
     }
     val audio = QuranAudio.state
-    // The ayah being recited is lit, and tapping it pauses.
     val current = audio.currentAyah?.number == ayah.number
-    val pausable = current && audio.isPlaying
+    val playing = current && audio.isPlaying
     // On the ayah already chosen, play and pause carry on where it was.
     val tap = if (current && !audio.isComplete) QuranAudio::togglePlayPause else onPlay
-    val card by animateColorAsState(if (current) p.highlight else p.card, tween(220, easing = AppMotion.easeOut), label = "ayah")
-    // Lit for a moment when opened from elsewhere: an accent edge and a warmer card.
-    // Opened from elsewhere: a light shade for a moment, the ayah still easy to read.
-    val shaded = ReaderState.lit == ayah.number && !current
-    val lit by animateFloatAsState(if (shaded) 1f else 0f, tween(if (shaded) 250 else 700, easing = AppMotion.easeOut), label = "lit")
-    val ink by animateColorAsState(if (current) p.background else p.title, tween(220, easing = AppMotion.easeOut), label = "ink")
-    val translationInk by animateColorAsState(if (current) p.card else p.title, tween(220, easing = AppMotion.easeOut), label = "translationInk")
-    val reference = if (urdu) "القرآن ${localNumber(ayah.surahNumber)}:${localNumber(ayah.numberInSurah)}" else "${ayah.surahNumber}:${ayah.numberInSurah}"
+    // Opened from elsewhere: lit for a moment, half as strongly.
+    val lit = !current && ReaderState.lit == ayah.number
+    val glow by animateFloatAsState(if (current) 1f else if (lit) .6f else 0f, tween(if (current || lit) 300 else 700, easing = AppMotion.easeOut), label = "glow")
+    val band = if (dark) NameTone.Gold.copy(alpha = .13f) else Color(0xFFF8ECCD)
+    val quiet = tone.text.copy(alpha = .55f)
 
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(bottom = 14.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(lerp(card, p.title, .12f * lit))
-            .pressable(tap, scale = .99f),
+            .drawBehind { drawRect(band, alpha = glow) }
+            .pressable(tap, scale = 1f)
+            .padding(top = 8.dp, bottom = 18.dp),
     ) {
-        Column(Modifier.padding(12.dp)) {
-            Txt(reference, style(15.sp, ink, FontWeight.Bold))
-            Spacer(Modifier.height(8.dp))
-            QuranArabic(ayah, view.arabicFontSize.sp, ink, Modifier.fillMaxWidth())
-            if (view.showTranslation) {
-                val texts = TranslationCache.texts[key]
-                when {
-                    texts != null -> texts[ayah.number]?.takeIf { it.isNotEmpty() }?.let { value ->
-                        val language = edition.substringBefore('.').lowercase()
-                        val rtl = language in rtlLanguages
-                        Spacer(Modifier.height(8.dp))
-                        Txt(
-                            value,
-                            style(
-                                view.translationFontSize.sp, translationInk,
-                                family = if (language == "ur") AppFonts.urdu else AppFonts.sans,
-                                lineHeight = 1.55f,
-                                align = if (rtl) TextAlign.Right else TextAlign.Left,
-                            ).copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
-                            Modifier.fillMaxWidth(),
-                        )
-                    }
-                    TranslationCache.failed[key] != true -> {
-                        Spacer(Modifier.height(8.dp))
-                        Box(Modifier.fillMaxWidth().height(2.dp).background(p.card.copy(alpha = .25f)))
-                    }
+        // The icons' own room reaches past the text's edge, so that they end where it does.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            StarNumber(ayah.numberInSurah)
+            Spacer(Modifier.weight(1f))
+            RowAction(tr(if (playing) R.string.pauseAudio else R.string.playAudio), tap) {
+                AnimatedContent(playing, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) }, label = "playing") {
+                    if (it) PlayingWave(tone.label) else AppIcon(Glyph.CupertinoPlay, if (current) tone.label else quiet, 21.dp)
                 }
+            }
+            BookmarkButton(bookmarked, if (bookmarked) tone.label else quiet) { Settings.toggleBookmark(ayah.surahNumber, ayah.numberInSurah) }
+            RowAction(tr(R.string.share), { nav.push(Route.AyahPicture(surah = ayah.surahNumber, ayah = ayah.numberInSurah)) }) {
+                AppIcon(Glyph.CupertinoShare, quiet, 21.dp)
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.card.copy(alpha = .25f)))
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).pressable(tap, scale = .85f), contentAlignment = Alignment.Center) {
-                AppIcon(if (pausable) Glyph.CupertinoPause else Glyph.CupertinoPlay, ink, 22.dp)
-            }
-            BookmarkButton(bookmarked, ink) { Settings.toggleBookmark(ayah.surahNumber, ayah.numberInSurah) }
-            val nav = LocalNavigator.current
-            Box(Modifier.size(48.dp).pressable({ nav.push(Route.AyahPicture(surah = ayah.surahNumber, ayah = ayah.numberInSurah)) }, scale = .85f), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.CupertinoShare, ink, 22.dp)
-            }
-            Spacer(Modifier.weight(1f))
-            if (current) {
-                AnimatedContent(tr(if (audio.isPlaying) R.string.playing else R.string.paused), transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) }, label = "playing") {
-                    Txt(it, style(12.sp, p.card, FontWeight.SemiBold), Modifier.padding(end = 10.dp))
-                }
-            }
+        QuranArabic(ayah, (view.arabicFontSize * zoom).sp, if (dark) Color(0xFFFBF4E2) else Color(0xFF0A2F2C), Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+        val value = if (view.showTranslation) TranslationCache.texts[key]?.get(ayah.number) else null
+        if (!value.isNullOrEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Translation(value, edition.substringBefore('.').lowercase(), view.translationFontSize * zoom, tone.text.copy(alpha = .8f), Modifier.padding(horizontal = 16.dp))
         }
     }
 }
 
+/** Languages written without spaces between the words. */
+private val unspacedLanguages = setOf("zh", "ja", "th", "my", "km", "lo")
+
+/** An ayah's translation, word by word as the Arabic, so that both are set again as one when their size changes. */
+@Composable
+private fun Translation(text: String, language: String, size: Float, color: Color, modifier: Modifier) {
+    val urdu = language == "ur"
+    val rtl = language in rtlLanguages
+    val sp = (size * if (urdu) URDU_SCALE else 1f).sp
+    if (language in unspacedLanguages || '\n' in text) {
+        Txt(
+            text,
+            style(sp, color, family = AppFonts.sans, lineHeight = 1.55f, align = if (rtl) TextAlign.Right else TextAlign.Left)
+                .copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
+            modifier.fillMaxWidth(),
+        )
+        return
+    }
+    val words = remember(text) { text.split(' ').filter { it.isNotEmpty() } }
+    val style = remember(language) {
+        if (urdu) FlowStyle(AppFonts.urduFace, rtl = true, line = 1.6f, baseline = 1.05f, space = .22f)
+        else FlowStyle(AppFonts.sansFace, rtl, line = 1.55f, baseline = 1.1f, space = .25f)
+    }
+    TextFlow(words, sp, color, style, modifier)
+}
+
+/** One of an ayah's actions: an icon in the middle of a finger's room. */
+@Composable
+private fun RowAction(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) = Box(
+    Modifier.size(width = 42.dp, height = 44.dp).pressable(onClick, scale = .85f).semantics { contentDescription = label },
+    contentAlignment = Alignment.Center,
+) { icon() }
+
 /** Fills with a pop when an ayah is bookmarked (the favourite pop from 99 Names). */
 @Composable
 private fun BookmarkButton(bookmarked: Boolean, tint: Color, onClick: () -> Unit) {
-    val p = palette
     val pop = remember { Animatable(1f) }
     var last by remember { mutableStateOf(bookmarked) }
     LaunchedEffect(bookmarked) {
@@ -456,10 +504,10 @@ private fun BookmarkButton(bookmarked: Boolean, tint: Color, onClick: () -> Unit
         }
         last = bookmarked
     }
-    Box(Modifier.size(48.dp).pressable(onClick, scale = .85f), contentAlignment = Alignment.Center) {
+    RowAction(tr(if (bookmarked) R.string.removeBookmark else R.string.bookmarkAyah), onClick) {
         AppIcon(
             if (bookmarked) Glyph.CupertinoBookmarkFill else Glyph.CupertinoBookmark,
-            tint, 22.dp,
+            tint, 21.dp,
             Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
         )
     }

@@ -39,6 +39,11 @@
     <string name="asmaNoResults">No matching names</string>
     <string name="asmaFavouritesEmpty">No favourites yet</string>
     <string name="asmaFavouritesHint">Open a name and tap the heart to keep it here.</string>
+    <string name="ayahEndBook">Book</string>
+    <string name="ayahEndFlower">Flower</string>
+    <string name="ayahEndMark">Ayah End Mark</string>
+    <string name="ayahEndMarkSubtitle">How the end of each ayah is shown</string>
+    <string name="bismillah">In the name of Allah, the Most Gracious, the Most Merciful</string>
     <string name="previous">Previous</string>
     <string name="asrCalculationMethod">Asr Calculation Method</string>
     <string name="asrMethodHanafi">Hanafi</string>

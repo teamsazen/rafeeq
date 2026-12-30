@@ -32,6 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -43,6 +47,7 @@ import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.quran.AyahEnd
 import com.satechdev.rafeeqapp.data.quran.Edition
 import com.satechdev.rafeeqapp.data.quran.Editions
 import com.satechdev.rafeeqapp.data.quran.QuranStore
@@ -51,6 +56,7 @@ import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppFonts
 import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.AppSlider
+import com.satechdev.rafeeqapp.ui.AyahEndMark
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
@@ -58,6 +64,7 @@ import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.QuranArabic
 import com.satechdev.rafeeqapp.ui.style
+import kotlin.math.roundToInt
 
 private val redAccent = Color(0xFFFF5252)
 
@@ -97,10 +104,19 @@ fun QuranSettingsScreen() {
 
     PushedScreen(tr(R.string.quranViewSettings)) {
         item(key = "arabic") {
-            SettingsCard(Glyph.FormatSize, tr(R.string.arabicFontSize), settings.arabicFontSize.toInt().toString(), supporting = {
+            SettingsCard(Glyph.FormatSize, tr(R.string.arabicFontSize), settings.arabicFontSize.roundToInt().toString(), supporting = {
                 AyahPreview(showArabic = true)
                 Spacer(Modifier.height(8.dp))
-                AppSlider(settings.arabicFontSize, 20f, 40f, { v -> change { copy(arabicFontSize = v) } })
+                AppSlider(settings.arabicFontSize, ARABIC_SIZES.start, ARABIC_SIZES.endInclusive, { v -> change { copy(arabicFontSize = v) } })
+            })
+        }
+        item(key = "ayah-end") {
+            SettingsCard(Glyph.NumberedList, tr(R.string.ayahEndMark), tr(R.string.ayahEndMarkSubtitle), supporting = {
+                Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) {
+                    for (end in AyahEnd.entries) {
+                        AyahEndChoice(end, selected = settings.ayahEnd == end, Modifier.weight(1f)) { change { copy(ayahEnd = end) } }
+                    }
+                }
             })
         }
         item(key = "show-translation") {
@@ -110,10 +126,10 @@ fun QuranSettingsScreen() {
         }
         if (settings.showTranslation) {
             item(key = "translation-size") {
-                SettingsCard(Glyph.TextFields, tr(R.string.translationFontSize), settings.translationFontSize.toInt().toString(), supporting = {
+                SettingsCard(Glyph.TextFields, tr(R.string.translationFontSize), settings.translationFontSize.roundToInt().toString(), supporting = {
                     AyahPreview(showArabic = false)
                     Spacer(Modifier.height(8.dp))
-                    AppSlider(settings.translationFontSize, 12f, 36f, { v -> change { copy(translationFontSize = v) } })
+                    AppSlider(settings.translationFontSize, TRANSLATION_SIZES.start, TRANSLATION_SIZES.endInclusive, { v -> change { copy(translationFontSize = v) } })
                 })
             }
             item(key = "edition") {
@@ -152,6 +168,23 @@ fun QuranSettingsScreen() {
     }
 }
 
+/** One of the ayah end marks, drawn as the reader draws it. */
+@Composable
+private fun AyahEndChoice(end: AyahEnd, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val p = palette
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier.pressable(onClick).semantics { this.selected = selected; role = Role.RadioButton }
+            .background(if (selected) p.accent.copy(alpha = .1f) else Color.Transparent, shape)
+            .border(if (selected) 1.5.dp else 1.dp, if (selected) p.accent else p.divider, shape)
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        AyahEndMark(7, "\u08D6", end, 30.sp, p.title)
+        Txt(tr(if (end == AyahEnd.Book) R.string.ayahEndBook else R.string.ayahEndFlower), style(13.sp, if (selected) p.accent else p.subtitle, FontWeight.Medium), maxLines = 1)
+    }
+}
+
 /** Al-Fatiha's first ayah at the chosen size, in Arabic or the chosen translation. */
 @Composable
 private fun AyahPreview(showArabic: Boolean) {
@@ -170,14 +203,14 @@ private fun AyahPreview(showArabic: Boolean) {
         val ayah = quran?.ayahs?.firstOrNull()
         when {
             ayah == null -> Box(Modifier.fillMaxWidth().height(86.dp), contentAlignment = Alignment.Center) { Spinner(p.accent) }
-            showArabic -> QuranArabic(ayah, settings.arabicFontSize.sp, p.title, Modifier.fillMaxWidth(), maxLines = 2)
+            showArabic -> QuranArabic(ayah, settings.arabicFontSize.sp, p.title, Modifier.fillMaxWidth())
             translation == null -> Txt("Loading translation…", style(12.sp, p.subtitle, family = AppFonts.sans))
             else -> {
                 val urduEdition = settings.translationEditionId.substringBefore('.').lowercase() == "ur"
                 Txt(
                     translation!!,
                     style(
-                        settings.translationFontSize.sp, p.subtitle,
+                        (settings.translationFontSize * if (urduEdition) URDU_SCALE else 1f).sp, p.subtitle,
                         family = if (urduEdition) AppFonts.urdu else AppFonts.sans,
                         lineHeight = 1.35f,
                         align = if (urduEdition) TextAlign.Right else TextAlign.Left,

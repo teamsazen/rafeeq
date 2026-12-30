@@ -10,7 +10,7 @@ actor AppData {
     let editions: Editions
     private var quranText: QuranText?
     private var sixteenLine: SixteenLineQuran?
-    private var indoPak: [Int: String]?
+    private var indoPak: [Int: AyahWords]?
     private var searchTexts: QuranSearch.Texts?
     private var names: [AsmaName]?
 
@@ -34,11 +34,11 @@ actor AppData {
     }
 
     /// The reader's IndoPak text by surah * 1000 + ayah.
-    func indoPakText() throws -> [Int: String] {
+    func indoPakText() throws -> [Int: AyahWords] {
         if let indoPak { return indoPak }
-        let built = IndoPakText.build(try sixteenLineQuran())
-        indoPak = built
-        return built
+        let loaded = try IndoPakText.load(from: assets.appendingPathComponent("quran_indopak.json"))
+        indoPak = loaded
+        return loaded
     }
 
     func quranSearch() async throws -> QuranSearch.Texts {
