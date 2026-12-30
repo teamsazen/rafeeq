@@ -143,6 +143,8 @@ targets:
           - SurahNameV2.ttf
           - AlQuranNeo5x3-Arabic.ttf
           - DigitalKhattIndoPak.otf
+        # Animations may use all of a 120 Hz screen.
+        CADisableMinimumFrameDurationOnPhone: true
         UILaunchScreen:
           UIColorName: $(LAUNCH_COLOR)
         UIApplicationSceneManifest:
@@ -310,6 +312,8 @@ targets:
           - SurahNameV2.ttf
           - AlQuranNeo5x3-Arabic.ttf
           - DigitalKhattIndoPak.otf
+        # Animations may use all of a 120 Hz screen.
+        CADisableMinimumFrameDurationOnPhone: true
         UILaunchScreen:
           UIColorName: $(LAUNCH_COLOR)
         UIApplicationSceneManifest:

@@ -113,7 +113,7 @@ fun SixteenLineScreen() {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
         }
-        val audio = QuranAudio.state
+        val audio = QuranAudio.now
         Box(Modifier.weight(1f).fillMaxWidth().then(if (audio.isVisible) Modifier else Modifier.navigationBarsPadding()), contentAlignment = Alignment.Center) {
             when {
                 q != null && text != null -> SwipeReader(q, text!!, page) { page = it; Settings.setInt(SIXTEEN_LINE_LAST_PAGE, it) }
@@ -155,7 +155,7 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
     }
     // Tap an ayah to hear it; the one being recited is lit, and the page turns to follow it.
     val context = LocalContext.current
-    val audio = QuranAudio.state
+    val audio = QuranAudio.now
     val playing = audio.currentAyah?.takeIf { audio.isVisible }?.let { it.surahNumber * 1000 + it.numberInSurah }
     val onAyahTap: (Int) -> Unit = { key ->
         if (key == playing && !audio.isComplete) QuranAudio.togglePlayPause()

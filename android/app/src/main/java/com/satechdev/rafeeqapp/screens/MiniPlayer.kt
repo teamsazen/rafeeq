@@ -3,7 +3,9 @@ package com.satechdev.rafeeqapp.screens
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.mutableFloatStateOf
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
@@ -81,7 +83,7 @@ import kotlin.math.sin
 val MiniPlayerHeight = 56.dp
 
 /** Bottom padding for a list that the mini player may cover (Flutter's quranPlayerAwareBottomPadding). */
-val playerAwareBottom get() = if (QuranAudio.state.isVisible) 112.dp else ScreenBottomPadding
+val playerAwareBottom get() = if (QuranAudio.now.isVisible) 112.dp else ScreenBottomPadding
 
 private val audioScope = MainScope()
 
@@ -120,7 +122,7 @@ internal fun playingTitle(state: AudioState): String {
 fun MiniPlayerSlot(modifier: Modifier = Modifier, overlay: Boolean = false, show: Boolean = true, color: Color = palette.card) {
     val still = reducedMotion()
     AnimatedVisibility(
-        show && QuranAudio.state.isVisible,
+        show && QuranAudio.now.isVisible,
         modifier,
         enter = if (still) fadeIn(tween(0)) else slideInVertically(spring(dampingRatio = .82f, stiffness = 420f)) { it } + fadeIn(tween(160)),
         exit = if (still) fadeOut(tween(0)) else slideOutVertically(tween(220)) { it } + fadeOut(tween(220)),
@@ -140,14 +142,9 @@ private fun MiniPlayer() {
     val p = palette
     val nav = LocalNavigator.current
     val context = LocalContext.current
-    val state = QuranAudio.state
+    val state = QuranAudio.now
     val urdu = Settings.language.rtl
-    val progressTarget = when {
-        state.isComplete -> state.endProgress
-        state.effectiveDuration <= 0 -> 0f
-        else -> (state.position.toFloat() / state.effectiveDuration).coerceIn(0f, 1f)
-    }
-    val progress = smoothProgress(state, progressTarget)
+    val progress = smoothProgress { it.endProgress }
     // Once finished it opens nothing, but still takes the tap so it cannot reach the screen behind.
     val open: () -> Unit = { if (!state.isComplete) nav.listen() }
 
@@ -158,7 +155,7 @@ private fun MiniPlayer() {
                 val unit = tr(if (state.scope == PlaybackScope.Juz) R.string.juz else R.string.surah)
                 val title = if (state.isComplete) tr(R.string.playbackComplete, unit) else playingTitle(state)
                 val label = if (state.scope == PlaybackScope.Juz) "Juz ${state.scopeNumber ?: ""}".trim() else state.surahName
-                val subtitle = if (state.isComplete) "$label • ${localNumber(((state.endRemaining + 999) / 1000).toInt())}s"
+                val subtitle = if (state.isComplete) "$label • ${localNumber(((QuranAudio.state.endRemaining + 999) / 1000).toInt())}s"
                 else "${if (urdu) state.reciter.nativeName else state.reciter.englishName} · ${tr(R.string.ayahNumber, localNumber(state.currentAyah?.numberInSurah ?: 1))}"
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Txt(title, style(15.sp, p.title, FontWeight.Bold), Modifier.weight(1f, fill = false), maxLines = 1)
@@ -193,7 +190,7 @@ private fun MiniPlayer() {
                 val w = size.width * .3f
                 drawRect(p.accent, Offset(sweep * (size.width + w) - w, 0f), Size(w, size.height))
             } else {
-                val w = size.width * progress
+                val w = size.width * progress()
                 drawRect(p.accent, Offset(if (urdu) size.width - w else 0f, 0f), Size(w, size.height))
             }
         }
@@ -272,26 +269,23 @@ fun PlayingWave(color: Color, modifier: Modifier = Modifier) {
 }
 
 /**
- * The progress line's fraction, moved on every frame while an ayah plays:
- * the player reports its position only every 200 ms, so the line runs on
- * from the last report by the time since, and a new report just corrects it.
+ * The fraction of the ayah recited, moved on every frame while it plays: the player reports its
+ * position only every 200 ms, so it runs on from the last report by the time since, and a new
+ * report just corrects it. Read it while drawing, so that nothing is composed again for it.
  */
 @Composable
-internal fun smoothProgress(state: AudioState, reported: Float): Float {
-    var shown by remember { mutableFloatStateOf(reported) }
-    val running = state.isPlaying && !state.isComplete && state.duration > 0
-    val position = state.position
-    val duration = state.effectiveDuration
-    LaunchedEffect(running, position, duration, reported) {
-        if (!running) {
-            shown = reported
-            return@LaunchedEffect
-        }
-        val start = withFrameMillis { it }
-        while (true) {
-            val now = withFrameMillis { it }
-            shown = ((position + (now - start)).toFloat() / duration).coerceIn(0f, 1f)
+internal fun smoothProgress(atEnd: (AudioState) -> Float): () -> Float {
+    val shown = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { QuranAudio.state }.collectLatest { state ->
+            val duration = state.effectiveDuration
+            if (!state.isPlaying || state.isComplete || state.duration <= 0) {
+                shown.floatValue = if (state.isComplete) atEnd(state) else (state.position.toFloat() / duration).coerceIn(0f, 1f)
+                return@collectLatest
+            }
+            val start = withFrameMillis { it }
+            while (true) withFrameMillis { shown.floatValue = ((state.position + (it - start)).toFloat() / duration).coerceIn(0f, 1f) }
         }
     }
-    return shown
+    return shown::floatValue
 }

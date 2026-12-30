@@ -169,7 +169,7 @@ private fun TilawatScreen(pull: Animatable<Float, *>, modifier: Modifier) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    val state = QuranAudio.state
+    val state = QuranAudio.now
     val tone = if (palette.dark) WallTone.Moon else WallTone.Sun
     val still = reducedMotion()
     val scope = rememberCoroutineScope()
@@ -234,7 +234,7 @@ private fun TilawatScreen(pull: Animatable<Float, *>, modifier: Modifier) {
             }
         },
     ) {
-        TilawatWall(tone, moving = state.isPlaying && nav.listeningHere && !still, Modifier.fillMaxSize())
+        TilawatWall(tone, moving = nav.listeningHere && !still, Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Header(state, tone)
             if (ayah == null) {
@@ -339,7 +339,7 @@ private fun RoundButton(label: String, tone: WallTone, onClick: () -> Unit, icon
 
 /** Reading on from here, where to go, how it reads, and stopping. */
 private fun showTilawatMenu(nav: Navigator) = Sheets.show {
-    val playing = QuranAudio.state.currentAyah != null
+    val playing = QuranAudio.now.currentAyah != null
     fun go(route: Route) {
         Sheets.close()
         nav.push(route)
@@ -388,7 +388,7 @@ private fun MenuRow(icon: Glyph, label: String, color: Color = palette.title, on
 
 /** The reader at the ayah being recited. */
 private fun readHere(nav: Navigator) {
-    val state = QuranAudio.state
+    val state = QuranAudio.now
     val ayah = state.currentAyah ?: return
     val juz = state.scopeNumber.takeIf { state.scope == PlaybackScope.Juz }
     if (nav.stack.last() is Route.QuranReader) {
@@ -469,7 +469,7 @@ private fun PlayBand(state: AudioState, tone: WallTone) {
                 .semantics { contentDescription = says },
             contentAlignment = Alignment.Center,
         ) {
-            AyahRing(state)
+            AyahRing()
             val icon = if (state.isLoading || state.isBuffering) null else if (state.isPlaying) Glyph.Pause else Glyph.Play
             AnimatedContent(icon, transitionSpec = { fadeIn(tween(160)) + scaleIn(tween(200), .7f) togetherWith fadeOut(tween(110)) }, contentAlignment = Alignment.Center, label = "play") {
                 if (it == null) Spinner(NameTone.StarInk, 28.dp, 2.5.dp) else AppIcon(it, NameTone.StarInk, 42.dp)
@@ -479,9 +479,10 @@ private fun PlayBand(state: AudioState, tone: WallTone) {
 }
 
 @Composable
-private fun AyahRing(state: AudioState) {
-    val done = smoothProgress(state, if (state.isComplete) 1f else (state.position.toFloat() / state.effectiveDuration).coerceIn(0f, 1f))
-    Canvas(Modifier.size(86.dp)) {
+private fun AyahRing() {
+    val progress = smoothProgress { 1f }
+    Canvas(Modifier.size(86.dp).graphicsLayer()) {
+        val done = progress()
         val wide = Stroke(4.dp.toPx(), cap = StrokeCap.Round)
         val round = 40.dp.toPx()
         drawCircle(NameTone.Gold.copy(alpha = .3f), round, style = wide)

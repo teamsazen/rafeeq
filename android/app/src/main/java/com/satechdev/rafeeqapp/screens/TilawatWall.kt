@@ -7,11 +7,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.FrameRateCategory
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -25,16 +28,12 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import com.satechdev.rafeeqapp.R
-import kotlinx.coroutines.delay
-import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /** The Tilawat screen's colours: a sandstone wall in the sun, or by moonlight in the dark theme. */
 internal class WallTone(
@@ -64,25 +63,17 @@ internal class WallTone(
 }
 
 /**
- * Light through a mosque's carved screen, lying across the wall and moving over it very slowly
- * while the recitation runs. It keeps away from the middle, where the ayah is read.
+ * Light through a mosque's carved screen, lying across the wall and moving over it slowly, without
+ * a beginning or an end. It keeps away from the middle, where the ayah is read.
  */
 @Composable
 internal fun TilawatWall(tone: WallTone, moving: Boolean, modifier: Modifier = Modifier) {
     val jali = ImageBitmap.imageResource(R.drawable.jali_light)
     val grain = ImageBitmap.imageResource(R.drawable.wall_grain)
     val tiles = remember(grain) { ShaderBrush(ImageShader(grain, TileMode.Repeated, TileMode.Repeated)) }
-    // How far the light has come: there and back every two minutes, counting only the time it moved.
-    var gone by remember { mutableLongStateOf(0L) }
+    // How far the light is on its way to where the pattern lies on itself again, from the clock.
     var way by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(moving) {
-        // Soft and slow: twenty frames a second are plenty for it.
-        while (moving) {
-            delay(50)
-            gone += 50
-            way = sin(gone / 120_000.0 * 2 * PI).toFloat()
-        }
-    }
+    LaunchedEffect(moving) { while (moving) withFrameNanos { way = (it % ROUND).toFloat() / ROUND } }
     Box(modifier.drawBehind {
         drawRect(
             Brush.linearGradient(
@@ -91,32 +82,42 @@ internal fun TilawatWall(tone: WallTone, moving: Boolean, modifier: Modifier = M
             ),
         )
     }) {
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-            // The light reaches past the wall's edges, so that it can move.
-            val reach = 45.dp.toPx()
-            val grow = max((size.width + 2 * reach) / jali.width, (size.height + 2 * reach) / jali.height)
-            val wide = IntSize((jali.width * grow).roundToInt(), (jali.height * grow).roundToInt())
-            val at = Offset((size.width - wide.width) / 2 - 30.dp.toPx() * way, (size.height - wide.height) / 2 + 16.dp.toPx() * way)
-            drawContext.transform.translate(at.x, at.y)
-            drawImage(jali, dstOffset = IntOffset.Zero, dstSize = wide, colorFilter = ColorFilter.tint(tone.light))
-            drawContext.transform.translate(-at.x, -at.y)
+        Box(Modifier.fillMaxSize().clipToBounds().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
             // Full at the top left where it comes in, gone at the foot, and thin behind the ayah.
-            drawRect(
-                Brush.linearGradient(
-                    0f to Color.Black, .42f to Color.Black.copy(alpha = .62f), .8f to Color.Black.copy(alpha = .12f), 1f to Color.Transparent,
-                    start = Offset(size.width * .1f, 0f), end = Offset(size.width * .7f, size.height),
-                ),
-                blendMode = BlendMode.DstIn,
+            val shade = Brush.linearGradient(
+                0f to Color.Black, .42f to Color.Black.copy(alpha = .62f), .8f to Color.Black.copy(alpha = .12f), 1f to Color.Transparent,
+                start = Offset(size.width * .1f, 0f), end = Offset(size.width * .7f, size.height),
             )
             val middle = Offset(size.width / 2, size.height * .44f)
             val across = size.width * .625f
-            scale(1f, size.height * .34f / across, middle) {
-                drawRect(
-                    Brush.radialGradient(0f to Color.Black, .62f to Color.Black.copy(alpha = .86f), 1f to Color.Transparent, center = middle, radius = across),
-                    middle - Offset(across, across), Size(2 * across, 2 * across), blendMode = BlendMode.DstOut,
-                )
+            val quiet = Brush.radialGradient(0f to Color.Black, .62f to Color.Black.copy(alpha = .86f), 1f to Color.Transparent, center = middle, radius = across)
+            onDrawWithContent {
+                drawContent()
+                drawRect(shade, blendMode = BlendMode.DstIn)
+                scale(1f, size.height * .34f / across, middle) {
+                    drawRect(quiet, middle - Offset(across, across), Size(2 * across, 2 * across), blendMode = BlendMode.DstOut)
+                }
+            }
+        }) {
+            // The picture is drawn once; from then on only its layer moves, on every frame the screen has.
+            Canvas(
+                Modifier.fillMaxSize().preferredFrameRate(FrameRateCategory.High).graphicsLayer {
+                    val grow = growth(size, jali)
+                    translationX = (way - 1) * STEP.width * grow
+                    translationY = (way - 1) * STEP.height * grow
+                },
+            ) {
+                val grow = growth(size, jali)
+                drawImage(jali, dstSize = IntSize((jali.width * grow).roundToInt(), (jali.height * grow).roundToInt()), colorFilter = ColorFilter.tint(tone.light))
             }
         }
         Canvas(Modifier.fillMaxSize()) { scale(density, Offset.Zero) { drawRect(tiles, size = Size(size.width / density, size.height / density), alpha = tone.grain) } }
     }
 }
+
+/** The pattern lies exactly on itself after this step of the picture, which takes the light [ROUND] nanoseconds. */
+private val STEP = Size(78f, 27f)
+private const val ROUND = 16_000_000_000L
+
+/** The picture's scale to cover the wall all the way along its step. */
+private fun growth(wall: Size, jali: ImageBitmap) = max(wall.width / (jali.width - STEP.width), wall.height / (jali.height - STEP.height))

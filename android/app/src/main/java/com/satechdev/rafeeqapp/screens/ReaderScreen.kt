@@ -178,7 +178,7 @@ fun ReaderScreen(route: Route.QuranReader) {
     }
     LaunchedEffect(section) { if (ReaderState.jumpTo == null) list.scrollToItem(0) }
 
-    val audio = QuranAudio.state
+    val audio = QuranAudio.now
     // The reader follows the recitation into the next surah or juz...
     var lastPlaying by remember { mutableStateOf(audio.scope to audio.scopeNumber) }
     LaunchedEffect(audio.scope, audio.scopeNumber) {
@@ -371,7 +371,7 @@ private fun SurahHeader(surah: Surah, first: Ayah, onPlay: () -> Unit) {
 /** Play on a small medallion in the braid's own colours; Pause while this surah is reciting. */
 @Composable
 private fun SurahPlayMedallion(surah: Int, modifier: Modifier, onPlay: () -> Unit) {
-    val state = QuranAudio.state
+    val state = QuranAudio.now
     val ours = state.isVisible && !state.isComplete && state.surahNumber == surah
     val playing = ours && state.isPlaying
     val says = tr(if (playing) R.string.pause else R.string.play)
@@ -422,7 +422,7 @@ private fun AyahRow(ayah: Ayah, zoom: Float, onPlay: () -> Unit) {
             }
         }
     }
-    val audio = QuranAudio.state
+    val audio = QuranAudio.now
     val current = audio.currentAyah?.number == ayah.number
     val playing = current && audio.isPlaying
     // On the ayah already chosen, play and pause carry on where it was.
@@ -526,7 +526,7 @@ fun QuranSectionPickerScreen(juz: Boolean, audio: Boolean = false) {
     val context = LocalContext.current
     var quran by remember { mutableStateOf(QuranStore.cached) }
     LaunchedEffect(Unit) { if (quran == null) quran = QuranStore.get(context) }
-    val playing = QuranAudio.state
+    val playing = QuranAudio.now
     val current = if (!audio) ReaderState.section
     else playing.scopeNumber?.let { if (playing.scope == PlaybackScope.Juz) Section.OfJuz(it) else Section.OfSurah(it) }
     fun choose(section: Section) {
@@ -569,7 +569,7 @@ fun QuranAyahPickerScreen(audio: Boolean = false) {
     val quran = QuranStore.cached
     val section = ReaderState.section
     val ayahs = when {
-        audio -> QuranAudio.state.ayahs
+        audio -> QuranAudio.now.ayahs
         quran == null -> emptyList()
         section is Section.OfSurah -> quran.surah(section.number).ayahs
         section is Section.OfJuz -> quran.juz(section.number)
@@ -580,12 +580,12 @@ fun QuranAyahPickerScreen(audio: Boolean = false) {
         items(ayahs.size) { i ->
             val ayah = ayahs[i]
             val title = if (many) "${quran!!.surah(ayah.surahNumber).englishName} - Ayah ${ayah.numberInSurah}" else "Ayah ${ayah.numberInSurah}"
-            PickerTile(title, selected = audio && ayah.number == QuranAudio.state.currentAyah?.number) {
+            PickerTile(title, selected = audio && ayah.number == QuranAudio.now.currentAyah?.number) {
                 when {
                     audio -> QuranAudio.jumpTo(ayah.number)
                     else -> {
                         ReaderState.jumpTo = ayah.number
-                        if (QuranAudio.state.isPlaying) playFrom(context, section, ayah)
+                        if (QuranAudio.now.isPlaying) playFrom(context, section, ayah)
                     }
                 }
                 nav.pop()

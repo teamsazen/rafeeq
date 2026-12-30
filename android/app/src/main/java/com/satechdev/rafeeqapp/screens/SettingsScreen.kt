@@ -178,7 +178,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             SettingsSearchResults(search.text.toString()) { keyboard?.hide() }
             return@Column
         }
-        CenteredList(bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp) {
+        CenteredList(bottom = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp) {
             sections.forEachIndexed { index, (title, rows) ->
                 item(key = "title-$index") {
                     if (index > 0) Spacer(Modifier.height(24.dp))

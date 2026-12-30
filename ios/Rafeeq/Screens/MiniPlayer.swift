@@ -157,16 +157,12 @@ private struct ProgressLine: View {
             }
         }
         .frame(height: 2)
-        .onChange(of: state.position) { reportedAt = Date() }
+        .onChange(of: QuranAudio.shared.clock.position) { reportedAt = Date() }
     }
 
     private func progress(at now: Date) -> Double {
         if state.isComplete { return state.endProgress }
-        let duration = state.effectiveDuration
-        guard duration > 0 else { return 0 }
-        let running = state.isPlaying && !state.isBuffering && state.duration > 0
-        let ahead = running ? min(250, now.timeIntervalSince(reportedAt) * 1000) : 0
-        return min(1, max(0, (Double(state.position) + ahead) / Double(duration)))
+        return state.progress(QuranAudio.shared.clock, since: now.timeIntervalSince(reportedAt))
     }
 }
 

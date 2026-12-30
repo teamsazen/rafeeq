@@ -11,6 +11,13 @@ enum SleepTimer: Equatable, Sendable {
     case endOfSection
 }
 
+/// Where in the ayah the recitation is, in milliseconds. It moves five times a second, so it is
+/// apart from what else the player shows: only what draws the time follows it.
+struct AudioClock {
+    var position = 0
+    var duration = 0
+}
+
 /// What the player shows. Times in milliseconds.
 struct AudioState {
     var surahNumber: Int?
@@ -20,8 +27,6 @@ struct AudioState {
     var reciter = Reciter.allCases[0]
     var ayahs: [Ayah] = []
     var currentIndex = 0
-    var position = 0
-    var duration = 0
     var isPlaying = false
     var isLoading = false
     var isBuffering = false
@@ -40,11 +45,15 @@ struct AudioState {
     var canPlayPreviousSelection: Bool { (scopeNumber ?? 1) > 1 }
     var canPlayNextSelection: Bool { (scopeNumber ?? lastNumber) < lastNumber }
 
-    /// Until a duration is known, progress runs against ten seconds.
-    var effectiveDuration: Int { (position == 0 && (isLoading || isBuffering)) || duration <= 0 ? Self.provisional : duration }
-
     var endProgress: Double {
         isComplete ? min(1, max(0, Double(Self.endGrace - endRemaining) / Double(Self.endGrace))) : 0
+    }
+
+    /// The fraction of the ayah recited [since] the clock's report; until a duration is known, against ten seconds.
+    func progress(_ clock: AudioClock, since: TimeInterval) -> Double {
+        let unknown = (clock.position == 0 && (isLoading || isBuffering)) || clock.duration <= 0
+        let ahead = isPlaying && !isBuffering && clock.duration > 0 ? min(250, since * 1000) : 0
+        return min(1, max(0, (Double(clock.position) + ahead) / Double(unknown ? Self.provisional : clock.duration)))
     }
 }
 
@@ -62,6 +71,7 @@ final class QuranAudio {
     static let selectedReciterKey = "KEY_SELECTED_RECITER"
 
     private(set) var state = AudioState()
+    private(set) var clock = AudioClock()
     /// The sleep timer, if one is set, and when a timed one stops the recitation.
     private(set) var sleep: SleepTimer?
     private(set) var sleepEnds: Date?
@@ -147,6 +157,7 @@ final class QuranAudio {
         let load = generation
         guard let text = try? await AppData.shared.quran(), load == generation else { return }
         let reciter = selectedReciter
+        clock = AudioClock()
         state = AudioState(
             surahNumber: ayahs[index].surahNumber,
             surahName: text.surah(ayahs[index].surahNumber).englishName,
@@ -262,6 +273,7 @@ final class QuranAudio {
         queued = nil
         switching = false
         state = AudioState()
+        clock = AudioClock()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
@@ -288,8 +300,7 @@ final class QuranAudio {
         player.removeAllItems()
         indexes = [:]
         state.currentIndex = index
-        state.position = 0
-        state.duration = 0
+        clock = AudioClock()
         let first = item(index)
         player.insert(first, after: nil)
         playing = first
@@ -362,8 +373,7 @@ final class QuranAudio {
 
     private func tick() {
         guard let item = player.currentItem, !state.ayahs.isEmpty else { return }
-        state.position = Self.millis(item.currentTime())
-        state.duration = Self.millis(item.duration)
+        clock = AudioClock(position: Self.millis(item.currentTime()), duration: Self.millis(item.duration))
     }
 
     private static func millis(_ time: CMTime) -> Int {
@@ -374,7 +384,7 @@ final class QuranAudio {
     /// After the last ayah the player stays for ten seconds, offering the next selection, then hides.
     private func startEndCountdown() {
         endTimer?.cancel()
-        state.position = state.duration
+        clock.position = clock.duration
         state.isPlaying = false
         state.isLoading = false
         state.isBuffering = false
@@ -399,8 +409,8 @@ final class QuranAudio {
             MPMediaItemPropertyTitle: "\(state.surahName) \(ayah.numberInSurah)",
             MPMediaItemPropertyArtist: state.reciter.englishName,
             MPMediaItemPropertyAlbumTitle: "Quran",
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: Double(state.position) / 1000,
-            MPMediaItemPropertyPlaybackDuration: Double(state.duration) / 1000,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: Double(clock.position) / 1000,
+            MPMediaItemPropertyPlaybackDuration: Double(clock.duration) / 1000,
             MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? 1.0 : 0.0,
         ]
         if let art = artwork(for: state.reciter) { info[MPMediaItemPropertyArtwork] = art }

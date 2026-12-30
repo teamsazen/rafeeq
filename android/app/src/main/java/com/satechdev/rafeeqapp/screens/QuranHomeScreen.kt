@@ -225,7 +225,7 @@ fun QuranHomeScreen() {
 private const val TABS_ITEM = 2
 
 /** Room under the lists for the bottom bar, and the mini player over it. */
-private val tabBottom get() = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp
+private val tabBottom get() = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp
 
 /** The tab's name and its search button; searching, a field in the name's place and a cross. */
 @Composable
@@ -498,7 +498,7 @@ private fun BookmarkRow(surah: Surah, ayah: Ayah) {
 private fun PlayAction(playback: Playback) {
     val tone = nameTone
     val context = LocalContext.current
-    val state = QuranAudio.state
+    val state = QuranAudio.now
     val active = state.isVisible && state.scope == playback.scope && state.scopeNumber == playback.number
     val showNext = active && state.isComplete && state.canPlayNextSelection
     val onPress = {

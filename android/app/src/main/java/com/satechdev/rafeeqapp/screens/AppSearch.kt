@@ -836,7 +836,7 @@ fun SettingsSearchResults(query: String, leave: () -> Unit) {
         hits = more
     }
     val found = hits.sortedByDescending { it.second }.map { it.first }
-    CenteredList(bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp) {
+    CenteredList(bottom = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp) {
         if (found.isEmpty()) item(key = "none") {
             Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
                 Txt(tr(R.string.noResultsFound), style(15.sp, p.subtitle, align = TextAlign.Center))

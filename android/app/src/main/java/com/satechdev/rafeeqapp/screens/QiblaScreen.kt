@@ -152,7 +152,7 @@ fun QiblaScreen() {
                     else -> LiveCompass(location)
                 }
             }
-            Spacer(Modifier.height(TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp))
+            Spacer(Modifier.height(TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp))
         }
     }
 }

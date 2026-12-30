@@ -3,6 +3,7 @@ package com.satechdev.rafeeqapp.data.audio
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -79,6 +80,9 @@ object QuranAudio {
 
     var state by mutableStateOf(AudioState())
         private set
+
+    /** [state] without its clock, which moves five times a second: for all that doesn't show the time. */
+    val now by derivedStateOf { state.copy(position = 0, duration = 0, endRemaining = 0) }
 
     private val scope = MainScope()
     private var controller: MediaController? = null

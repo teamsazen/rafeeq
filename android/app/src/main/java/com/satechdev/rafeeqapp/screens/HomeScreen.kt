@@ -129,7 +129,7 @@ fun HomeScreen() {
             LazyColumn(
                 Modifier.widthIn(max = 760.dp).fillMaxSize(),
                 state = list,
-                contentPadding = PaddingValues(start = HomeSide, end = HomeSide, bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp),
+                contentPadding = PaddingValues(start = HomeSide, end = HomeSide, bottom = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp),
             ) {
                 item(key = "prayers") { HomeTopCard(day, { now }, Modifier.homeRise(0)) }
                 item(key = "reading") { ContinueReadingCard(Modifier.padding(top = HomeGap).homeRise(1)) }
