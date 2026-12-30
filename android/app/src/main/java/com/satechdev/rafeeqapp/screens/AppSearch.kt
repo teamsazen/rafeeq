@@ -158,7 +158,7 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Qur'an", "قرآن"), Both("Tab", "ٹیب"), Glyph.QuranSolid, "quran koran surah juz para read tilawat قرآن سورت پارہ") { tab(1) },
     AppEntry(Both("Qibla", "قبلہ"), Both("Tab", "ٹیب"), Glyph.KaabaSolid, "qibla kaaba kabah direction compass قبلہ کعبہ") { tab(2) },
     AppEntry(Both("How to use the compass", "کمپاس کیسے استعمال کریں"), Both("Qibla", "قبلہ"), Glyph.KaabaSolid, "compass calibrate calibration figure 8 eight accuracy wrong direction qibla guide help info کمپاس درست سمت قبلہ رہنمائی") { tab(2); showQiblaGuide() },
-    AppEntry(Both("Compass style", "کمپاس کا انداز"), Both("Qibla", "قبلہ"), Glyph.KaabaSolid, "compass style look design horizon halo dial theme کمپاس انداز افق ہالہ") { tab(2); showQiblaStyleSheet() },
+    AppEntry(Both("Compass style", "کمپاس کا انداز"), Both("Qibla", "قبلہ"), Glyph.KaabaSolid, "compass style look design view saf rows horizon halo dial theme کمپاس انداز منظر صف افق ہالہ") { tab(2); showQiblaStyleSheet() },
     AppEntry(Both("Settings", "ترتیبات"), Both("Tab", "ٹیب"), Glyph.Settings, "settings options preferences ترتیبات") { tab(3) },
     AppEntry(Both("Insights", "جائزہ"), Both("Home", "ہوم"), Glyph.Insights, "insights stats statistics time spent listening reading azan streak usage pictures shared جائزہ اعداد") { push(Route.Insights) },
     // Explore

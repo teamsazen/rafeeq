@@ -86,8 +86,6 @@ enum class Glyph(internal val fontResource: Int, internal val codePoint: Int) {
     CheckCircleOutline(materialIcons, 0xf634),
     ArrowForward(materialIcons, 0xf57a),
     LocationOn(materialIcons, 0xf193),
-    DonutLarge(materialIcons, 0xf6d5),
-    Straighten(materialIcons, 0xf01e3),
     Bedtime(materialIcons, 0xf5b8),
     AutoAwesome(materialIcons, 0xf596),
     SelfImprovement(materialIcons, 0xf0144),

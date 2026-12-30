@@ -47,7 +47,34 @@ final class CompassHeading: NSObject, CLLocationManagerDelegate {
     private var sx = Double.nan
     private var sy = Double.nan
 
-    static var available: Bool { CLLocationManager.headingAvailable() }
+    static var available: Bool {
+        #if DEBUG
+        if !shotHeadings.isEmpty { return true }
+        #endif
+        return CLLocationManager.headingAvailable()
+    }
+
+    #if DEBUG
+    /// "-shotHeading 302" holds the phone there; "-shotHeading 302,260" turns it from one to the next.
+    static let shotHeadings: [Double] = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-shotHeading"), i + 1 < args.count else { return [] }
+        return args[i + 1].split(separator: ",").compactMap { Double($0) }
+    }()
+
+    private func playShot() async {
+        let stops = Self.shotHeadings
+        degrees = stops[0]
+        for (from, to) in zip(stops, stops.dropFirst()) {
+            try? await Task.sleep(for: .seconds(2))
+            for step in 1...120 {
+                try? await Task.sleep(for: .milliseconds(25))
+                let t = Double(step) / 120
+                degrees = normalize(from + (to - from) * t * t * (3 - 2 * t))
+            }
+        }
+    }
+    #endif
 
     override init() {
         super.init()
@@ -58,6 +85,12 @@ final class CompassHeading: NSObject, CLLocationManagerDelegate {
     }
 
     func start() {
+        #if DEBUG
+        if !Self.shotHeadings.isEmpty {
+            Task { await playShot() }
+            return
+        }
+        #endif
         manager.startUpdatingHeading()
         let status = manager.authorizationStatus
         if status == .authorizedWhenInUse || status == .authorizedAlways { manager.startUpdatingLocation() }
@@ -97,18 +130,17 @@ final class CompassHeading: NSObject, CLLocationManagerDelegate {
     nonisolated func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { true }
 }
 
-/// The Qibla tab, laid out as the Settings tab: a row of round glass buttons (back to Home;
-/// the compass style and the guide), the large title, the location as a grouped row, then
-/// the compass.
+/// The Qibla tab: its name with the place under it (a tap changes the place), the compass's look
+/// and its guide, and under them the compass.
 struct QiblaScreen: View {
     @State private var guide = QiblaGuide.shared
-    @AppStorage(QiblaStyle.storageKey) private var style = QiblaStyle.halo
+    @AppStorage(QiblaStyle.storageKey) private var style = QiblaStyle.view
 
     var body: some View {
         let location = RafeeqCore.Settings.shared.location
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                TabBackButton()
+            HStack(spacing: 8) {
+                QiblaTitle(location: location)
                 Spacer(minLength: 0)
                 Menu {
                     Picker(selection: $style) {
@@ -130,18 +162,8 @@ struct QiblaScreen: View {
                 }
                 GlassIconButton(item: InlineBarButton(title: tr("qiblaGuide"), symbol: "info.circle") { guide.visible = true })
             }
-            .frame(height: TabTopBar.rowHeight)
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            Text(tr("qibla"))
-                .settingsFont(.largeTitle)
-                .bold()
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-            QiblaLocationRow(location: location)
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
+            .padding(.horizontal, HomeStyle.side + 8)
+            .padding(.bottom, 6)
             Group {
                 if !CompassHeading.available {
                     // The Mac and some iPads: the direction drawn from North, held still.
@@ -153,7 +175,6 @@ struct QiblaScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Spacer().frame(height: tabBottomPadding)
         }
         .frame(maxWidth: 620)
         .frame(maxWidth: .infinity)
@@ -254,28 +275,42 @@ private struct LiveCompass: View {
                 let bearing = qiblaDirection(Coordinates(location.latitude, location.longitude))
                 let turn = Turn(degrees - bearing, holding: wasFacing)
                 let facing = turn == .facing
-                GeometryReader { geo in
-                    let diameter = min(min(max(geo.size.width - 40, 200), 360), min(max(geo.size.height - 120, 180), 360))
-                    let narrow = geo.size.width < 360
-                    VStack(spacing: 0) {
-                        switch style {
-                        case .halo: HaloDial(size: diameter, heading: degrees, bearing: bearing, facing: facing)
-                        case .horizon: HorizonDial(width: geo.size.width - 24, heading: degrees, bearing: bearing, facing: facing)
+                Group {
+                    if style == .saf {
+                        QiblaSaf(location: location, heading: degrees, bearing: bearing, facing: facing)
+                            .padding(.horizontal, HomeStyle.side)
+                            .padding(.bottom, 10)
+                    } else if style == .view {
+                        QiblaView(location: location, heading: degrees, bearing: bearing, facing: facing)
+                            .padding(.horizontal, HomeStyle.side)
+                            .padding(.bottom, 10)
+                    } else {
+                        GeometryReader { geo in
+                            let diameter = min(min(max(geo.size.width - 40, 200), 360), min(max(geo.size.height - 144, 180), 360))
+                            let narrow = geo.size.width < 360
+                            VStack(spacing: 0) {
+                                switch style {
+                                case .view, .saf: EmptyView()
+                                case .halo: HaloDial(size: diameter, heading: degrees, bearing: bearing, facing: facing)
+                                case .horizon: HorizonDial(width: geo.size.width - 24, heading: degrees, bearing: bearing, facing: facing)
+                                }
+                                Text(instruction(turn))
+                                    .settingsFont(narrow ? .title3 : .title2)
+                                    .fontWeight(.medium)
+                                    .foregroundStyle(facing ? compassGreen(p) : Color.primary)
+                                    .multilineTextAlignment(.center)
+                                    .animation(.easeOut(duration: 0.22), value: facing)
+                                    .padding(.top, 20)
+                                Text(tr("qiblaBearingFromNorth", localNumber(Int(bearing.rounded()))))
+                                    .settingsFont(.subheadline)
+                                    .foregroundStyle(Color.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.top, 4)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding(.bottom, tabBottomPadding)
                         }
-                        Text(instruction(turn))
-                            .settingsFont(narrow ? .title3 : .title2)
-                            .fontWeight(.medium)
-                            .foregroundStyle(facing ? compassGreen(p) : Color.primary)
-                            .multilineTextAlignment(.center)
-                            .animation(.easeOut(duration: 0.22), value: facing)
-                            .padding(.top, 20)
-                        Text(tr("qiblaBearingFromNorth", localNumber(Int(bearing.rounded()))))
-                            .settingsFont(.subheadline)
-                            .foregroundStyle(Color.secondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 4)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 // A detent every 3 degrees while turning; a firm click on reaching the Qibla.
                 .haptic(.selection, trigger: Int(degrees / 3)) { _, _ in !facing }

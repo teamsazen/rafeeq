@@ -2,20 +2,6 @@ package com.satechdev.rafeeqapp.screens
 
 import com.satechdev.rafeeqapp.ui.localNumber
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.geometry.Size
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.AnimatedContent
 import android.view.View
 import android.view.HapticFeedbackConstants
 import android.os.VibratorManager
@@ -36,9 +22,7 @@ import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,12 +33,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -66,27 +50,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.LocalStrings
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
-import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.LocationService
 import com.satechdev.rafeeqapp.data.Settings
@@ -99,10 +73,8 @@ import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
-import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.launch
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -110,8 +82,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** The Kaaba, as flutter_qiblah's Utils. */
-private const val KAABA_LAT = 21.422487
-private const val KAABA_LNG = 39.826206
+internal const val KAABA_LAT = 21.422487
+internal const val KAABA_LNG = 39.826206
 
 /** Degrees clockwise from true north to the Kaaba along the great circle. */
 internal fun qiblaBearing(latitude: Double, longitude: Double): Double {
@@ -151,9 +123,9 @@ internal sealed interface Turn {
     }
 }
 
-/** The Qibla tab (lib/ui/qibla/qibla_screen.dart). */
+/** The Qibla tab: its name with the place under it (a tap changes the place), the compass's look and its guide, and under them the compass. */
 @Composable
-fun QiblaScreen(onBack: () -> Unit) {
+fun QiblaScreen() {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val p = palette
@@ -161,31 +133,17 @@ fun QiblaScreen(onBack: () -> Unit) {
         (context.getSystemService(Context.SENSOR_SERVICE) as SensorManager).getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null
     }
     val location = Settings.location
-    Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.qibla), onBack = onBack) {
-            // The compass's look, and how to use it.
-            val styleLabel = tr(R.string.qiblaStyle)
-            val guideLabel = tr(R.string.qiblaGuide)
-            Box(Modifier.size(48.dp).pressable(::showQiblaStyleSheet, scale = .85f).semantics { contentDescription = styleLabel }, contentAlignment = Alignment.Center) {
-                AppIcon(QiblaStyle.current.glyph, p.title, 23.dp)
-            }
-            Box(Modifier.size(48.dp).pressable(::showQiblaGuide, scale = .85f).semantics { contentDescription = guideLabel }, contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.Info, p.title, 23.dp)
-            }
-            Spacer(Modifier.width(4.dp))
-        }
-        Column(Modifier.fillMaxSize().widthIn(max = 620.dp).align(Alignment.CenterHorizontally)) {
+    Column(Modifier.fillMaxSize().background(homePage).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().widthIn(max = 620.dp)) {
             Row(
-                Modifier.fillMaxWidth().pressable({ showLocationSheet(nav) }).padding(12.dp),
+                Modifier.fillMaxWidth().padding(start = HomeSide + 8.dp, top = 4.dp, end = HomeSide + 8.dp, bottom = 6.dp).heightIn(min = 52.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AppIcon(Glyph.Location, p.title, 24.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Txt(tr(R.string.location), style(16.sp, p.title, FontWeight.Bold))
-                    Spacer(Modifier.height(3.dp))
-                    Txt(locationText(location), style(14.sp, p.subtitle, lineHeight = 1.25f), maxLines = 2)
-                }
+                QiblaTitle(locationText(location), Modifier.weight(1f)) { showLocationSheet(nav) }
+                Spacer(Modifier.width(8.dp))
+                HomeButton(Glyph.Palette, tr(R.string.qiblaStyle), onClick = ::showQiblaStyleSheet)
+                Spacer(Modifier.width(8.dp))
+                HomeButton(Glyph.Info, tr(R.string.qiblaGuide), onClick = ::showQiblaGuide)
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when {
@@ -386,6 +344,14 @@ private fun LiveCompass(location: UserLocation) {
         wasFacing = facing
     }
 
+    val style = QiblaStyle.current
+    if (style == QiblaStyle.View || style == QiblaStyle.Saf) {
+        Box(Modifier.fillMaxSize().padding(horizontal = HomeSide)) {
+            if (style == QiblaStyle.View) QiblaView(location, heading, bearing, facing) else QiblaSaf(location, heading, bearing, facing)
+        }
+        return
+    }
+
     val green = compassGreenColor()
     val text by animateColorAsState(if (facing) green else p.title, tween(220), label = "instruction")
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -393,10 +359,7 @@ private fun LiveCompass(location: UserLocation) {
         val narrow = maxWidth < 360.dp
         val tape = maxWidth - 24.dp
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            when (QiblaStyle.current) {
-                QiblaStyle.Halo -> HaloDial(diameter, heading, bearing, facing)
-                QiblaStyle.Horizon -> HorizonDial(tape, heading, bearing, facing)
-            }
+            if (style == QiblaStyle.Horizon) HorizonDial(tape, heading, bearing, facing) else HaloDial(diameter, heading, bearing, facing)
             Spacer(Modifier.height(20.dp))
             Txt(
                 when (turn) {

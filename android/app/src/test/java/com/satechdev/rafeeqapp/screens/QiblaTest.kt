@@ -3,7 +3,7 @@ package com.satechdev.rafeeqapp.screens
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Qibla bearings against published values, and the turn advice (flutter_qiblah's rules). */
+/** Qibla bearings against published values, and the turn advice. */
 class QiblaTest {
     @Test
     fun bearings() {
@@ -15,8 +15,11 @@ class QiblaTest {
 
     @Test
     fun turns() {
-        assertEquals(Turn.Facing, Turn.of(4.0))
-        assertEquals(Turn.Facing, Turn.of(-4.0))
+        assertEquals(Turn.Facing, Turn.of(.4))
+        assertEquals(Turn.Facing, Turn.of(-.4))
+        // Once facing, a little shake of the sensor doesn't end it.
+        assertEquals(Turn.Left(1), Turn.of(.9))
+        assertEquals(Turn.Facing, Turn.of(.9, holding = true))
         assertEquals(Turn.Left(30), Turn.of(30.0))
         assertEquals(Turn.Right(30), Turn.of(-30.0))
         assertEquals(Turn.Left(180), Turn.of(180.0))

@@ -89,7 +89,7 @@ fun AppShell() {
             when (tab) {
                 HOME -> HomeScreen()
                 1 -> QuranHomeScreen()
-                2 -> QiblaScreen(onBack = goHome)
+                2 -> QiblaScreen()
                 else -> SettingsScreen(onBack = goHome)
             }
         }

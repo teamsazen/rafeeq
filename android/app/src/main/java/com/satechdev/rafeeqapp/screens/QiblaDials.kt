@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -73,19 +72,23 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** How the Qibla compass is drawn, chosen from the Qibla tab and kept (the same key as on iOS). */
-enum class QiblaStyle(@StringRes val label: Int, val glyph: Glyph) {
+enum class QiblaStyle(@StringRes val label: Int) {
+    /** Looking out: the Kaaba in its true direction, coming into view as the phone turns. */
+    View(R.string.qiblaStyleView),
+    /** From above: your place in the rows round the Kaaba. */
+    Saf(R.string.qiblaStyleSaf),
     /** A large reading in the middle of a ring of directions with no edge, fading away toward the bottom. */
-    Halo(R.string.qiblaStyleHalo, Glyph.DonutLarge),
+    Halo(R.string.qiblaStyleHalo),
     /** A heading tape across the screen under a large reading. */
-    Horizon(R.string.qiblaStyleHorizon, Glyph.Straighten);
+    Horizon(R.string.qiblaStyleHorizon);
 
     val stored get() = name.lowercase()
 
     companion object {
-        private const val KEY = "qibla.style"
+        private const val KEY = "qibla.look"
         private var chosen by mutableStateOf<QiblaStyle?>(null)
 
-        val current: QiblaStyle get() = chosen ?: entries.firstOrNull { it.stored == Settings.string(KEY) } ?: Halo
+        val current: QiblaStyle get() = chosen ?: entries.firstOrNull { it.stored == Settings.string(KEY) } ?: View
 
         fun choose(style: QiblaStyle) {
             chosen = style
@@ -182,7 +185,7 @@ internal fun compassGreenColor() = when {
 }
 
 /**
- * The Halo look (the default): a large reading in the middle of a ring of directions with no
+ * The Halo look: a large reading in the middle of a ring of directions with no
  * edge, crisp at the top and fading away toward the bottom. The Kaaba rides outside the ring
  * and a faint arc shows how far there is to turn; under it a pill gives the degrees left and
  * turns into a green tick on the Qibla.

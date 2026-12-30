@@ -52,7 +52,7 @@ func appEntries() -> [AppEntry] {
             $0.tab(.qibla)
             QiblaGuide.shared.visible = true
         },
-        AppEntry(title: Bi("Compass style", "کمپاس کا انداز"), place: Bi("Qibla", "قبلہ"), icon: .qibla, keys: "compass style look design horizon halo dial theme کمپاس انداز افق ہالہ") { $0.tab(.qibla) },
+        AppEntry(title: Bi("Compass style", "کمپاس کا انداز"), place: Bi("Qibla", "قبلہ"), icon: .qibla, keys: "compass style look design view saf rows horizon halo dial theme کمپاس انداز افق ہالہ") { $0.tab(.qibla) },
         AppEntry(title: Bi("Settings", "ترتیبات"), place: tab, icon: .settings, keys: "settings options preferences ترتیبات") { $0.tab(.settings) },
         // Explore
         AppEntry(title: Bi("Namaz", "نماز"), place: namaz, icon: .menuBookRounded, keys: "namaz salah salat prayer rakat rakaat نماز") { $0.push(.namaz(tab: 0)) },
