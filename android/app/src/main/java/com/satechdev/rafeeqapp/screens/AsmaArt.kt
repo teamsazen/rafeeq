@@ -3,7 +3,6 @@ package com.satechdev.rafeeqapp.screens
 import android.content.Context
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
@@ -29,12 +28,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asComposePath
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.DrawStyle
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
@@ -57,9 +61,13 @@ import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.style
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 // How the names of Allah are drawn, on Home, in the list and on their own pages; the same on iOS.
 
@@ -134,7 +142,7 @@ internal class NameShape(private val path: android.graphics.Path, private val in
             val whole = android.graphics.Path()
             val ink = RectF()
             val word = android.graphics.Path()
-            val box = Rect()
+            val box = android.graphics.Rect()
             var x = 0f
             // From the last word, on the left, to the first.
             for (w in text.split(' ').asReversed()) {
@@ -211,20 +219,17 @@ internal fun NamePage(item: AsmaName, modifier: Modifier = Modifier, corner: Dp 
     }
 }
 
-/** The braid round a page of [size]: two crossing waves of gold along a band, a dot in each loop and a star at each corner. */
+/**
+ * The braid round a page of [size], [edge] in from its sides: two crossing waves of gold along a
+ * band that rounds the corners, a dot in each loop and a star in each corner's.
+ */
 internal class Braid(size: Size, private val dp: Float, edge: Float = 24f, band: Float = 15f) {
-    private val edge = edge * dp
     private val band = band * dp
-    private val frame = Size(size.width - 2 * this.edge, size.height - 2 * this.edge)
-    private val corners = this.edge.let { listOf(Offset(it, it), Offset(size.width - it, it), Offset(it, size.height - it), Offset(size.width - it, size.height - it)) }
+    private val frame = Rect(edge * dp, edge * dp, size.width - edge * dp, size.height - edge * dp)
+    private val round = min(this.band * 1.7f, frame.minDimension / 2)
     private val waves = Path()
     private val dots = ArrayList<Offset>()
-    private val star = Path().apply {
-        val far = 6.5f * dp
-        val near = 1.9f * dp
-        moveTo(0f, -far); lineTo(near, -near); lineTo(far, 0f); lineTo(near, near)
-        lineTo(0f, far); lineTo(-near, near); lineTo(-far, 0f); lineTo(-near, -near); close()
-    }
+    private val stars = Path()
 
     init {
         fun side(from: Offset, length: Float, down: Boolean) {
@@ -243,33 +248,55 @@ internal class Braid(size: Size, private val dp: Float, edge: Float = 24f, band:
             }
             for (i in 0 until loops) dots += at(step * (i + .5f), 0f)
         }
-        side(corners[0], frame.width, down = false)
-        side(corners[2], frame.width, down = false)
-        side(corners[0], frame.height, down = true)
-        side(corners[1], frame.height, down = true)
+        // A corner is one loop, bent about [c] from the angle [from].
+        fun corner(c: Offset, from: Float) {
+            fun at(t: Float, off: Float): Offset {
+                val a = (from + 90 * t) * PI.toFloat() / 180
+                return Offset(c.x + (round + off) * cos(a), c.y + (round + off) * sin(a))
+            }
+            for (way in listOf(1, -1)) for (i in 0..14) {
+                val p = at(i / 14f, way * this.band * .36f * sin(PI.toFloat() * i / 14))
+                if (i == 0) waves.moveTo(p.x, p.y) else waves.lineTo(p.x, p.y)
+            }
+            val star = at(.5f, 0f)
+            for (i in 0 until 8) {
+                val r = this.band * if (i % 2 == 0) .3f else .1f
+                val a = i * PI.toFloat() / 4
+                val p = star + Offset(r * sin(a), -r * cos(a))
+                if (i == 0) stars.moveTo(p.x, p.y) else stars.lineTo(p.x, p.y)
+            }
+            stars.close()
+        }
+        val wide = frame.width - 2 * round
+        val tall = frame.height - 2 * round
+        side(Offset(frame.left + round, frame.top), wide, down = false)
+        side(Offset(frame.left + round, frame.bottom), wide, down = false)
+        side(Offset(frame.left, frame.top + round), tall, down = true)
+        side(Offset(frame.right, frame.top + round), tall, down = true)
+        corner(Offset(frame.left + round, frame.top + round), 180f)
+        corner(Offset(frame.right - round, frame.top + round), 270f)
+        corner(Offset(frame.right - round, frame.bottom - round), 0f)
+        corner(Offset(frame.left + round, frame.bottom - round), 90f)
     }
 
-    fun draw(on: DrawScope, tone: NameTone) = with(on) {
-        val from = corners[0]
+    /** With its own [paper] inside, unless it is drawn on one. */
+    fun draw(on: DrawScope, tone: NameTone, paper: Color = Color.Transparent) = with(on) {
         val gold = NameTone.Gold
-        drawRect(tone.tint, from, frame)
-        drawRect(tone.band, from, frame, style = Stroke(band))
+        fun box(out: Float, color: Color, style: DrawStyle) =
+            drawRoundRect(color, Offset(frame.left - out, frame.top - out), Size(frame.width + 2 * out, frame.height + 2 * out), CornerRadius(round + out), style)
+        box(0f, tone.tint.compositeOver(paper), Fill)
+        box(0f, tone.band, Stroke(band))
         drawPath(waves, gold, style = Stroke(1.2f * dp))
         for (dot in dots) drawCircle(gold, 1.5f * dp, dot)
-        fun line(out: Float, width: Float) =
-            drawRect(gold, from - Offset(out, out), Size(frame.width + 2 * out, frame.height + 2 * out), style = Stroke(width * dp))
-        line(band / 2, 1.2f)
-        line(-band / 2, 1.2f)
-        line(-band / 2 - 4 * dp, .6f)
-        val box = band * 1.24f
-        for (corner in corners) {
-            val at = corner - Offset(box / 2, box / 2)
-            drawRect(tone.band, at, Size(box, box))
-            drawRect(gold, at, Size(box, box), style = Stroke(dp))
-            drawContext.transform.translate(corner.x, corner.y)
-            drawPath(star, gold)
-            drawContext.transform.translate(-corner.x, -corner.y)
-        }
+        drawPath(stars, gold)
+        box(band / 2, gold, Stroke(1.2f * dp))
+        box(-band / 2, gold, Stroke(1.2f * dp))
+        box(-band / 2 - 4 * dp, gold, Stroke(.6f * dp))
+    }
+
+    companion object {
+        /** The edge of a braid that is a card's own: nothing of the card shows outside it. */
+        fun flush(band: Float) = band / 2 + .6f
     }
 }
 
@@ -281,7 +308,7 @@ internal fun StarNumber(number: Int, modifier: Modifier = Modifier) {
         Canvas(Modifier.fillMaxSize()) {
             val side = 26.dp.toPx()
             val at = center - Offset(side / 2, side / 2)
-            val round = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
+            val round = CornerRadius(2.dp.toPx())
             for (turn in listOf(0f, 45f)) rotate(turn) {
                 drawRoundRect(band, at, Size(side, side), round)
                 drawRoundRect(NameTone.Gold, at, Size(side, side), round, style = Stroke(1.dp.toPx()))

@@ -37,14 +37,12 @@ struct OpeningCard: View {
             }
             .lineLimit(1)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .padding(.horizontal, 36)
-            .padding(.top, 35)
-            .padding(.bottom, 38)
+            .padding(.horizontal, 26)
+            .padding(.top, 25)
+            .padding(.bottom, 28)
             .frame(maxWidth: .infinity)
-            .background { NameBraid(tone: tone, edge: 19, band: 12) }
-            .background(tone.paper)
-            .clipShape(.rect(cornerRadius: 28, style: .continuous))
-            .contentShape(.rect(cornerRadius: 28, style: .continuous))
+            .background { NameBraid(tone: tone, edge: Braid.flush(12), band: 12, paper: tone.paper) }
+            .contentShape(.rect(cornerRadius: 26))
             .animation(.smooth(duration: 0.4), value: surah)
             .accessibilityElement(children: .combine)
             // The calligraphy's name goes in with what is written.

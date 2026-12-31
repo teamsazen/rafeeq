@@ -82,11 +82,11 @@ private fun litPath(c: Offset, r: Float, phase: Float) = Path().apply {
     close()
 }
 
-/** The moon at its [phase]; [turning] while it goes from one to another, drawn more simply. */
-internal fun DrawScope.moon(c: Offset, r: Float, phase: Float, turning: Boolean = false) {
+/** The moon at its [phase]; [turning] while it goes from one to another, drawn more simply; at its whole [light] or fainter. */
+internal fun DrawScope.moon(c: Offset, r: Float, phase: Float, turning: Boolean = false, light: Float = 1f) {
     val picture = MoonPicture.at(phase, small = turning || r < 90) ?: return
     val side = (r * 2).roundToInt()
-    drawImage(picture, dstOffset = IntOffset((c.x - r).roundToInt(), (c.y - r).roundToInt()), dstSize = IntSize(side, side), filterQuality = FilterQuality.Medium)
+    drawImage(picture, dstOffset = IntOffset((c.x - r).roundToInt(), (c.y - r).roundToInt()), dstSize = IntSize(side, side), alpha = light, filterQuality = FilterQuality.Medium)
 }
 
 /** A phase that can be seen: the thinnest crescent, when the moon itself would be all but dark. */
@@ -102,12 +102,12 @@ internal fun DrawScope.smallMoon(phase: Float, dark: Color, lit: Color) {
     drawPath(litPath(center, r, phase), lit)
 }
 
-/** Small stars scattered over the top [share] of the sky, always the same ones, and none where [words] are written. */
-internal fun DrawScope.stars(count: Int, share: Float, words: (Offset) -> Boolean) {
+/** Small stars scattered over the top [share] of the sky, always the same ones, at their [light], and none where [words] are written. */
+internal fun DrawScope.stars(count: Int, share: Float, light: Float = 1f, words: (Offset) -> Boolean) {
     var q = 7L
     fun next(): Float { q = q * 16807 % 2147483647; return q % 10007 / 10007f }
     repeat(count) {
-        val color = Color.White.copy(alpha = .22f + .6f * next())
+        val color = Color.White.copy(alpha = (.22f + .6f * next()) * light)
         val r = (.5f + .8f * next()).dp.toPx()
         val at = Offset(next() * size.width, next() * size.height * share)
         if (!words(at)) drawCircle(color, r, at)

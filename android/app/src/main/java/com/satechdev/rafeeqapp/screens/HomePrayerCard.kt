@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -255,7 +254,7 @@ private val cream = Color(0xFFFFF3D6)
 
 /**
  * The time left until Ramadan, Eid or another Islamic day, or the greeting once it has begun: a
- * small night at the foot of the prayer card, its seconds rolling, a crescent glowing at the end.
+ * small night at the foot of the prayer card, its seconds rolling, a crescent at the end.
  * A tap opens the Islamic calendar, or Ramadan's.
  */
 @Composable
@@ -304,24 +303,19 @@ private fun CountdownFoot(state: Countdown.State) {
     }
 }
 
-/** The countdown's crescent, its glow breathing slowly, and three small stars that twinkle in turn. */
+/** The countdown's crescent, and three small stars that twinkle in turn. */
 @Composable
 private fun HomeMoon(modifier: Modifier) {
     val still = reducedMotion()
     val time = rememberInfiniteTransition(label = "moon")
     @Composable
     fun breath(ms: Int) = if (still) null else time.animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath")
-    val glow = breath(2800)
     val stars = listOf(breath(1900), breath(2600), breath(1400))
     // The same way round in Urdu.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(modifier.size(90.dp, 56.dp)) {
             Canvas(Modifier.matchParentSize()) {
                 val u = 1.dp.toPx()
-                val swell = glow?.value ?: .5f
-                val r = 36 * u * (.92f + .2f * swell)
-                val c = Offset(58 * u, 28 * u)
-                drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = .42f * (.6f + .4f * swell)), gold.copy(alpha = 0f)), c, r), r, c)
                 val at = listOf(Offset(24f, 16f), Offset(32f, 40f), Offset(80f, 14f))
                 at.forEachIndexed { i, star -> drawCircle(Color.White, (if (i == 1) .8f else 1f) * u, star * u, alpha = .2f + .75f * (stars[i]?.value ?: .6f)) }
             }

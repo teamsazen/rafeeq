@@ -212,12 +212,12 @@ internal fun DrawScope.eventScene(kind: IslamicDay, phase: Float) {
     }
 }
 
-/** A brass lantern hanging from the picture's top, lit. */
-internal fun DrawScope.lantern(at: Offset, scale: Float) = withTransform({ translate(at.x, at.y); scale(scale, scale, Offset.Zero) }) {
+/** A brass lantern hanging from the picture's top, lit, its light on the air about it with [glow]. */
+internal fun DrawScope.lantern(at: Offset, scale: Float, glow: Boolean = true) = withTransform({ translate(at.x, at.y); scale(scale, scale, Offset.Zero) }) {
     fun shape(color: Color, vararg points: Float) = drawPath(Path().apply { moveTo(points[0], points[1]); for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1]); close() }, color)
     val brass = Color(0xFFB7822C)
     drawLine(Color(0xFFE3BE6A), Offset(0f, -at.y / scale), Offset(0f, -22f), 1.4f)
-    drawCircle(Color(0xFFFFD98A).copy(alpha = .16f), 30f, Offset.Zero)
+    if (glow) drawCircle(Color(0xFFFFD98A).copy(alpha = .16f), 30f, Offset.Zero)
     drawPath(Path().apply { moveTo(-6f, -17f); quadraticTo(0f, -27f, 6f, -17f); close() }, Color(0xFFD2A650))
     shape(brass, -10f, -14f, -13f, 8f, -8f, 18f, 8f, 18f, 13f, 8f, 10f, -14f)
     shape(Color(0xFFFFE9AE), -7f, -11f, -9f, 7f, -5f, 14f, 5f, 14f, 9f, 7f, 7f, -11f)

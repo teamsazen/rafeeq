@@ -125,14 +125,12 @@ private fun OpeningCard(surah: Int, name: String, started: Boolean, place: Strin
             modifier
                 .fillMaxWidth()
                 .pressable(onClick, scale = .98f)
-                .clip(RoundedCornerShape(28.dp))
-                .background(tone.paper)
                 .drawWithCache {
-                    val braid = Braid(size, density, edge = 19f, band = 12f)
-                    onDrawBehind { braid.draw(this, tone) }
+                    val braid = Braid(size, density, edge = Braid.flush(12f), band = 12f)
+                    onDrawBehind { braid.draw(this, tone, tone.paper) }
                 }
                 .semantics(mergeDescendants = true) { contentDescription = spoken }
-                .padding(start = 36.dp, top = if (urdu) 31.dp else 35.dp, end = 36.dp, bottom = 38.dp),
+                .padding(start = 26.dp, top = if (urdu) 21.dp else 25.dp, end = 26.dp, bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Txt(tr(if (started) R.string.homeContinueReading else R.string.homeStartReading), nameText(14, 17, tone.label, FontWeight.SemiBold), maxLines = 1)

@@ -2,15 +2,18 @@ import RafeeqCore
 import SwiftUI
 
 /// A day of Ramadan from suhoor to iftar: the night's moon, the two times, and the sun between
-/// them, today's where it is now.
+/// them, today's where it is now. As the page goes up the sun goes on to iftar, and the sky with it.
 struct RamadanDayCard: View {
     let day: RamadanMonth.Day
     let now: LocalDateTime
+    let motion: RamadanMotion
     @Environment(\.appLanguage) private var language
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         let phase = seenPhase(moonPhase(day.date)), gone = gone
+        // Where the sun is: today's place, from which it goes on.
+        let along = gone + (1 - gone) * motion.passed, breaking = motion.passed > 0.5
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: language.rtl ? 7 : 2) {
                 Text(verbatim: "\(localNumber(day.id)) \(hijriMonth(RamadanMonth.month))").homeFont(23, urdu: 25, .bold, relativeTo: .title2)
@@ -20,12 +23,13 @@ struct RamadanDayCard: View {
             .padding(.trailing, 64)
             if let suhoor = day.suhoor, let iftar = day.iftar, let length = day.length {
                 HStack(alignment: .bottom, spacing: 0) {
-                    time(tr("filmSuhoorEnds"), suhoor, lit: gone == 0, .leading)
-                    SunWay(gone: gone, rtl: language.rtl)
+                    time(tr("filmSuhoorEnds"), suhoor, lit: gone == 0 && !breaking, .leading)
+                    SunWay(gone: along, laid: motion.open ? 1 : 0, rtl: language.rtl)
                         .frame(height: 54)
                         .animation(still ? nil : .smooth(duration: 0.7), value: gone)
+                        .animation(still ? nil : .smooth(duration: 1).delay(0.75), value: motion.open)
                         .accessibilityHidden(true)
-                    time(tr("iftar"), iftar, lit: gone > 0, .trailing)
+                    time(tr("iftar"), iftar, lit: gone > 0 || breaking, .trailing)
                 }
                 .padding(.top, 14)
                 Text(verbatim: about(length))
@@ -58,10 +62,19 @@ struct RamadanDayCard: View {
                 .frame(width: 100, height: 100)
                 .offset(x: 8, y: -8)
                 .animation(still ? nil : .smooth(duration: 0.5), value: phase)
+                // Pale while the sun is up.
+                .opacity(day.suhoor == nil ? 1 : 1 - 0.6 * sin(.pi * along))
+                .scaleEffect(motion.open ? 1 : 0.6)
+                .animation(still ? nil : .smooth(duration: 0.7).delay(0.6), value: motion.open)
                 .accessibilityHidden(true)
         }
-        .background(LinearGradient(colors: [Color(hex: 0x231650), Color(hex: 0x5E3580), Color(hex: 0xA85A7A)], startPoint: .top, endPoint: .bottom))
+        .background { DaySky(at: day.suhoor == nil ? 0 : along) }
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
+        // It grows from its foot as the page opens and, its day over, steps back as it goes under the bar.
+        .scaleEffect(motion.open ? 1 : 0.82, anchor: .bottom)
+        .opacity(motion.open ? 1 : 0)
+        .animation(still ? nil : .smooth(duration: 0.8).delay(0.35), value: motion.open)
+        .scaleEffect(1 - 0.07 * motion.away, anchor: .bottom)
     }
 
     /// How much of today's fast is over; 0 on another day.
@@ -90,6 +103,7 @@ struct RamadanDayCard: View {
         }
         .fixedSize()
         .opacity(lit ? 1 : 0.66)
+        .animation(still ? nil : .easeOut(duration: 0.3), value: lit)
         .accessibilityElement(children: .combine)
     }
 }
@@ -99,7 +113,24 @@ extension LocalDateTime {
     @MainActor var written: String { formatTime(self, RafeeqCore.Settings.shared.timeFormat, rtl: false) }
 }
 
-/// The night's moon in its light, which turns from one phase to the next.
+/// The card's sky from suhoor through noon to iftar; its writing is read on all of them.
+private struct DaySky: View {
+    let at: Double
+
+    var body: some View {
+        ZStack {
+            sky(0x231650, 0x5E3580, 0xA85A7A)
+            sky(0x17457E, 0x2C67A6, 0x3F78A8).opacity(min(1, at * 2))
+            sky(0x2A1650, 0x8A3A5E, 0xB85C38).opacity(max(0, at * 2 - 1))
+        }
+    }
+
+    private func sky(_ top: UInt32, _ middle: UInt32, _ foot: UInt32) -> some View {
+        LinearGradient(colors: [Color(hex: top), Color(hex: middle), Color(hex: foot)], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+/// The night's moon, which turns from one phase to the next.
 private struct NightMoon: View, @MainActor Animatable {
     var phase: Double
     /// Where it stops.
@@ -112,30 +143,37 @@ private struct NightMoon: View, @MainActor Animatable {
     var body: some View {
         Canvas { c, size in
             let at = CGPoint(x: size.width / 2, y: size.height / 2)
-            c.glow(at, 48, Color(hex: 0xFFEFC0).opacity(0.3))
             c.moon(at, 22, phase, turning: phase != settled)
         }
     }
 }
 
-/// The sun's way from suhoor to iftar, [gone] of it behind.
+/// The sun's way from suhoor to iftar, [gone] of it behind; it is [laid] dot by dot.
 private struct SunWay: View, @MainActor Animatable {
-    var gone: Double
+    var gone: Double, laid: Double
     let rtl: Bool
-    var animatableData: Double {
-        get { gone }
-        set { gone = newValue }
+    /// The sun's light goes this far out of its place.
+    private static let light: CGFloat = 20
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(gone, laid) }
+        set { (gone, laid) = (newValue.first, newValue.second) }
     }
 
     var body: some View {
         Canvas { c, size in
+            let gone = min(max(gone * laid, 0), 1)
             func at(_ t: Double) -> CGPoint {
-                let x = 18 + t * (size.width - 36)
-                return CGPoint(x: rtl ? size.width - x : x, y: 40 - 34 * 4 * t * (1 - t))
+                let x = Self.light + 18 + t * (size.width - 2 * Self.light - 36)
+                return CGPoint(x: rtl ? size.width - x : x, y: Self.light + 40 - 34 * 4 * t * (1 - t))
             }
-            for i in 0...18 { c.fill(Path(circle: at(Double(i) / 18), 1), with: .color(.white.opacity(0.55))) }
+            // Those behind the sun stay lit.
+            for i in 0...Int((18 * min(max(laid, 0), 1)).rounded()) {
+                let t = Double(i) / 18
+                c.fill(Path(circle: at(t), t < gone ? 1.5 : 1), with: .color(.white.opacity(t < gone ? 0.95 : 0.5)))
+            }
             c.glow(at(gone), 19, Color(hex: 0xFFE7AE).opacity(0.75))
             c.fill(Path(circle: at(gone), 7.5), with: .color(Color(hex: 0xFFEFC4)))
         }
+        .padding(-Self.light)
     }
 }

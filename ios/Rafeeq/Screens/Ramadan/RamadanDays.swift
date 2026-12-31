@@ -8,6 +8,7 @@ struct RamadanDays: View {
     let chosen: Int
     /// Today, while this Ramadan is on.
     let today: LocalDate?
+    let motion: RamadanMotion
     let choose: (Int) -> Void
     @Environment(\.appLanguage) private var language
     @Environment(\.palette) private var p
@@ -28,7 +29,10 @@ struct RamadanDays: View {
             .foregroundStyle(Color.secondary)
             .padding(EdgeInsets(top: 12, leading: 22, bottom: 5, trailing: 22))
             .accessibilityHidden(true)
-            ForEach(days) { day in row(day, dates) }
+            // The first of them follow the card in; the rest come as they are reached.
+            ForEach(days) { day in
+                Rising(motion: motion, wait: 0.5 + 0.06 * Double(min(day.id, 11))) { come in row(day, dates, come) }
+            }
             HStack(spacing: 8) {
                 NightStar()
                 Text(tr("ramadanOddNights")).homeFont(14, urdu: 15, relativeTo: .footnote).foregroundStyle(Color.secondary)
@@ -39,14 +43,14 @@ struct RamadanDays: View {
         .homeCard()
     }
 
-    private func row(_ day: RamadanMonth.Day, _ dates: DateWords) -> some View {
+    private func row(_ day: RamadanMonth.Day, _ dates: DateWords, _ come: Bool) -> some View {
         let on = day.id == chosen
         return Button { choose(day.id) } label: {
             HStack(spacing: 0) {
                 Text(verbatim: localNumber(day.id)).fontWeight(.bold).foregroundStyle(p.accent).frame(width: numberWide, alignment: .leading)
                 HStack(spacing: 8) {
                     Text(verbatim: dates.short(day.date)).homeFont(16, urdu: 17, on ? .semibold : .regular, relativeTo: .callout).minimumScaleFactor(0.75)
-                    if day.afterOddNight { NightStar() }
+                    if day.afterOddNight { NightStar().rotationEffect(.degrees(come ? 0 : -180)).scaleEffect(come ? 1 : 0.01) }
                 }
                 Spacer(minLength: 0)
                 time(day.suhoor)

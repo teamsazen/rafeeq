@@ -79,10 +79,12 @@ struct NameBraid: View {
     let tone: NameTone
     var edge: CGFloat = 24
     var band: CGFloat = 15
+    /// What it is written on inside, unless the braid is drawn on a page.
+    var paper: Color?
 
     var body: some View {
         Canvas { context, size in
-            context.withCGContext { Braid(edge: edge, band: band).draw($0, size: size, tone: tone) }
+            context.withCGContext { Braid(edge: edge, band: band, paper: paper).draw($0, size: size, tone: tone) }
         }
         .accessibilityHidden(true)
     }

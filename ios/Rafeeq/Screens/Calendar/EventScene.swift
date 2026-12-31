@@ -94,8 +94,8 @@ extension GraphicsContext {
         fill(path, with: .color(color))
     }
 
-    /// A brass lantern hanging from the picture's top, lit.
-    func lantern(_ at: CGPoint, _ scale: CGFloat) {
+    /// A brass lantern hanging from the picture's top, lit, its light on the air about it with [glow].
+    func lantern(_ at: CGPoint, _ scale: CGFloat, glow: Bool = true) {
         var c = self
         c.translateBy(x: at.x, y: at.y)
         c.scaleBy(x: scale, y: scale)
@@ -107,7 +107,7 @@ extension GraphicsContext {
         }
         func shape(_ color: Color, _ points: [(CGFloat, CGFloat)]) { c.shape(color, points.map { CGPoint(x: $0.0, y: $0.1) }) }
         line((0, -at.y / scale), (0, -22), Color(hex: 0xE3BE6A), 1.4)
-        c.fill(Path(circle: .zero, 30), with: .color(Color(hex: 0xFFD98A).opacity(0.16)))
+        if glow { c.fill(Path(circle: .zero, 30), with: .color(Color(hex: 0xFFD98A).opacity(0.16))) }
         var cap = Path()
         cap.move(to: CGPoint(x: -6, y: -17))
         cap.addQuadCurve(to: CGPoint(x: 6, y: -17), control: CGPoint(x: 0, y: -27))

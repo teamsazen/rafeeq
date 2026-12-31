@@ -4,7 +4,7 @@ import SwiftUI
 /// Ramadan's page, there the whole year: the coming one first (or the one that is on, at today),
 /// and any other, past or to come, from the years at its top. Over a dusk with its lanterns: a day
 /// from suhoor to iftar, then all its days with their times, the duas, and the Hijri correction. A
-/// tap on a day brings it to the top. As the Android app's RamadanScreen.kt.
+/// tap on a day brings it to the top. RamadanMotion is how it moves. As the Android app's RamadanScreen.kt.
 struct RamadanScreen: View {
     /// Nothing chosen is the coming year, and its day that is today or its first.
     @State private var chosenYear: Int?
@@ -14,6 +14,7 @@ struct RamadanScreen: View {
     @State private var onSky = true
     @State private var listing = false
     @State private var correcting: SettingSheet?
+    @State private var motion = RamadanMotion()
     @Environment(\.accessibilityReduceMotion) private var still
 
     private static let widest: CGFloat = 620
@@ -35,19 +36,20 @@ struct RamadanScreen: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             VStack(spacing: 14) {
-                                RamadanTitles(month: month) { listing = true }
-                                RamadanYears(year: year, width: geo.size.width, choose: choose)
+                                RamadanTitles(month: month) { listing = true }.modifier(Leaving(motion: motion, wait: 0.2))
+                                RamadanYears(year: year, width: geo.size.width, choose: choose).modifier(Leaving(motion: motion, wait: 0.34))
                             }
                             .padding(.top, 2)
                             .padding(.bottom, 92)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { above = $0 }
                             .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > geo.safeAreaInsets.top + 24 } action: { onSky = $0 }
+                            .onGeometryChange(for: CGFloat.self) { geo.safeAreaInsets.top - $0.frame(in: .global).minY } action: { motion.moved(to: $0) }
                             .zIndex(1)
                             .id("top")
-                            RamadanDayCard(day: day, now: now)
-                                .background(alignment: .top) { RamadanSky(width: geo.size.width, above: above + geo.safeAreaInsets.top) }
+                            RamadanDayCard(day: day, now: now, motion: motion)
+                                .background(alignment: .top) { RamadanSky(width: geo.size.width, above: above + geo.safeAreaInsets.top, motion: motion) }
                                 .modifier(Column())
-                            RamadanDays(days: days, chosen: day.id, today: on ? now.date : nil) { id in
+                            RamadanDays(days: days, chosen: day.id, today: on ? now.date : nil, motion: motion) { id in
                                 withAnimation(still ? nil : .smooth(duration: 0.4)) {
                                     chosenDay = id
                                     scroll.scrollTo("top", anchor: .bottom)
@@ -55,7 +57,7 @@ struct RamadanScreen: View {
                             }
                             .modifier(Column())
                             .padding(.top, HomeStyle.gap)
-                            RamadanDuasCard(correct: { correcting = .hijriCorrection })
+                            RamadanDuasCard(motion: motion, correct: { correcting = .hijriCorrection })
                                 .modifier(Column())
                                 .padding(.bottom, 28)
                         }
@@ -78,7 +80,10 @@ struct RamadanScreen: View {
             }
             .toolbarColorScheme(onSky ? .dark : nil, for: .navigationBar)
             .onChange(of: onSky, initial: true) { SkyUnderClock.shared.now = onSky }
-            .onAppear { SkyUnderClock.shared.now = onSky }
+            .onAppear {
+                SkyUnderClock.shared.now = onSky
+                motion.start(still: still)
+            }
             .onDisappear { SkyUnderClock.shared.now = false }
             .sheet(isPresented: $listing) { RamadanYearsSheet(year: year, coming: coming, on: month.contains(now.date), choose: choose) }
             .sheet(item: $correcting) { SettingSheetView(sheet: $0) }

@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -157,13 +154,11 @@ internal fun SixteenLinePage(
             Modifier
                 .width(min(maxWidth.value, maxHeight.value * .72f).dp)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(18.dp))
-                .background(tone.paper)
                 .drawWithCache {
-                    val braid = Braid(size, density, edge = 12f, band = 9f)
-                    onDrawBehind { braid.draw(this, tone) }
+                    val braid = Braid(size, density, edge = Braid.flush(9f), band = 9f)
+                    onDrawBehind { braid.draw(this, tone, tone.paper) }
                 }
-                .padding(horizontal = 22.dp, vertical = 23.dp),
+                .padding(horizontal = 21.dp, vertical = 18.dp),
         ) { PageLines(quran, page, highlightLine, playing, onAyahTap) }
     }
 }

@@ -55,11 +55,9 @@ struct SixteenLinePage: View {
         }
         // The page reads right to left by its own measure, whatever the app's language.
         .environment(\.layoutDirection, .leftToRight)
-        .padding(.horizontal, 22)
-        .padding(.vertical, 23)
-        .background { NameBraid(tone: tone, edge: 12, band: 9) }
-        .background(tone.paper)
-        .clipShape(.rect(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 21)
+        .padding(.vertical, 18)
+        .background { NameBraid(tone: tone, edge: Braid.flush(9), band: 9, paper: tone.paper) }
         .padding(.horizontal, 6)
         .padding(.bottom, 6)
         .accessibilityElement(children: .ignore)

@@ -2,7 +2,7 @@ import RafeeqCore
 import SwiftUI
 
 /// The time left until Ramadan, Eid or another Islamic day, or the greeting once it has begun: a
-/// small night at the foot of the prayer card, its seconds rolling, a crescent glowing at the end.
+/// small night at the foot of the prayer card, its seconds rolling, a crescent at the end.
 /// A tap opens the Islamic calendar, or Ramadan's.
 struct HomeCountdownFoot: View {
     let state: Countdown.State
@@ -99,15 +99,10 @@ extension Countdown.State {
     }
 }
 
-/// The countdown's crescent, its glow breathing slowly, and three small stars that twinkle in turn.
+/// The countdown's crescent, and three small stars that twinkle in turn.
 private struct HomeMoon: View {
     var body: some View {
         ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [HomeStyle.gold.opacity(0.42), .clear], center: .center, startRadius: 0, endRadius: 36))
-                .frame(width: 72, height: 72)
-                .modifier(Breath(seconds: 2.8, scale: 0.92...1.12, opacity: 0.6...1))
-                .position(x: 58, y: 28)
             Image(.homeMoon)
                 .position(x: 59, y: 27)
             star(x: 24, y: 16, size: 2, seconds: 1.9)
@@ -123,15 +118,14 @@ private struct HomeMoon: View {
         Circle()
             .fill(.white)
             .frame(width: size, height: size)
-            .modifier(Breath(seconds: seconds, scale: 1...1, opacity: 0.2...0.95))
+            .modifier(Breath(seconds: seconds, opacity: 0.2...0.95))
             .position(x: x, y: y)
     }
 }
 
-/// Swells and fades back, over and over; at rest with Reduce Motion on.
+/// Brightens and fades back, over and over; at rest with Reduce Motion on.
 private struct Breath: ViewModifier {
     let seconds: Double
-    let scale: ClosedRange<CGFloat>
     let opacity: ClosedRange<Double>
     @Environment(\.accessibilityReduceMotion) private var still
 
@@ -140,7 +134,7 @@ private struct Breath: ViewModifier {
             content.opacity((opacity.lowerBound + opacity.upperBound) / 2)
         } else {
             content.phaseAnimator([false, true]) { view, full in
-                view.scaleEffect(full ? scale.upperBound : scale.lowerBound).opacity(full ? opacity.upperBound : opacity.lowerBound)
+                view.opacity(full ? opacity.upperBound : opacity.lowerBound)
             } animation: { _ in .easeInOut(duration: seconds) }
         }
     }

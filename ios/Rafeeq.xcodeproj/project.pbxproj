@@ -322,6 +322,7 @@
 		E82B2BE42FEDE6D18C021886 /* FilmClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FB6FEDA5EF6F337904D1F8 /* FilmClock.swift */; };
 		EB029C2FE6C5F6ED264409CD /* AppLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9868CE4657F453F7A7807755 /* AppLogo.swift */; };
 		EB91023637B41B6E25F61323 /* SettingsFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D23C710A40F25A32693DEE5 /* SettingsFont.swift */; };
+		EC76863A5FF59BC1F1C7BEE3 /* RamadanMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2054F480F739565B1AC3714E /* RamadanMotion.swift */; };
 		ED1AD1A617D04C7E5094D0E9 /* SettingsRowLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A90D160EA21A00DF8435D08 /* SettingsRowLabel.swift */; };
 		ED8864131526C859D0CBFF74 /* DateWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5D93A382D292F7F6E0A38B /* DateWords.swift */; };
 		EDE343433CB4111AC452099B /* ShareLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7E2C9D51B8E5F16D89A8C9 /* ShareLook.swift */; };
@@ -427,6 +428,7 @@
 		1D2D93A9669425B3D4CFC862 /* TextFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextFlow.swift; sourceTree = "<group>"; };
 		1E5C78AF578D45CE15AA10C3 /* QiblaTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaTitle.swift; sourceTree = "<group>"; };
 		1FFD2046C9ACD47F4E4B35C2 /* NameRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameRail.swift; sourceTree = "<group>"; };
+		2054F480F739565B1AC3714E /* RamadanMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RamadanMotion.swift; sourceTree = "<group>"; };
 		212A4E0D1FF4B405331CF443 /* AyahEndChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahEndChoice.swift; sourceTree = "<group>"; };
 		217103CB5170A98822CCFCD8 /* NamazScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NamazScreens.swift; sourceTree = "<group>"; };
 		2180FFA9A2FCBE576F9EDAD8 /* WatchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStore.swift; sourceTree = "<group>"; };
@@ -861,6 +863,7 @@
 				FEA2DE17CACF44A5C8902E09 /* RamadanDays.swift */,
 				D367858BF77764F18B1B7F10 /* RamadanDuasCard.swift */,
 				390F25BA6BB96ABC823E0B4F /* RamadanMonth.swift */,
+				2054F480F739565B1AC3714E /* RamadanMotion.swift */,
 				01FAAB181AAA24892126096B /* RamadanScreen.swift */,
 				0EF78B6764315170523DB5B0 /* RamadanSky.swift */,
 				C8C29A350358CC863E1EC070 /* RamadanYears.swift */,
@@ -1881,6 +1884,7 @@
 				8FEE28043A1F42CEF5A2AA1B /* RamadanDays.swift in Sources */,
 				41D08ABFDF807F2F34C25A93 /* RamadanDuasCard.swift in Sources */,
 				507BC15D49892EDB89EBFA1E /* RamadanMonth.swift in Sources */,
+				EC76863A5FF59BC1F1C7BEE3 /* RamadanMotion.swift in Sources */,
 				1BB1CC1A27A6D52973E3BC5E /* RamadanScreen.swift in Sources */,
 				7C1E30F54D49E571234E9413 /* RamadanSky.swift in Sources */,
 				C79BA7292986FECB902B925A /* RamadanYears.swift in Sources */,
