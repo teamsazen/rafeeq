@@ -63,8 +63,8 @@ final class Navigator {
     var searchRequests = 0
     /// The Tilawat screen, risen from the mini player over whatever was open.
     private(set) var listening = false
-    /// False until onboarding is finished; till then it stands in for the tabs.
-    var onboarded = RafeeqCore.Settings.shared.flag(onboardingDone)
+    /// False until onboarding is finished and its film seen; till then it stands in for the tabs.
+    var onboarded = RafeeqCore.Settings.shared.flag(onboardingDone) && RafeeqCore.Settings.shared.flag(filmSeen)
 
     enum Tab: Int, CaseIterable { case home, quran, qibla, settings }
 

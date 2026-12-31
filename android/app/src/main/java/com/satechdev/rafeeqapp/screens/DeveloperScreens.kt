@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.FILM_SEEN
 import com.satechdev.rafeeqapp.ONBOARDING_DONE
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,6 +64,7 @@ fun DeveloperPanelScreen() {
         item(key = "flagsTitle") { SectionTitle("One-time flags") }
         whiteList("flag") {
             row("onboarding") { FlagCard("Onboarding Done", ONBOARDING_DONE) }
+            row("film") { FlagCard("Onboarding Film Seen", FILM_SEEN) }
             row("note") { FlagCard("First-Launch Note Seen", FIRST_NOTE_SEEN) }
         }
     }

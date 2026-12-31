@@ -2,10 +2,12 @@ import RafeeqCore
 import SwiftUI
 
 /// The onboarding's film, filling the screen, with Skip at its top until all of it has been seen, and
-/// Get Started only then, which opens into [steps]. What is felt runs on the same clock as what is seen.
+/// Get Started only then, which opens into [steps], or, given [leave], goes straight into the app. What is felt runs on the same clock as what is seen.
 struct OnboardingFilm<Steps: View>: View {
     let film: FilmClock
+    var leave: (() -> Void)?
     @ViewBuilder let steps: () -> Steps
+    @State private var leaves = 0
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.displayScale) private var scale
     @Environment(\.appLanguage) private var language
@@ -21,6 +23,14 @@ struct OnboardingFilm<Steps: View>: View {
         }
         .onDisappear { film.pause() }
         .haptic(.impact(weight: .medium), trigger: film.started)
+        .haptic(.impact(weight: .medium), trigger: leaves)
+    }
+
+    private func go() {
+        guard let leave else { return film.start() }
+        film.pause()
+        leaves += 1
+        leave()
     }
 
     private func page(foot: Double) -> some View {
@@ -44,7 +54,7 @@ struct OnboardingFilm<Steps: View>: View {
     private func skip(_ u: Double) -> some View {
         HStack {
             Spacer()
-            Button { film.start() } label: {
+            Button { go() } label: {
                 Text(tr("filmSkip"))
                     .font(filmFont(15 * u, 17 * u))
                     .foregroundStyle(film.dawned ? Color(hex: 0x0A4F48) : .white)
@@ -61,7 +71,7 @@ struct OnboardingFilm<Steps: View>: View {
     }
 
     private func start(_ u: Double) -> some View {
-        Button { film.start() } label: {
+        Button { go() } label: {
             Text(tr("getStarted"))
                 .font(filmFont(18 * u, 20 * u))
                 .foregroundStyle(.white)

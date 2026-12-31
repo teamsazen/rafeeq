@@ -137,6 +137,9 @@ import androidx.compose.runtime.DisposableEffect
 /** Set when onboarding is finished (lib/main.dart). */
 const val ONBOARDING_DONE = "onboarding_completed_v2"
 
+/** Set once the onboarding's film has been played or skipped: whoever finished an older onboarding sees the film once. */
+const val FILM_SEEN = "onboarding_film_seen"
+
 sealed interface Route {
     val key: String
     data object Shell : Route { override val key = "shell" }
@@ -321,8 +324,8 @@ fun AppRoot() {
     val dark = isDark(Settings.themeMode)
     val p = if (dark) Palette.Dark else Palette.Light
     val language = Settings.language
-    // The Flutter app's flag, so people who finished onboarding there skip it.
-    val nav = remember { Navigator(if (Settings.flag(ONBOARDING_DONE)) Route.Shell else Route.Onboarding) }
+    // Opened from the ayah of the day's notification, the film waits for the next time.
+    val nav = remember { Navigator(if (Settings.flag(ONBOARDING_DONE) && (Settings.flag(FILM_SEEN) || DailyAyah.requests > 0)) Route.Shell else Route.Onboarding) }
     val holder = rememberSaveableStateHolder()
     val reveal = remember { ThemeReveal() }
     val layer = rememberGraphicsLayer()
@@ -492,7 +495,7 @@ fun AppRoot() {
 
             // The ayah of the day's notification: back to Home, which scrolls to the ayah.
             LaunchedEffect(DailyAyah.requests) {
-                if (DailyAyah.requests > 0 && nav.stack.first() == Route.Shell) {
+                if (DailyAyah.requests > 0 && Settings.flag(ONBOARDING_DONE)) {
                     nav.reset(Route.Shell)
                     nav.tab = 0
                 }

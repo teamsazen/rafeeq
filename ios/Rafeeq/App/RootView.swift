@@ -45,7 +45,9 @@ struct RootView: View {
         .overlay { ToastHost() }
         // The ayah of the day's notification: back to Home, which scrolls to the ayah.
         .onChange(of: DailyAyah.shared.requests) {
-            guard nav.onboarded else { return }
+            // The film waits for the next time for whoever has finished an older onboarding.
+            guard nav.onboarded || OnboardingFlow.shared.returning else { return }
+            nav.onboarded = true
             nav.go(.tab(.home))
         }
         .environment(nav)

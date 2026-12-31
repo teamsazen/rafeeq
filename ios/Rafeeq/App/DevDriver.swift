@@ -112,7 +112,10 @@ enum DevDriver {
             AppDirection.apply(language)
         case "onboard":
             nav.onboarded = args.count == 2 && args[1] == "on"
-            if nav.onboarded { settings.setFlag(onboardingDone) }
+            if nav.onboarded {
+                settings.setFlag(onboardingDone)
+                settings.setFlag(filmSeen)
+            }
         case "lahore":
             settings.setLocation(UserLocation(latitude: 31.5204, longitude: 74.3587, city: "Lahore", country: "Pakistan", countryCode: "PK", source: "manual"))
         case "wait":

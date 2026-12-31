@@ -64,6 +64,7 @@ struct DeveloperScreen: View {
 
             Section {
                 DeveloperFlagToggle("Onboarding Done", key: onboardingDone)
+                DeveloperFlagToggle("Onboarding Film Seen", key: filmSeen)
                 DeveloperFlagToggle("First-Launch Note Seen", key: firstNoteSeenKey)
             } header: {
                 Text("One-Time Flags")

@@ -1,4 +1,5 @@
 import Observation
+import RafeeqCore
 import SwiftUI
 
 /// Where the first run has got to. Kept outside the screen, which is built afresh when the
@@ -8,6 +9,8 @@ final class OnboardingFlow {
     static let shared = OnboardingFlow()
     let film = FilmClock()
     var step = OnboardingStep.language
+    /// An older onboarding was finished here: only the film is new.
+    private(set) var returning = RafeeqCore.Settings.shared.flag(onboardingDone) && !RafeeqCore.Settings.shared.flag(filmSeen)
     /// The theme was set back to the system's, once, as onboarding began.
     var began = false
     /// The look the film needs of the status bar: light over its night and day, dark from its dawn on.
@@ -25,6 +28,7 @@ final class OnboardingFlow {
     /// All of it again (the Developer screen).
     func restart() {
         film.rewind()
+        returning = false
         step = .language
     }
 }

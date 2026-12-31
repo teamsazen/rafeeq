@@ -3,9 +3,13 @@ import SwiftUI
 
 /// The Android app's flag, so the same key marks onboarding done.
 let onboardingDone = "onboarding_completed_v2"
+/// Set once the onboarding's film has been played or skipped: whoever finished an older onboarding
+/// sees the film once. The same key on Android.
+let filmSeen = "onboarding_film_seen"
 
 /// The first run: a film of what the app does, then, on the page its button opens into, the language,
-/// notifications, location and theme.
+/// notifications, location and theme. Whoever finished an older onboarding sees the film alone, once:
+/// their settings stay as they are.
 struct OnboardingScreen: View {
     let finish: () -> Void
     @Environment(\.palette) private var p
@@ -15,7 +19,7 @@ struct OnboardingScreen: View {
     @State private var quietOnNext = false
 
     var body: some View {
-        OnboardingFilm(film: flow.film) {
+        OnboardingFilm(film: flow.film, leave: flow.returning ? { done() } : nil) {
             VStack(spacing: 0) {
                 SegmentPager(selection: $flow.step) { page($0) }
                 OnboardingButtons(step: flow.step, loading: busy) { go(OnboardingStep(rawValue: flow.step.rawValue - 1)!) } next: { onNext() }
@@ -24,7 +28,7 @@ struct OnboardingScreen: View {
         .tint(p.accent)
         .onAppear {
             // Onboarding starts on the system theme.
-            if !flow.began {
+            if !flow.began, !flow.returning {
                 flow.began = true
                 if RafeeqCore.Settings.shared.themeMode != .system { RafeeqCore.Settings.shared.setThemeMode(.system) }
             }
@@ -38,10 +42,15 @@ struct OnboardingScreen: View {
     private func next() {
         if flow.step == .theme {
             RafeeqCore.Settings.shared.setFlag(onboardingDone)
-            finish()
+            done()
         } else {
             go(OnboardingStep(rawValue: flow.step.rawValue + 1)!)
         }
+    }
+
+    private func done() {
+        RafeeqCore.Settings.shared.setFlag(filmSeen)
+        finish()
     }
 
     private func onNext() {

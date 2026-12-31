@@ -23,6 +23,7 @@ enum ShotLaunch {
         if args.contains("-shotLahore") {
             settings.setLocation(UserLocation(latitude: 31.5204, longitude: 74.3587, city: "Lahore", country: "Pakistan", countryCode: "PK", source: "manual"))
             settings.setFlag(onboardingDone)
+            settings.setFlag(filmSeen)
         }
         if let theme = value("-shotTheme").flatMap(ThemeMode.init(rawValue:)) { settings.setThemeMode(theme) }
         if let language = value("-shotLang").flatMap(AppLanguage.init(rawValue:)) { settings.setLanguage(language) }

@@ -68,6 +68,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.satechdev.rafeeqapp.FILM_SEEN
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.LocalStrings
 import com.satechdev.rafeeqapp.LocalThemeReveal
@@ -106,7 +107,11 @@ private enum class Step { Language, Notifications, Location, Theme }
 
 private const val ACTIONS_HEIGHT = 52
 
-/** The first run: a film of what the app does, then, on the page its button opens into, the language, notifications, location and theme. */
+/**
+ * The first run: a film of what the app does, then, on the page its button opens into, the language,
+ * notifications, location and theme. Whoever finished an older onboarding sees the film alone, once:
+ * their settings stay as they are.
+ */
 @Composable
 fun OnboardingScreen() {
     val nav = LocalNavigator.current
@@ -123,9 +128,10 @@ fun OnboardingScreen() {
     var busy by remember { mutableStateOf(false) }
     var locationTouched by remember { mutableStateOf(Settings.location != null) }
     remember { LocationDraft.reset() }
+    val returning = remember { Settings.flag(ONBOARDING_DONE) && !Settings.flag(FILM_SEEN) }
 
     // Onboarding starts on the system theme, as in Flutter.
-    LaunchedEffect(Unit) { if (Settings.themeMode != ThemeMode.System) Settings.setThemeMode(ThemeMode.System) }
+    LaunchedEffect(Unit) { if (!returning && Settings.themeMode != ThemeMode.System) Settings.setThemeMode(ThemeMode.System) }
 
     fun go(next: Step) {
         scope.launch { pager.animateScrollToPage(next.ordinal, animationSpec = tween(if (still) 0 else AppMotion.PAGE, easing = AppMotion.drawer)) }
@@ -133,6 +139,7 @@ fun OnboardingScreen() {
     fun next() {
         if (step == Step.Theme) {
             Settings.setFlag(ONBOARDING_DONE)
+            Settings.setFlag(FILM_SEEN)
             Reminders.schedule(context, force = true)
             nav.reset(Route.Shell)
         } else {
@@ -224,6 +231,13 @@ fun OnboardingScreen() {
         }
     }
 
+    /** From the film straight into the app. */
+    fun enter() {
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        Settings.setFlag(FILM_SEEN)
+        nav.reset(Route.Shell)
+    }
+
     fun open(from: Float) = scope.launch {
         film.at = FilmTime.HOLD
         film.started = true
@@ -237,7 +251,7 @@ fun OnboardingScreen() {
         film.open.animateTo(1f, spring(dampingRatio = .84f, stiffness = 130f))
     }
 
-    OnboardingFilm(film, still, onSkip = { open(film.at) }, onStart = { open(FilmTime.HOLD) }) {
+    OnboardingFilm(film, still, onSkip = { if (returning) enter() else open(film.at) }, onStart = { if (returning) enter() else open(FilmTime.HOLD) }) {
         Column(Modifier.fillMaxSize()) {
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1, key = { it }) { page ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
