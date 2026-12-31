@@ -3,19 +3,23 @@
 
 The IndoPak text ends almost every ayah with a private-use character the
 font draws as its numbered ring (U+F500 for ayah 1 to U+F61D for 286). In
-29 places the ring is a sajdah variant or missing, so the native app cannot
-tell where those ayahs end. This matches each such ayah's last word in
-assets/quran.json to the 16 line text, checks the next word starts the
-following ayah, and prints the ends as Kotlin for SixteenLine.kt.
-Run from the repo root.
+29 places the ring is a sajdah variant or missing, so nothing there says where
+the ayah ends. This matches each such ayah's last word in assets/quran.json to
+the 16 line text, checks the next word starts the following ayah, and prints the
+ends for sixteen_line_layout.py.
+
+    python3 android/scripts/sixteen_line_ayah_ends.py words.json
+
+words.json is what build_sixteen_line_quran.py writes.
 """
 import difflib
 import os
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'src', 'main', 'assets')
 import json
 import re
+import sys
 
-d = json.load(open(ASSETS + '/quran_16_line.json'))
+d = json.load(open(sys.argv[1]))
 q = json.load(open(ASSETS + '/quran.json'))['data']['surahs']
 
 
@@ -86,6 +90,6 @@ for i, (p, l, wi, w, s) in enumerate(seq):
 
 close_surah(cur[0], cur[1], len(seq) - 1)
 ends.sort()
-print(f"// {len(ends)} ayah ends without a numbered ring: page index, line, word, surah * 1000 + ayah.")
+print(f"# {len(ends)} ayah ends without a numbered ring: page index, line, word, surah * 1000 + ayah.")
 for p, l, w, s, n in ends:
-    print(f"    Triple({p}, {l}, {w}) to {s * 1000 + n},")
+    print(f"    ({p}, {l}, {w}): {s * 1000 + n},")

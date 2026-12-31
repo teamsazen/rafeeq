@@ -14,8 +14,8 @@ class AyahWords(val words: List<String>, val signs: String) {
 
 /**
  * Every ayah in the IndoPak script that South Asia reads from print, for the
- * ayah by ayah views: QUL's text for the DigitalKhatt IndoPak font
- * (scripts/build_indopak_text.py). The 16 line Quran has its own text and font.
+ * ayah by ayah views and the 16 line Quran: QUL's text for the DigitalKhatt
+ * IndoPak font (scripts/build_indopak_text.py).
  */
 object IndoPakText {
     private const val AYAH_END = '\u06DD'

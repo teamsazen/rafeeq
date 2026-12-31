@@ -16,7 +16,7 @@ struct AppCommands: Commands {
             Button(tr("quran")) { go(.tab(.quran)) }.keyboardShortcut("2")
             Button(tr("qibla")) { go(.tab(.qibla)) }.keyboardShortcut("3")
             Button(tr("prayerTimes")) { open(.prayerTimes) }.keyboardShortcut("4")
-            Button(tr("sixteenLineQuran")) { open(.sixteenLine) }.keyboardShortcut("5")
+            Button(tr("sixteenLineQuran")) { open(.sixteenLineHome) }.keyboardShortcut("5")
             Button(tr("homeCalendar")) { open(.hijriCalendar) }.keyboardShortcut("6")
             Button(tr("dailyPrayerLabel")) { open(.namaz(tab: 0)) }.keyboardShortcut("7")
             Button(tr("asmaulhusna")) { open(.asmaList) }.keyboardShortcut("8")

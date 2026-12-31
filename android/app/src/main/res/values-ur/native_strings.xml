@@ -25,7 +25,6 @@
     <string name="liveMutedToday">آج اذان بند</string>
     <string name="liveMutedTomorrow">کل اذان بند</string>
     <!-- The welcome page's title after "Rafeeq - ". -->
-    <string name="onboardingTagline">قرآن، قبلہ اور نماز کے درست اوقات</string>
     <string name="reportMistakeSubtitle">قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں</string>
     <string name="timeUntilPrayer">%1$s تک باقی وقت</string>
     <!-- Settings: Advanced Options, Website, Feedback and earlier versions. -->
@@ -212,17 +211,6 @@
     <string name="shareKeepLook">ہر بار یہی انداز رکھیں</string>
     <string name="shareKeepLookSubtitle">شیئر دباتے ہی تصویر اسی انداز میں تیار ملے گی</string>
     <string name="insightsPictures">شیئر کی گئی تصاویر</string>
-    <string name="onboardingWelcome">%1$s میں خوش آمدید</string>
-    <string name="featurePrayerTimes">آپ کے مقام کے مطابق درست اوقات، اذان کی یاد دہانی کے ساتھ</string>
-    <string name="featureQuran">ترجمے اور کئی قاریوں کے ساتھ پڑھیں اور سنیں</string>
-    <string name="featureQibla">کہیں سے بھی خانہ کعبہ کی سمت معلوم کریں</string>
-    <string name="featureCalendar">ہجری اور عیسوی تاریخیں، آنے والے اہم دنوں کے ساتھ</string>
-    <string name="featureAsma">اللہ کے ننانوے نام، ان کے معانی کے ساتھ</string>
-    <string name="featurePicture">کسی بھی آیت کو خوبصورت تصویر بنا کر شیئر کریں</string>
-    <string name="featureNamaz">وضو سمیت نماز کا طریقہ قدم بہ قدم سیکھیں</string>
-    <string name="featureInsights">قرآن کے ساتھ آپ کا وقت، صرف آپ کے فون پر</string>
-    <string name="onboardingWelcomeShort">خوش آمدید</string>
-    <string name="onboardingStoreName">رفیق: قرآن اور نماز کے اوقات</string>
     <string name="sleepEndOfSurah">اس سورت کے آخر پر</string>
     <string name="sleepEndOfJuz">اس پارے کے آخر پر</string>
     <string name="sleepTimerOff">بند کریں</string>
@@ -244,9 +232,10 @@
     <string name="homeNext">اگلا</string>
     <string name="homeContinueReading">پڑھنا جاری رکھیں</string>
     <string name="homeStartReading">پڑھنا شروع کریں</string>
-    <string name="homePageOf">%2$s میں سے %1$s</string>
     <string name="homeSurahName">سورۃ %1$s</string>
     <string name="quranPageOf">صفحہ %1$s از %2$s</string>
+    <string name="quranAyahOf">آیت %1$s از %2$s</string>
+    <string name="sixteenLineGoToJuz">جز پر جائیں</string>
     <string name="quranOpenQuickly">جلدی کھولیں</string>
     <string name="quranJuzFrom">%1$s %2$s سے</string>
     <string name="exploreSurahs">%1$s سورتیں</string>
@@ -275,4 +264,38 @@
     <string name="insightsBest">زیادہ سے زیادہ %1$s</string>
     <string name="insightsDailyAverage">روزانہ اوسط</string>
     <string name="insightsRingsNote">جب آج کا وقت اب تک کے سب سے لمبے دن کے برابر ہو جائے تو دائرہ پورا ہو جاتا ہے۔ درمیان میں آج کا وقت ہے، کل کے مقابلے میں۔ کسی سطر کو چھو کر اس کا وقت دیکھیں۔</string>
+    <!-- The first run's film and its steps. -->
+    <string name="filmSkip">چھوڑیں</string>
+    <string name="filmDayTitle">فجر سے عشاء تک، آپ کے ساتھ</string>
+    <string name="filmRamadanTitle">اور پورے رمضان میں بھی</string>
+    <string name="filmIconTitle">اپنی پسند کا آئیکن</string>
+    <string name="filmAzan">اذان، ٹھیک وقت پر</string>
+    <string name="filmQuran">قرآن، پڑھنے اور سننے کے لیے</string>
+    <string name="filmQibla">قبلہ، آپ جہاں بھی ہوں</string>
+    <string name="filmMoon">ہر تاریخ، اپنے چاند کے ساتھ</string>
+    <string name="filmDuas">سحری اور افطار کے اوقات، دعاؤں کے ساتھ</string>
+    <string name="filmYears">ہر سال کا رمضان، گزشتہ بھی، آئندہ بھی</string>
+    <string name="filmIcons">چھ آئیکن، ترتیبات میں سے چنیں</string>
+    <string name="filmSuhoorEnds">ختم سحری</string>
+    <string name="filmDay">دن</string>
+    <string name="filmAyahMeaning">ہاں ہاں مشکل کے ساتھ آسانی بھی ہے</string>
+    <string name="filmSuhoorMeaning">اور میں نے ماہِ رمضان کے کل کے روزے کی نیت کی</string>
+    <string name="filmIftarMeaning">پیاس بجھ گئی، رگیں تر ہو گئیں اور اجر ثابت ہو گیا، اگر اللہ نے چاہا</string>
+    <string name="onboardingChooseLanguage">اپنی زبان منتخب کریں</string>
+    <string name="onboardingLanguageLater">آپ اسے بعد میں ترتیبات سے بدل سکتے ہیں</string>
+    <string name="ramadanOfYear">رمضان %1$s</string>
+    <string name="ramadanFast">روزہ %1$s گھنٹے %2$s منٹ کا ہے</string>
+    <string name="ramadanOddNights">آخری عشرے کی طاق راتیں، ایک شام پہلے سے</string>
+    <string name="ramadanDuas">دعائیں</string>
+    <string name="ramadanAtSuhoor">سحری میں: روزے کی نیت</string>
+    <string name="ramadanAtIftar">افطار کے وقت</string>
+    <string name="ramadanAtIftarOther">افطار کی دوسری دعا</string>
+    <string name="ramadanOtherMeaning">اے اللہ! میں نے تیرے لیے روزہ رکھا اور تیرے رزق پر افطار کیا</string>
+    <string name="ramadanScholars">علماء کے الفاظ</string>
+    <string name="ramadanAbuDawud">ابو داؤد %1$s</string>
+    <string name="ramadanEvery">ہر سال کا رمضان</string>
+    <string name="ramadanComing">آنے والا</string>
+    <string name="ramadanMoonSighting">چاند کی تاریخ درست کریں</string>
+    <string name="ramadanMoonSightingSubtitle">اپنے ملک کے اعلان کے مطابق</string>
+    <string name="ramadanNoLocation">سحری اور افطار کے اوقات کے لیے اپنا مقام منتخب کریں</string>
 </resources>

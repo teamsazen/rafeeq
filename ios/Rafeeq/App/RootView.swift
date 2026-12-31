@@ -10,8 +10,8 @@ struct RootView: View {
     var body: some View {
         let settings = RafeeqCore.Settings.shared
         let mode = settings.themeMode
-        // The welcome's wall is dark in both themes, and the status bar on it light.
-        let onWall = !nav.onboarded && OnboardingFlow.shared.onWall
+        // The first run's film is the same in both themes, and has its own status bar.
+        let film = nav.onboarded ? nil : OnboardingFlow.shared.scheme
         let dark = mode == .system ? scheme == .dark : mode == .dark
         let palette = dark ? Palette.dark : Palette.light
         let language = settings.language
@@ -53,7 +53,7 @@ struct RootView: View {
         .environment(\.appLanguage, language)
         .environment(\.layoutDirection, language.rtl ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: language.code))
-        .preferredColorScheme(onWall ? .dark : mode == .system || SkyUnderClock.shared.now ? nil : (mode == .dark ? .dark : .light))
+        .preferredColorScheme(film ?? (mode == .system || SkyUnderClock.shared.now ? nil : (mode == .dark ? .dark : .light)))
         .onChange(of: mode, initial: true) {
             WindowTheme.apply(mode == .system ? .unspecified : (mode == .dark ? .dark : .light))
         }
@@ -102,7 +102,7 @@ struct RootView: View {
     private func systemBar(_ route: Route) -> Bool {
         switch route {
         case .customizeToday, .notificationSettings, .notificationEditor,
-             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLine, .sixteenLineIndex,
+             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
              .quranReader, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
         default:
@@ -122,6 +122,7 @@ struct RootView: View {
         switch route {
         case .prayerTimes: PrayerTimesScreen()
         case .hijriCalendar: HijriCalendarScreen()
+        case .ramadan: RamadanScreen()
         case .asmaList: AsmaListScreen()
         case .asmaDetail(let refs, let index): AsmaDetailScreen(refs: refs, start: index)
         case .namaz(let tab): NamazScreen(tab: tab)
@@ -130,8 +131,9 @@ struct RootView: View {
         case .ayahPicture(let surah, let ayah, let look): AyahPictureScreen(surah: surah, ayah: ayah, look: look)
         case .pictureSurahPicker: PictureSurahPickerScreen()
         case .pictureAyahPicker: PictureAyahPickerScreen()
+        case .sixteenLineHome: SixteenLineHomeScreen()
         case .sixteenLine: SixteenLineScreen()
-        case .sixteenLineIndex(let page): SixteenLineIndexScreen(currentPage: page)
+        case .sixteenLineIndex(let page): SixteenLineHomeScreen(from: page)
         case .notificationEditor(let id):
             if let key = NotifKey.of(id) { NotificationEditorScreen(key: key) }
         case .insights: InsightsScreen()

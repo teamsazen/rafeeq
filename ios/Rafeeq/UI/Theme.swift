@@ -149,9 +149,7 @@ enum AppFont {
     static func urdu(_ size: CGFloat) -> Font { .custom(urduName, size: size) }
     /// PDMS Saleem for the Quran's Arabic.
     static func quran(_ size: CGFloat) -> Font { .custom("_PDMS_Saleem_QuranFont", size: size) }
-    /// QuranWBW's AlQuran Neo for the 16 line Quran (not in git; see CONTRIBUTING.md).
-    static func indopak(_ size: CGFloat) -> Font { .custom("AlQuranNeo5x3-Arabic", size: size) }
-    /// DigitalKhatt IndoPak for the ayah by ayah views.
+    /// DigitalKhatt IndoPak for the ayah by ayah views and the 16 line Quran.
     static let khattName = "DigitalKhattIndoPakRegular"
     static func khatt(_ size: CGFloat) -> Font { .custom(khattName, size: size) }
     /// QUL's surah name font: the text "surah001" draws surah 1's banner.

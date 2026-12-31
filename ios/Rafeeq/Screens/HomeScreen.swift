@@ -2,7 +2,7 @@ import RafeeqCore
 import SwiftUI
 
 /// The Rafeeq tab: the name and the day at the top, then a single column of cards: the day's
-/// prayers with the countdown to Ramadan or another Islamic day at their foot, where the Quran was left, Explore,
+/// prayers with the countdown to Ramadan or another Islamic day at their foot, Explore,
 /// the name and the ayah of the day and sharing. Search and Insights stay at the top; search looks through the whole app right here.
 struct HomeScreen: View {
     @Environment(Navigator.self) private var nav
@@ -77,15 +77,11 @@ struct HomeScreen: View {
                 HomeTitle(date: date, correctHijri: correctHijri)
                     .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < 22 } action: { collapsed = $0 }
             }
-            VStack(spacing: HomeStyle.gap) {
-                HomeTopCard(day: cache.day(settings.location, date, settings), clock: clock,
-                            occasions: cache.occasions(settings.location, date, settings, features.homeCountdown),
-                            correctHijri: correctHijri)
-                    .homeRise(0)
-                ContinueReadingCard().homeRise(1)
-            }
-            HomeSectionTitle(title: tr("homeExplore")).homeRise(2)
-            ExploreGrid(date: date).homeRise(2)
+            HomeTopCard(day: cache.day(settings.location, date, settings), clock: clock,
+                        occasions: cache.occasions(settings.location, date, settings, features.homeCountdown),
+                        correctHijri: correctHijri)
+                .homeRise(0)
+            ExploreGrid(date: date).padding(.top, HomeStyle.gap).homeRise(1)
             nameOfDay(date)
             HomeSectionTitle(title: tr("dailyAyah"))
             DailyAyahCard(date: date, glow: glow).id(dailyAyahID)

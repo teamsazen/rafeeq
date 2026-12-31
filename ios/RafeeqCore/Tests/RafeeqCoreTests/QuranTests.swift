@@ -6,7 +6,8 @@ import Testing
 /// as the Android app's QuranTextTest, SixteenLineIndexTest and IndoPakTextTest.
 struct QuranTests {
     static let quran = try! QuranText.load(from: Paths.assets.appendingPathComponent("quran.json"))
-    static let sixteen = try! SixteenLineQuran.load(from: Paths.assets.appendingPathComponent("quran_16_line.json"))
+    static let indoPak = try! IndoPakText.load(from: Paths.assets.appendingPathComponent("quran_indopak.json"))
+    static let sixteen = try! SixteenLineQuran.load(from: Paths.assets.appendingPathComponent("quran_16_line.json"), text: indoPak)
 
     @Test func theWholeQuranLoads() {
         let q = Self.quran
@@ -33,34 +34,44 @@ struct QuranTests {
         #expect(Self.quran.surah(9).ayahs[0].withoutBismillah == Self.quran.surah(9).ayahs[0].text)
     }
 
-    @Test func everyAyahEndsOnAPage() {
-        // 6236 ayahs; the IndoPak text marks every one with a ring.
-        #expect(Self.sixteen.ayahPages.count == 6236)
+    @Test func thePagesHoldTheWholeTextInOrder() {
+        var words: [Int: [PageWord]] = [:]
+        var order: [Int] = []
+        for case .ayahs(let line) in Self.sixteen.pages.joined() {
+            for word in line.words {
+                if order.last != word.ayah { order.append(word.ayah) }
+                words[word.ayah, default: []].append(word)
+            }
+        }
+        #expect(order.count == 6236 && order == order.sorted())
+        for (key, its) in words {
+            #expect(its.dropLast().map(\.text) == Self.indoPak[key]?.words, "\(key)")
+            #expect(its.last!.end && its.filter(\.end).count == 1, "\(key) has one end mark, its last word")
+            #expect(its.last!.text.unicodeScalars.reversed().starts(with: Self.indoPak[key]!.signs.unicodeScalars.reversed()), "\(key) keeps its signs")
+        }
+    }
+
+    @Test func everySurahOpensUnderItsBanner() {
+        var surah = 0
+        for line in Self.sixteen.pages.joined() {
+            switch line {
+            case .surahName(let number):
+                surah += 1
+                #expect(number == surah)
+            case .ayahs(let line): #expect(line.words.allSatisfy { $0.ayah / 1000 == surah })
+            case .bismillah: break
+            }
+        }
+        #expect(surah == 114)
+        #expect(Self.sixteen.bismillah.count == 4)
+    }
+
+    @Test func ayahsAreFoundOnTheirPages() {
+        #expect(Self.sixteen.pageCount == 548)
         #expect(Self.sixteen.ayahPages[1001] == 1)
         #expect(Self.sixteen.ayahPages[114006] == Self.sixteen.pageCount)
-    }
-
-    @Test func everyWordHasItsAyah() {
-        for (p, page) in Self.sixteen.pages.enumerated() {
-            for (l, line) in page.enumerated() {
-                if case .ayahs = line {
-                    #expect(Self.sixteen.wordAyahs[p][l]!.allSatisfy { $0 > 1000 }, "page \(p + 1) line \(l)")
-                }
-            }
-        }
-    }
-
-    @Test func everyRukuEndsAtARingOnItsLine() {
-        var rukus = 0
-        for (p, page) in Self.sixteen.pages.enumerated() {
-            for (l, line) in page.enumerated() {
-                if case .ayahs(let a) = line, a.ruku != nil {
-                    rukus += 1
-                    #expect(Self.sixteen.rukuRings[p][l] >= 0, "ruku on page \(p + 1) line \(l) has no ring")
-                }
-            }
-        }
-        #expect(rukus > 500)
+        // A surah starts at its banner, which can close the page before its first ayah.
+        for surah in 1...114 { #expect((0...1).contains(Self.sixteen.ayahPages[surah * 1000 + 1]! - Self.sixteen.surahStartPages[surah - 1]), "surah \(surah)") }
     }
 
     @Test func pagesKnowTheirSurahAndJuz() {
@@ -74,7 +85,7 @@ struct QuranTests {
     }
 
     @Test func indoPakTextHasEveryAyahWithoutItsNumber() throws {
-        let text = try IndoPakText.load(from: Paths.assets.appendingPathComponent("quran_indopak.json"))
+        let text = Self.indoPak
         #expect(text.count == 6236)
         for (key, ayah) in text {
             #expect(ayah.words.allSatisfy { $0.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) } }, "\(key) has an empty word")

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds assets/quran_16_line.json from the QUL downloads.
+"""Builds the 16 line mushaf word by word from the QUL downloads, for
+sixteen_line_layout.py to make assets/quran_16_line.json from.
 
 Inputs:
   - taj-indopak-16-lines.db  Mushaf layout 11, "Indopak 16 lines (Taj company)",
@@ -9,28 +10,24 @@ Inputs:
                              words by this script's word ids.
   - IP-H-WA.txt              QuranWBW's IndoPak v5.4 Hanafi text, word by word
                              with ayah signs ("Data/Word by Word" in their
-                             "Indopak v5.4 Hanafi Version" package). This is
-                             the text that ships.
+                             "Indopak v5.4 Hanafi Version" package)
 
 The QuranWBW text is used exactly as given: each QUL word id is matched to
 its v5.4 word by comparing letters, and three places where v5.4 writes
 "بَعْدَ مَا" as one word take both ids.
 
-The text is drawn with the matching AlQuranNeo v5.x font from the same
-package, read from assets/fonts/AlQuranNeo5x3-Arabic.ttf. That file is not
-committed: QuranWBW gave Rafeeq written permission to use it, but not to
-share it. Text and font belong together: each ayah ends with a private-use
-character that the font draws as the numbered ayah ring, and the waqf signs
-are encoded for this font.
+This text is only used to find where each line breaks: the apps draw the
+pages with the text of assets/quran_indopak.json. Each ayah here ends with a
+private-use character, its numbered ring in QuranWBW's own font.
 
 Surah headings use QUL's "Surah name font v2" (resource 455), shipped as
 assets/fonts/SurahNameV2.ttf: it draws "surah001" to "surah114" as the
 calligraphic name of that surah.
 
 Usage:
-  python3 android/scripts/build_sixteen_line_quran.py LAYOUT_DB WORDS_DB WBW_TXT [OUT_JSON]
+  python3 android/scripts/build_sixteen_line_quran.py LAYOUT_DB WORDS_DB WBW_TXT OUT_JSON
 
-Output shape (kept compact because it ships in the app):
+Output shape:
   {
     "pages": [                         # 548 pages, in order
       [                                # one page = up to 16 lines
@@ -93,10 +90,10 @@ def match_words(ids: list, qul: list, wbw: list) -> dict:
 
 
 def main() -> None:
-    if len(sys.argv) < 4:
+    if len(sys.argv) < 5:
         sys.exit(__doc__)
     layout_db, words_db, wbw_txt = sys.argv[1], sys.argv[2], sys.argv[3]
-    out = Path(sys.argv[4]) if len(sys.argv) > 4 else ASSETS / "quran_16_line.json"
+    out = Path(sys.argv[4])
 
     ids, qul = [], []
     word_ayah = {}

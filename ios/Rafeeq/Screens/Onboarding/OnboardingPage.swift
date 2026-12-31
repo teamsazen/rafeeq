@@ -1,30 +1,32 @@
 import SwiftUI
 
-/// One step: its symbol (or, to welcome, the app icon), a large title and what it is for,
-/// then its rows, as a native grouped list that scrolls when they need the room.
+/// One step: its title, a line on what it is for, and its cards, scrolling when they need the room.
 struct OnboardingPage<Content: View>: View {
-    let step: OnboardingStep
-    /// On screen now: its symbol bounces as it arrives.
-    let current: Bool
     let title: String
     let subtitle: String
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        List {
-            Section {
-                OnboardingHero(step: step, current: current, title: title, subtitle: subtitle)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 8, trailing: 8))
-                    .listRowBackground(Color.clear)
+        ScrollView {
+            VStack(alignment: .leading, spacing: HomeStyle.gap) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .homeFont(28, urdu: 30, .bold, relativeTo: .title)
+                        .foregroundStyle(Color.primary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(subtitle)
+                        .homeFont(16, urdu: 18, relativeTo: .callout)
+                        .foregroundStyle(Color.secondary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
+                content()
             }
-            content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(EdgeInsets(top: 28, leading: HomeStyle.side, bottom: 16, trailing: HomeStyle.side))
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
-        .scrollContentBackground(.hidden)
-        .readableMargins()
         .scrollBounceBehavior(.basedOnSize)
-        .frame(maxWidth: 640)
-        .frame(maxWidth: .infinity)
     }
 }

@@ -6,6 +6,7 @@ import UIKit
 enum Route: Hashable {
     case prayerTimes
     case hijriCalendar
+    case ramadan
     case asmaList
     case asmaDetail(refs: [String], index: Int)
     case namaz(tab: Int)
@@ -14,6 +15,8 @@ enum Route: Hashable {
     case ayahPicture(surah: Int?, ayah: Int?, look: ShareLook? = nil)
     case pictureSurahPicker
     case pictureAyahPicker
+    /// The 16 line Quran's own first page, its reader, and the reader's index.
+    case sixteenLineHome
     case sixteenLine
     case sixteenLineIndex(page: Int)
     case notificationEditor(String)

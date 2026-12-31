@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +71,8 @@ import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
+import com.satechdev.rafeeqapp.data.LastRead
+import com.satechdev.rafeeqapp.data.ReadingPlace
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.audio.PlaybackScope
 import com.satechdev.rafeeqapp.data.audio.QuranAudio
@@ -97,6 +101,7 @@ import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /** A surah or a juz. */
 sealed interface Section {
@@ -181,6 +186,13 @@ fun ReaderScreen(route: Route.QuranReader) {
         }
     }
     LaunchedEffect(section) { if (ReaderState.jumpTo == null) list.scrollToItem(0) }
+    // Where reading is, kept for the Qur'an tab's Continue once the page has rested there a moment.
+    LaunchedEffect(items) {
+        snapshotFlow { if (ReaderState.jumpTo == null) list.ayahBeingRead(items) else null }.collectLatest { ayah ->
+            delay(400)
+            if (ayah != null) LastRead.place = ReadingPlace(ayah.surahNumber, ayah.numberInSurah, (section as? Section.OfJuz)?.number)
+        }
+    }
 
     val audio = QuranAudio.now
     // The reader follows the recitation into the next surah or juz...
@@ -283,6 +295,17 @@ fun ReaderScreen(route: Route.QuranReader) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Box(Modifier.background(if (audio.isVisible) homeCardColor else Color.Transparent).navigationBarsPadding()) { MiniPlayerSlot(color = homeCardColor) }
     }
+}
+
+/** The ayah in the middle of the screen, where one opened from elsewhere is put; at either end of the list the first or the last. */
+private fun LazyListState.ayahBeingRead(items: List<ReaderItem>): Ayah? {
+    val verses = { of: List<ReaderItem> -> of.firstNotNullOfOrNull { (it as? ReaderItem.Verse)?.ayah } }
+    if (items.isEmpty() || layoutInfo.visibleItemsInfo.isEmpty()) return null
+    if (!canScrollBackward) return verses(items)
+    if (!canScrollForward) return verses(items.asReversed())
+    val middle = (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2
+    val at = layoutInfo.visibleItemsInfo.lastOrNull { it.offset <= middle }?.index ?: return null
+    return verses(items.drop(at)) ?: verses(items.asReversed())
 }
 
 private fun readerItems(quran: QuranText, section: Section): List<ReaderItem> = when (section) {

@@ -78,8 +78,7 @@ struct HomePrayerCard: View {
                         )
                     }
                 }
-                .padding(.top, 6)
-                .padding(.bottom, 5)
+                .padding(.vertical, 10)
                 .animation(still ? nil : .smooth(duration: 0.5), value: nextKind)
                 .animation(still ? nil : .smooth(duration: 0.5), value: now.minute)
             }
@@ -106,7 +105,7 @@ private struct HomePrayerRow: View {
     let time: String
     let state: Place
     @Environment(\.palette) private var p
-    @ScaledMetric(relativeTo: .callout) private var height: CGFloat = 26
+    @ScaledMetric(relativeTo: .callout) private var height: CGFloat = 30
     @ScaledMetric(relativeTo: .callout) private var digits: CGFloat = 16
 
     var body: some View {

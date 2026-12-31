@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
+import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.hijri.HijriDate
 import com.satechdev.rafeeqapp.tr
@@ -170,6 +171,8 @@ fun HijriCalendarScreen() {
                     )
                 }
             }
+            Spacer(Modifier.height(HomeGap))
+            RamadanRow(LocalDate.now()) { nav.push(Route.Ramadan) }
             if (upcoming.isNotEmpty()) {
                 HomeSectionTitle(tr(R.string.calendarUpcoming), top = 24.dp)
                 // Tapping one turns the calendar to its month and picks its day.
@@ -181,6 +184,18 @@ fun HijriCalendarScreen() {
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/** The way to the Ramadan page, with the coming Ramadan's days. */
+@Composable
+private fun RamadanRow(today: LocalDate, onClick: () -> Unit) {
+    val correction = Settings.hijriCorrection
+    val language = Settings.language
+    val month = remember(today, correction) { RamadanMonth(RamadanMonth.coming(today, correction), correction) }
+    val days = remember(month, language) { DateWords(language).span(month.first, month.last) }
+    WhiteList(inset = IconInset) {
+        row("ramadan") { SettingsCard(Glyph.Nightlight, tr(R.string.ramadanOfYear, localNumber(month.year)), days, onClick = onClick) }
     }
 }
 

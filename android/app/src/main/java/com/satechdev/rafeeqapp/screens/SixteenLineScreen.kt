@@ -49,7 +49,6 @@ import com.satechdev.rafeeqapp.data.quran.QuranText
 import com.satechdev.rafeeqapp.data.quran.SixteenLinePosition
 import com.satechdev.rafeeqapp.data.quran.SixteenLineQuran
 import com.satechdev.rafeeqapp.data.quran.SixteenLineStore
-import com.satechdev.rafeeqapp.data.quran.SurahNames
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Spinner
@@ -64,15 +63,15 @@ import kotlin.math.hypot
 /** Flutter Prefs.isQuranAutoScrollEnabled, shared with the reader. */
 private const val AUTO_SCROLL_KEY = "isQuranAutoScrollEnabled"
 
-/** The page the 16 line reader was last on (Flutter's sixteen_line_quran_last_page). */
+/** The page the 16 line reader was last on. */
 const val SIXTEEN_LINE_LAST_PAGE = "sixteen_line_quran_last_page"
 
-/** A jump from the index, consumed by the reader (the Flutter index returns a position). */
+/** A place picked in the index or on the 16 line home, consumed by the reader. */
 object SixteenLineJump {
     var to by mutableStateOf<SixteenLinePosition?>(null)
 }
 
-/** Reads the IndoPak 16 line mushaf page by page, as sixteen_line_quran_screen.dart. */
+/** Reads the IndoPak 16 line mushaf page by page; the name at the top opens the index. */
 @Composable
 fun SixteenLineScreen() {
     val nav = LocalNavigator.current
@@ -89,7 +88,6 @@ fun SixteenLineScreen() {
     }
     var page by remember { mutableStateOf(Settings.int(SIXTEEN_LINE_LAST_PAGE) ?: 1) }
     val q = quran
-    val urdu = Settings.language.rtl
 
     Column(Modifier.fillMaxSize().background(homePage)) {
         Row(
@@ -101,7 +99,7 @@ fun SixteenLineScreen() {
             Column(Modifier.weight(1f).pressable(if (q == null) null else index).padding(horizontal = 12.dp)) {
                 if (q != null && text != null) {
                     val surah = q.surahForPage(page)
-                    Txt(if (urdu) SurahNames.urdu[surah] else text!!.surah(surah).englishName, homeStyle(18, 20, homeInk, FontWeight.SemiBold), maxLines = 1)
+                    Txt(surahTitle(text!!.surah(surah)), homeStyle(18, 20, homeInk, FontWeight.SemiBold), maxLines = 1)
                     Txt("${tr(R.string.juz)} ${localNumber(q.juzForPage(page))} · ${tr(R.string.sixteenLinePageNumber, localNumber(page))}", homeStyle(13, 14, homeSoft), maxLines = 1)
                 } else {
                     Txt(tr(R.string.sixteenLineQuran), homeStyle(18, 21, homeInk, FontWeight.SemiBold), maxLines = 1)
@@ -161,8 +159,7 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
         val target = playing?.let { quran.ayahPages[it] } ?: return@LaunchedEffect
         if (audio.isPlaying && target - 1 != pager.currentPage && Settings.bool(AUTO_SCROLL_KEY, true)) pager.animateScrollToPage(target - 1)
     }
-    val surahNames = remember(text) { text.surahs.map { it.name } }
-    val englishNames = remember(text) { text.surahs.map { it.englishName } }
+    val paper = nameTone.paper
 
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
@@ -241,9 +238,10 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
                 val appDirection = if (Settings.language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                 CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
                     val current = index == pager.currentPage
+                    val name = surahTitle(text.surah(quran.surahForPage(index + 1)))
                     Box(
                         Modifier.fillMaxSize()
-                            .then(if (still || zoomed) Modifier else Modifier.mushafPageTurn(pager, index, homePage, p.dark) { touchHeight })
+                            .then(if (still || zoomed) Modifier else Modifier.mushafPageTurn(pager, index, homePage, p.dark, paper) { touchHeight })
                             .clipToBounds().graphicsLayer {
                             if (current && zoomed) {
                                 transformOrigin = TransformOrigin(0f, 0f)
@@ -254,7 +252,7 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
                             }
                         },
                     ) {
-                        SixteenLinePage(quran, index + 1, surahNames, englishNames, highlight?.takeIf { it.first == index + 1 }?.second, playing) { key ->
+                        SixteenLinePage(quran, index + 1, "$name, ${tr(R.string.sixteenLinePageNumber, localNumber(index + 1))}", highlight?.takeIf { it.first == index + 1 }?.second, playing) { key ->
                             if (index == pager.settledPage && !pager.isScrollInProgress && fingers < 2) onAyahTap(key)
                         }
                     }

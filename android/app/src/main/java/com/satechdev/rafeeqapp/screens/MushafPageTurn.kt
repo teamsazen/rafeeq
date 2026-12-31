@@ -62,7 +62,8 @@ internal fun rememberMushafFling(pager: PagerState, reducedMotion: Boolean): Tar
 /**
  * RTL leaf: the next sheet stays still underneath while this sheet peels to the right.
  * Only drawing changes during a drag; Quran text is not remeasured or rasterized to bitmaps.
- * The fold is slightly oblique according to finger height, with a rounded paper back and
+ * The fold is slightly oblique according to finger height, with a rounded paper back
+ * ([reverse], the colour of the page on [paper]) and
  * separate contact/cast shadows. Reversing the gesture reverses this exact geometry.
  */
 internal fun Modifier.mushafPageTurn(
@@ -70,6 +71,7 @@ internal fun Modifier.mushafPageTurn(
     index: Int,
     paper: Color,
     dark: Boolean,
+    reverse: Color,
     touchHeight: () -> Float,
 ): Modifier = this
     .zIndex(-index.toFloat())
@@ -123,10 +125,10 @@ internal fun Modifier.mushafPageTurn(
                     }
                 }
                 drawPath(back, Brush.linearGradient(
-                    0f to lerp(paper, Color.Black, if (dark) .45f else .2f),
-                    .24f to lerp(paper, Color.White, if (dark) .10f else .01f),
-                    .65f to paper,
-                    1f to lerp(paper, Color.Black, if (dark) .25f else .09f),
+                    0f to lerp(reverse, Color.Black, if (dark) .45f else .2f),
+                    .24f to lerp(reverse, Color.White, if (dark) .10f else .01f),
+                    .65f to reverse,
+                    1f to lerp(reverse, Color.Black, if (dark) .25f else .09f),
                     start = Offset(top, 0f), end = Offset(top + bend.coerceAtLeast(1f), 0f),
                 ))
             }

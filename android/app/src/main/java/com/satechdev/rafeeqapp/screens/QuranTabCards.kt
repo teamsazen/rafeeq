@@ -39,8 +39,10 @@ import androidx.compose.ui.unit.em
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
+import com.satechdev.rafeeqapp.data.LastRead
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.quran.QuranText
+import com.satechdev.rafeeqapp.data.quran.SixteenLineQuran
 import com.satechdev.rafeeqapp.data.quran.Surah
 import com.satechdev.rafeeqapp.data.quran.SurahNames
 import com.satechdev.rafeeqapp.tr
@@ -50,7 +52,7 @@ import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
 
-// The top of the Qur'an tab: where reading was left, and the surahs opened most; the same on iOS.
+// The top of the Qur'an tab and of the 16 line Quran: where reading was left; and the surahs opened most; the same on iOS.
 
 /** A surah's name in the app's language. */
 internal fun surahTitle(surah: Surah) = if (Settings.language.rtl) SurahNames.urdu[surah.number] else surah.englishName
@@ -76,44 +78,70 @@ internal fun CalmText(largest: Float = 1.15f, content: @Composable () -> Unit) {
 }
 
 /**
- * Where the 16 line Quran was left, as the opening of an old Quran: the surah in calligraphy inside
- * the braid of the names' pages, the page and juz, and how far through the book that is.
+ * Where the ayah by ayah reader was left, on the Qur'an tab: its surah, the ayah and juz, and how
+ * far through the surah that is.
  */
 @Composable
-internal fun QuranContinueCard(modifier: Modifier = Modifier) {
+internal fun QuranContinueCard(quran: QuranText, modifier: Modifier = Modifier) {
     val nav = LocalNavigator.current
+    val last = LastRead.place
+    val surah = quran.surahs[(last?.surah ?: 1) - 1]
+    val ayah = surah.ayahs[((last?.ayah ?: 1) - 1).coerceIn(surah.ayahs.indices)]
+    OpeningCard(
+        surah = surah.number,
+        name = surahTitle(surah),
+        started = last != null,
+        place = "${tr(R.string.quranAyahOf, localNumber(ayah.numberInSurah), localNumber(surah.ayahs.size))} · ${tr(R.string.juz)} ${localNumber(ayah.juz)}",
+        progress = if (last == null) 0f else ayah.numberInSurah.toFloat() / surah.ayahs.size,
+        modifier,
+    ) { nav.push(last?.route(quran) ?: Route.QuranReader(surah = 1)) }
+}
+
+/** Where the 16 line Quran was left, on its own first page: the page and juz, and how far through the book that is. */
+@Composable
+internal fun SixteenLineContinueCard(quran: SixteenLineQuran, text: QuranText, modifier: Modifier = Modifier) {
+    val nav = LocalNavigator.current
+    val stored = Settings.int(SIXTEEN_LINE_LAST_PAGE)
+    val page = (stored ?: 1).coerceIn(1, quran.pageCount)
+    val surah = quran.surahForPage(page)
+    OpeningCard(
+        surah = surah,
+        name = surahTitle(text.surah(surah)),
+        started = stored != null,
+        place = "${tr(R.string.quranPageOf, localNumber(page), localNumber(quran.pageCount))} · ${tr(R.string.juz)} ${localNumber(quran.juzForPage(page))}",
+        progress = page.toFloat() / quran.pageCount,
+        modifier,
+    ) { nav.push(Route.SixteenLine) }
+}
+
+/** Where reading was left, as the opening of an old Quran: the surah in calligraphy inside the braid of the names' pages, the [place], and how far along it is. */
+@Composable
+private fun OpeningCard(surah: Int, name: String, started: Boolean, place: String, progress: Float, modifier: Modifier, onClick: () -> Unit) {
     val tone = nameTone
     val urdu = Settings.language.rtl
-    val at = rememberReadingPlace()
-    val label = tr(if (at?.started != true) R.string.homeStartReading else R.string.homeContinueReading)
-    val name = at?.let { tr(R.string.homeSurahName, if (urdu) SurahNames.urdu[it.surah] else it.english) }.orEmpty()
+    val spoken = tr(R.string.homeSurahName, name)
     CalmText {
         Column(
             modifier
                 .fillMaxWidth()
-                .pressable({ nav.push(Route.SixteenLine) }, scale = .98f)
+                .pressable(onClick, scale = .98f)
                 .clip(RoundedCornerShape(28.dp))
                 .background(tone.paper)
                 .drawWithCache {
                     val braid = Braid(size, density, edge = 19f, band = 12f)
                     onDrawBehind { braid.draw(this, tone) }
                 }
-                .semantics(mergeDescendants = true) { contentDescription = name }
+                .semantics(mergeDescendants = true) { contentDescription = spoken }
                 .padding(start = 36.dp, top = if (urdu) 31.dp else 35.dp, end = 36.dp, bottom = 38.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Txt(label, nameText(14, 17, tone.label, FontWeight.SemiBold), maxLines = 1)
-            Box(Modifier.height(if (urdu) 68.dp else 70.dp), contentAlignment = Alignment.Center) {
-                if (at != null) SurahCalligraphy(at.surah, 62.dp, tone.ink)
-            }
-            Txt(
-                at?.let { "${tr(R.string.quranPageOf, localNumber(it.page), localNumber(it.pages))} · ${tr(R.string.juz)} ${localNumber(it.juz)}" } ?: " ",
-                nameText(14, 16, tone.text.copy(alpha = .66f)).merge(tabularFigures), maxLines = 1,
-            )
+            Txt(tr(if (started) R.string.homeContinueReading else R.string.homeStartReading), nameText(14, 17, tone.label, FontWeight.SemiBold), maxLines = 1)
+            Box(Modifier.height(if (urdu) 68.dp else 70.dp), contentAlignment = Alignment.Center) { SurahCalligraphy(surah, 62.dp, tone.ink) }
+            Txt(place, nameText(14, 16, tone.text.copy(alpha = .66f)).merge(tabularFigures), maxLines = 1)
             Spacer(Modifier.height(if (urdu) 3.dp else 7.dp))
             Box(Modifier.width(190.dp)) {
                 HomeProgressBar(
-                    at?.let { it.page.toFloat() / it.pages } ?: 0f, 5.dp,
+                    progress, 5.dp,
                     color = if (palette.dark) NameTone.Gold else tone.band,
                     track = if (palette.dark) Color.White.copy(alpha = .1f) else Color(0xFFF0E3C4),
                 )

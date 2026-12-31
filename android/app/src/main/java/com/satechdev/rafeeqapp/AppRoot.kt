@@ -101,12 +101,13 @@ import com.satechdev.rafeeqapp.screens.PictureSurahPickerScreen
 import com.satechdev.rafeeqapp.screens.AsmaListScreen
 import com.satechdev.rafeeqapp.screens.ChooseReciterScreen
 import com.satechdev.rafeeqapp.screens.HijriCalendarScreen
+import com.satechdev.rafeeqapp.screens.RamadanScreen
 import com.satechdev.rafeeqapp.screens.NamazGuideScreen
 import com.satechdev.rafeeqapp.screens.NamazScreen
 import com.satechdev.rafeeqapp.screens.WuduScreen
 import com.satechdev.rafeeqapp.screens.MiniPlayerSlot
 import com.satechdev.rafeeqapp.screens.TilawatHost
-import com.satechdev.rafeeqapp.screens.SixteenLineIndexScreen
+import com.satechdev.rafeeqapp.screens.SixteenLineHomeScreen
 import com.satechdev.rafeeqapp.screens.SixteenLineScreen
 import com.satechdev.rafeeqapp.screens.OnboardingScreen
 import com.satechdev.rafeeqapp.screens.FirstLaunchNote
@@ -153,6 +154,7 @@ sealed interface Route {
     data class QuranAyahPicker(val audio: Boolean = false) : Route { override val key = "ayah-picker-$audio" }
     data object QuranSettings : Route { override val key = "quran-settings" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
+    data object Ramadan : Route { override val key = "ramadan" }
     data object AsmaList : Route { override val key = "asma-list" }
     // Each tab its own key, so opening Eid from search is not restored to the last tab seen.
     data class Namaz(val tab: Int = 0) : Route { override val key = "namaz-$tab" }
@@ -175,6 +177,7 @@ sealed interface Route {
     data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val look: String? = null) : Route { override val key = "ayah-picture-$surah-$ayah" }
     data object PictureSurahPicker : Route { override val key = "picture-surah" }
     data object PictureAyahPicker : Route { override val key = "picture-ayah" }
+    data object SixteenLineHome : Route { override val key = "sixteen-line-home" }
     data object SixteenLine : Route { override val key = "sixteen-line" }
     data class SixteenLineIndex(val page: Int) : Route { override val key = "sixteen-line-index" }
     data object PrayerTimes : Route { override val key = "prayer-times" }
@@ -267,26 +270,33 @@ object Toast {
     fun clear() { message = null }
 }
 
-/** Set while a screen that is dark in both themes, such as the welcome, is under the bars. */
-private var darkUnderBars by mutableStateOf(false)
-
-/** The same, dark under the status bar alone. */
+/** Set while a screen that is dark at its top in both themes is under the status bar. */
 private var darkUnderStatus by mutableStateOf(false)
 
 @Composable
-fun StatusBarOnDark(on: Boolean, both: Boolean = true) {
+fun StatusBarOnDark(on: Boolean) {
     DisposableEffect(on) {
         darkUnderStatus = on
-        darkUnderBars = on && both
-        onDispose { darkUnderStatus = false; darkUnderBars = false }
+        onDispose { darkUnderStatus = false }
+    }
+}
+
+/** What is under both bars whatever the theme, dark or light, as in the onboarding's film; null leaves it to the theme. */
+private var underBars by mutableStateOf<Boolean?>(null)
+
+@Composable
+fun BarsOver(dark: Boolean?) {
+    DisposableEffect(dark) {
+        underBars = dark
+        onDispose { underBars = null }
     }
 }
 
 /** Status and navigation bar icons that read on the current theme. */
 @Composable
 private fun SystemBarIcons(theme: Boolean) {
-    val dark = theme || darkUnderBars
-    val darkStatus = theme || darkUnderStatus
+    val dark = underBars ?: theme
+    val darkStatus = underBars ?: (theme || darkUnderStatus)
     val view = LocalView.current
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
@@ -415,6 +425,7 @@ fun AppRoot() {
                                         is Route.QuranAyahPicker -> QuranAyahPickerScreen(route.audio)
                                         Route.QuranSettings -> QuranSettingsScreen()
                                         Route.HijriCalendar -> HijriCalendarScreen()
+                                        Route.Ramadan -> RamadanScreen()
                                         Route.AsmaList -> AsmaListScreen()
                                         is Route.Namaz -> NamazScreen(route.tab)
                                         Route.Licences -> LicencesScreen()
@@ -435,7 +446,8 @@ fun AppRoot() {
                                         Route.PictureSurahPicker -> PictureSurahPickerScreen()
                                         Route.PictureAyahPicker -> PictureAyahPickerScreen()
                                         Route.SixteenLine -> SixteenLineScreen()
-                                        is Route.SixteenLineIndex -> SixteenLineIndexScreen(route.page)
+                                        Route.SixteenLineHome -> SixteenLineHomeScreen()
+                                        is Route.SixteenLineIndex -> SixteenLineHomeScreen(from = route.page)
                                         Route.PrayerTimes -> PrayerTimesScreen()
                                         Route.NotificationSettings -> NotificationSettingsScreen()
                                         is Route.NotificationEditor -> NotificationEditorScreen(route.notifKey)
@@ -469,7 +481,7 @@ fun AppRoot() {
 
             // The player floats over pushed screens; the tabs and the reader place it themselves.
             val top = nav.stack.last()
-            val ownSlot = top == Route.Shell || top is Route.QuranReader || top == Route.Onboarding || top == Route.SixteenLine || top is Route.SixteenLineIndex
+            val ownSlot = top == Route.Shell || top is Route.QuranReader || top == Route.Onboarding || top == Route.SixteenLine
             MiniPlayerSlot(Modifier.align(Alignment.BottomCenter).sheetBlur(), overlay = true, show = !ownSlot)
 
             TilawatHost()

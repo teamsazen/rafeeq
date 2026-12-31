@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The time left until Ramadan, Eid or another Islamic day, or the greeting once it has begun: a
 /// small night at the foot of the prayer card, its seconds rolling, a crescent glowing at the end.
-/// A tap opens the Islamic calendar.
+/// A tap opens the Islamic calendar, or Ramadan's.
 struct HomeCountdownFoot: View {
     let state: Countdown.State
     /// False when the clock jumps (back on Home after a while): the time is then set at once.
@@ -14,7 +14,7 @@ struct HomeCountdownFoot: View {
     @ScaledMetric(relativeTo: .title2) private var figure: CGFloat = 23
 
     var body: some View {
-        Button { nav.push(.hijriCalendar) } label: {
+        Button { nav.push(state.occasion.kind == .ramadan ? .ramadan : .hijriCalendar) } label: {
             HStack(spacing: 0) {
                 if let left = state.leftMillis {
                     VStack(alignment: .leading, spacing: 0) {
@@ -38,6 +38,7 @@ struct HomeCountdownFoot: View {
             .frame(minHeight: 56)
             .overlay(alignment: .trailing) { HomeMoon().frame(width: 90, height: 56) }
             .background(HomeStyle.night)
+            .clipped()
             .contentShape(.rect)
             .accessibilityElement(children: .combine)
         }
@@ -113,7 +114,6 @@ private struct HomeMoon: View {
             star(x: 32, y: 40, size: 1.6, seconds: 2.6)
             star(x: 80, y: 14, size: 2, seconds: 1.4)
         }
-        .clipped()
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
         .allowsHitTesting(false)

@@ -75,6 +75,7 @@ import com.satechdev.rafeeqapp.LocalThemeReveal
 import com.satechdev.rafeeqapp.Navigator
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Analytics
+import com.satechdev.rafeeqapp.data.LastRead
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.ThemeMode
 import com.satechdev.rafeeqapp.data.prayer.PrayerDay
@@ -163,10 +164,17 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Complete Namaz Guide", "مکمل نماز گائیڈ"), Both("Namaz", "نماز"), Glyph.MenuBook, "namaz guide how to pray method tashahhud darood sana نماز کا طریقہ") { push(Route.NamazGuide) },
     AppEntry(Both("Wudu", "وضو"), Both("Namaz", "نماز"), Glyph.MenuBook, "wudu wuzu ablution وضو") { push(Route.Wudu) },
     AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year moon phase chand tonight کیلنڈر ہجری چاند") { push(Route.HijriCalendar) },
+    AppEntry(Both("Ramadan calendar", "رمضان کیلنڈر"), Both("Explore › Islamic calendar", "دریافت کریں › اسلامی کیلنڈر"), Glyph.Nightlight, "ramadan ramzan ramadhan calendar timetable suhoor sehri sahur iftar iftari times fast fasting roza year past next 1447 1448 1449 laylatul qadr odd nights رمضان کیلنڈر سحری افطار روزہ اوقات شب قدر طاق راتیں") { push(Route.Ramadan) },
+    AppEntry(Both("Suhoor and iftar duas", "سحری اور افطار کی دعائیں"), Both("Ramadan calendar", "رمضان کیلنڈر"), Glyph.MenuBook, "dua duas suhoor sehri niyyah niyat intention fast fasting roza iftar iftari breaking break ramadan ramzan سحری افطار دعا دعائیں نیت روزہ رمضان") { push(Route.Ramadan) },
     AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 favourite favorite references hadith tirmidhi اسماء الحسنی اللہ پسندیدہ حوالہ") { push(Route.AsmaList) },
     AppEntry(Both("Ayah picture", "آیت کی تصویر"), Both("Explore", "دریافت کریں"), Glyph.PhotoOnRectangle, "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن story status whatsapp instagram post square wide size شیئر اسٹیٹس") { push(Route.AyahPicture()) },
     AppEntry(Both("Ayah picture designs", "آیت کی تصویر کے ڈیزائن"), Both("Explore › Ayah Picture", "دریافت کریں › آیت کی تصویر"), Glyph.Palette, "share ayah design customize style pattern safha jali mehrab zellige sona gold multani kashi ajrak chandni raat night shamsa saada plain dark light surah name calligraphy translation text size شیئر ڈیزائن نقش صفحہ جالی محراب زلیج سونا ملتانی اجرک چاندنی شمسہ سادہ") { push(Route.AyahPicture()) },
-    AppEntry(Both("16 Line Quran", "16 سطری قرآن"), Both("Explore", "دریافت کریں"), Glyph.QuranBookSolid, "16 line quran hafizi mushaf page sixteen continue reading last read سطری پڑھنا جاری") { push(Route.SixteenLine) },
+    AppEntry(Both("16 Line Quran", "16 سطری قرآن"), Both("Explore", "دریافت کریں"), Glyph.QuranBookSolid, "16 line quran hafizi mushaf page sixteen juz para surah سطری حافظی صفحہ پارہ") { push(Route.SixteenLineHome) },
+    AppEntry(Both("Continue reading", "پڑھنا جاری رکھیں"), Both("Qur'an", "قرآن"), Glyph.QuranSolid, "continue reading resume last read ayah where i left off quran tilawat پڑھنا جاری آخری آیت") {
+        val at = QuranStore.cached?.let { LastRead.place?.route(it) }
+        if (at != null) push(at) else tab(1)
+    },
+    AppEntry(Both("Continue the 16 Line Quran", "16 سطری قرآن جاری رکھیں"), Both("16 Line Quran", "16 سطری قرآن"), Glyph.QuranBookSolid, "continue reading resume last read page 16 line sixteen hafizi mushaf پڑھنا جاری آخری صفحہ سطری") { push(Route.SixteenLine) },
     AppEntry(Both("Prayer Times & More", "نماز کے اوقات اور مزید"), Both("Prayer", "نماز"), Glyph.AccessTime, "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar tomorrow yesterday another day sky sun moon اوقات کل") { push(Route.PrayerTimes) },
     // Settings
     AppEntry(Both("Language", "زبان"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Translate, "language english urdu زبان اردو") { showLanguageSheet(scope) },

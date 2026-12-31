@@ -130,7 +130,7 @@ internal fun ExploreGrid(date: LocalDate, list: LazyListState) {
         "homeCalendar" -> nav.push(Route.HijriCalendar)
         "homeAllahsNames" -> nav.push(Route.AsmaList)
         "homeAyahPicture" -> nav.push(Route.AyahPicture())
-        else -> nav.push(Route.SixteenLine)
+        else -> nav.push(Route.SixteenLineHome)
     }
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current

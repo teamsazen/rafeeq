@@ -55,12 +55,8 @@ fun DeveloperPanelScreen() {
             row("update") { SettingsCard(Glyph.BugReport, "Test Update Dialog", "Show the update ready dialog") { UpdatePrompt.install = {} } }
             row("prefs") { SettingsCard(Glyph.Code, "Shared Preferences", "View and manage local keys") { nav.push(Route.DeveloperPrefs) } }
         }
-        // The welcome page's design: people see the marquee; the others can be seen here at any time.
-        item(key = "onboardingTitle") { SectionTitle("Onboarding: welcome design") }
+        item(key = "onboardingTitle") { SectionTitle("Onboarding") }
         whiteList("design", inset = TextInset) {
-            WelcomeDesign.entries.forEach { design ->
-                row(design.name) { PickerTile(design.title, selected = WelcomeDesign.current == design) { WelcomeDesign.choose(design) } }
-            }
             row("show") { SettingsCard(Glyph.ViewCarousel, "Show Onboarding Now", "Finishing it brings you back to the app") { nav.reset(Route.Onboarding) } }
         }
         // Turn a flag off to see its screen or note again the next time the app opens.

@@ -1,22 +1,23 @@
 import Foundation
 
 /*
- * The IndoPak 16 line (Taj Company) mushaf, as the Android app's
- * data/quran/SixteenLine.kt. The layout is from the Quranic Universal Library
- * and the text is QuranWBW's IndoPak v5.4, used with their permission.
+ * The IndoPak 16 line (Taj Company) mushaf, as the Android app's data/quran/SixteenLine.kt. Its
+ * layout is from the Quranic Universal Library (android/scripts/sixteen_line_layout.py): how many
+ * words each line holds. The words are the ayah by ayah reader's own, from IndoPakText.
  */
 
-/// The end of a ruku, marked with ع in the margin of its line.
-public struct RukuEnd: Hashable, Sendable {
-    public let numberInSurah: Int
-    public let ayahCount: Int
+/// A word of the [ayah] (surah * 1000 + ayah), or its [end] mark: the ring with its number, and
+/// the signs that go with it.
+public struct PageWord: Hashable, Sendable {
+    public let text: String
+    public let ayah: Int
+    public let end: Bool
 }
 
-/// Words in reading order; ayah end signs are words of their own. Short lines sit in the middle.
+/// Words in reading order. Short lines sit in the middle.
 public struct AyahLine: Hashable, Sendable {
-    public let words: [String]
+    public let words: [PageWord]
     public let centered: Bool
-    public let ruku: RukuEnd?
 }
 
 public enum SixteenLine: Hashable, Sendable {
@@ -48,85 +49,28 @@ public final class SixteenLineQuran: Sendable {
     public let surahStartPages: [Int]
     public let juzStartPages: [Int]
     /// The bismillah over each surah, word by word.
-    public let bismillah: AyahLine
+    public let bismillah: [PageWord]
     public let juzQuarters: [SixteenLinePosition]
-
-    /// Which ayah each word belongs to, as surah * 1000 + ayah, by page and line (nil
-    /// for banner and bismillah lines). A word belongs to the ayah whose end ring
-    /// comes next, which can be on the next page.
-    public let wordAyahs: [[[Int]?]]
-
-    /// For a line that ends a ruku, the index of the word (the ring) that ends it, by page and line; -1 otherwise.
-    public let rukuRings: [[Int]]
 
     /// The page each ayah (surah * 1000 + ayah) starts on.
     public let ayahPages: [Int: Int]
 
     public var pageCount: Int { pages.count }
 
-    init(pages: [[SixteenLine]], surahStartPages: [Int], juzStartPages: [Int], bismillah: AyahLine, juzQuarters: [SixteenLinePosition]) {
+    init(pages: [[SixteenLine]], surahStartPages: [Int], juzStartPages: [Int], bismillah: [PageWord], juzQuarters: [SixteenLinePosition]) {
         self.pages = pages
         self.surahStartPages = surahStartPages
         self.juzStartPages = juzStartPages
         self.bismillah = bismillah
         self.juzQuarters = juzQuarters
-
-        var words: [[[Int]?]] = pages.map { page in
-            page.map { line in
-                if case .ayahs(let l) = line { return Array(repeating: 0, count: l.words.count) }
-                return nil
-            }
-        }
-        var rings = pages.map { Array(repeating: -1, count: $0.count) }
-        var ends: [Int: Int] = [:]
-        var pending: [(Int, Int, Int)] = []
-        var surah = 1
-        // Where each surah's rukus have reached, to find the ayah a ruku ends on.
-        var rukuAyah = 0
+        var starts: [Int: Int] = [:]
+        starts.reserveCapacity(6236)
         for (p, page) in pages.enumerated() {
-            for (l, line) in page.enumerated() {
-                switch line {
-                case .surahName(let number):
-                    surah = number
-                    rukuAyah = 0
-                    pending.removeAll()
-                case .ayahs(let ayahLine):
-                    var rukuEnd: Int?
-                    if let ruku = ayahLine.ruku {
-                        rukuAyah += ruku.ayahCount
-                        rukuEnd = rukuAyah
-                    }
-                    for (w, word) in ayahLine.words.enumerated() {
-                        pending.append((p, l, w))
-                        let ayah: Int?
-                        if let key = ringlessEnds[RinglessKey(p, l, w)] {
-                            ayah = key % 1000
-                        } else if surah == 1 && word.unicodeScalars.contains("\u{F61E}") {
-                            // The IndoPak text counts Al-Fatiha without its bismillah (an empty
-                            // ring) and ends ayah 6 at "an'amta 'alayhim"; recitation counts the
-                            // bismillah as ayah 1, so its rings are one ayah on.
-                            ayah = 1
-                        } else if surah == 1 {
-                            ayah = ayahEndNumber(word).map { $0 < 6 ? $0 + 1 : 7 }
-                        } else {
-                            ayah = ayahEndNumber(word)
-                        }
-                        if let ayah {
-                            let key = surah * 1000 + ayah
-                            ends[key] = pending[0].0 + 1
-                            for (pp, ll, ww) in pending { words[pp][ll]![ww] = key }
-                            pending.removeAll()
-                            if ayah == rukuEnd { rings[p][l] = w }
-                        }
-                    }
-                case .bismillah:
-                    break
-                }
+            for case .ayahs(let line) in page {
+                for word in line.words where starts[word.ayah] == nil { starts[word.ayah] = p + 1 }
             }
         }
-        wordAyahs = words
-        rukuRings = rings
-        ayahPages = ends
+        ayahPages = starts
     }
 
     public func juzQuarter(_ juz: Int, _ quarter: JuzQuarter) -> SixteenLinePosition {
@@ -157,17 +101,29 @@ public final class SixteenLineQuran: Sendable {
         return number
     }
 
-    /// Reads quran_16_line.json.
-    public static func load(from url: URL) throws -> SixteenLineQuran { try parse(Data(contentsOf: url)) }
+    /// Reads the layout in quran_16_line.json and fills it with the [text] of quran_indopak.json.
+    public static func load(from url: URL, text: [Int: AyahWords]) throws -> SixteenLineQuran { try parse(Data(contentsOf: url), text) }
 
-    static func parse(_ data: Data) throws -> SixteenLineQuran {
+    static func parse(_ data: Data, _ text: [Int: AyahWords]) throws -> SixteenLineQuran {
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let rawPages = json["pages"] as? [[[Any]]],
               let surahStart = json["surahStart"] as? [Int],
               let juzStart = json["juzStart"] as? [Int],
-              let bismillah = json["bismillah"] as? [String],
               let quarters = json["quarters"] as? [[Int]]
         else { throw CocoaError(.fileReadCorruptFile) }
+        // Every word of the Quran in order, each ayah closed by its end mark.
+        var words: [PageWord] = []
+        words.reserveCapacity(84_000)
+        for surah in 1...114 {
+            var ayah = 1
+            while let its = text[surah * 1000 + ayah] {
+                let key = surah * 1000 + ayah
+                words += its.words.map { PageWord(text: $0, ayah: key, end: false) }
+                words.append(PageWord(text: "\u{06DD}" + arabicDigits(ayah) + its.signs, ayah: key, end: true))
+                ayah += 1
+            }
+        }
+        var next = 0
         let pages: [[SixteenLine]] = try rawPages.map { page in
             try page.map { line in
                 switch line.first as? String {
@@ -177,80 +133,25 @@ public final class SixteenLineQuran: Sendable {
                 case "b":
                     return .bismillah
                 default:
-                    guard line.count >= 3, let centered = line[1] as? Int, let words = line[2] as? [String] else {
+                    guard line.count == 3, let centered = line[1] as? Int, let count = line[2] as? Int, next + count <= words.count else {
                         throw CocoaError(.fileReadCorruptFile)
                     }
-                    var ruku: RukuEnd?
-                    if line.count > 3, let r = (line[3] as? [[Int]])?.first, r.count >= 2 {
-                        ruku = RukuEnd(numberInSurah: r[0], ayahCount: r[1])
-                    }
-                    return .ayahs(AyahLine(words: words, centered: centered == 1, ruku: ruku))
+                    defer { next += count }
+                    return .ayahs(AyahLine(words: Array(words[next..<next + count]), centered: centered == 1))
                 }
             }
         }
+        guard next == words.count else { throw CocoaError(.fileReadCorruptFile) }
         return SixteenLineQuran(
             pages: pages,
             surahStartPages: surahStart,
             juzStartPages: juzStart,
-            bismillah: AyahLine(words: bismillah, centered: true, ruku: nil),
+            bismillah: Array(words.prefix { !$0.end }),
             juzQuarters: quarters.map { SixteenLinePosition(page: $0[0], line: $0[1]) }
         )
     }
-}
 
-/// Whether [word] ends an ayah: the text marks it with a private-use character,
-/// U+F500 for ayah 1 to U+F61D for ayah 286, which the font draws as the numbered
-/// ring. U+F61E is the bismillah's empty ring.
-public func isAyahEnd(_ word: String) -> Bool {
-    word.unicodeScalars.contains { (0xF500...0xF61E).contains($0.value) }
-}
-
-/// The ayah number on [word]'s end ring (1 to 286), or nil when it does not end an ayah.
-public func ayahEndNumber(_ word: String) -> Int? {
-    guard let s = word.unicodeScalars.first(where: { (0xF500...0xF61D).contains($0.value) }) else { return nil }
-    return Int(s.value) - 0xF500 + 1
-}
-
-private struct RinglessKey: Hashable {
-    let page: Int, line: Int, word: Int
-    init(_ page: Int, _ line: Int, _ word: Int) {
-        self.page = page
-        self.line = line
-        self.word = word
+    private static func arabicDigits(_ n: Int) -> String {
+        String(String.UnicodeScalarView(String(n).unicodeScalars.compactMap { Unicode.Scalar($0.value + 0x0660 - 0x30) }))
     }
 }
-
-/// Ayah ends the text marks with a sajdah ring or a bare sign instead of a numbered
-/// ring, found by android/scripts/sixteen_line_ayah_ends.py: page index, line,
-/// word to surah * 1000 + ayah.
-private let ringlessEnds: [RinglessKey: Int] = [
-    RinglessKey(64, 14, 2): 3171,
-    RinglessKey(100, 15, 5): 5031,
-    RinglessKey(118, 3, 6): 6036,
-    RinglessKey(145, 8, 4): 7091,
-    RinglessKey(158, 8, 2): 7206,
-    RinglessKey(225, 2, 6): 13015,
-    RinglessKey(244, 7, 6): 16050,
-    RinglessKey(263, 7, 2): 17109,
-    RinglessKey(276, 0, 2): 19031,
-    RinglessKey(277, 14, 6): 19058,
-    RinglessKey(300, 6, 9): 22018,
-    RinglessKey(306, 10, 1): 22077,
-    RinglessKey(327, 12, 1): 25058,
-    RinglessKey(327, 15, 2): 25060,
-    RinglessKey(337, 10, 5): 26208,
-    RinglessKey(340, 8, 11): 27026,
-    RinglessKey(374, 2, 4): 32015,
-    RinglessKey(374, 5, 8): 32018,
-    RinglessKey(383, 6, 1): 33060,
-    RinglessKey(408, 10, 3): 38024,
-    RinglessKey(420, 4, 4): 40006,
-    RinglessKey(426, 11, 9): 40069,
-    RinglessKey(431, 15, 8): 41038,
-    RinglessKey(447, 4, 4): 44044,
-    RinglessKey(470, 1, 1): 51054,
-    RinglessKey(474, 13, 9): 53062,
-    RinglessKey(534, 7, 4): 84021,
-    RinglessKey(539, 7, 1): 91011,
-    RinglessKey(541, 15, 4): 96019,
-]

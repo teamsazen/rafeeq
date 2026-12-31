@@ -149,9 +149,7 @@ object AppFonts {
     lateinit var sans: FontFamily; private set
     lateinit var urdu: FontFamily; private set
     lateinit var quran: FontFamily; private set
-    /** QuranWBW's AlQuran Neo for the 16 line Quran (not in git; see README "Getting Started"). */
-    lateinit var indopak: FontFamily; private set
-    /** DigitalKhatt IndoPak, for the ayah by ayah views. */
+    /** DigitalKhatt IndoPak, for the ayah by ayah views and the 16 line Quran. */
     lateinit var khatt: FontFamily; private set
     lateinit var khattFace: Typeface; private set
     /** The two translation fonts again, for text drawn word by word. */
@@ -169,7 +167,6 @@ object AppFonts {
         // scripts/space_urdu_font.py widens its space between words.
         urdu = FontFamily(Font("fonts/JameelNooriNastaleeq.ttf", assets))
         quran = FontFamily(Font("fonts/PDMSSaleemQuran.ttf", assets))
-        indopak = FontFamily(Font("fonts/AlQuranNeo5x3-Arabic.ttf", assets))
         surahFace = Typeface.createFromAsset(assets, "fonts/SurahNameV2.ttf")
         surahNames = FontFamily(surahFace)
         khatt = FontFamily(Font("fonts/DigitalKhattIndoPak.otf", assets))

@@ -16,23 +16,23 @@ struct QuranSearchResults: View {
             ContentUnavailableView(tr("noResultsFound"), systemImage: "magnifyingglass").padding(.top, 24)
         } else {
             if let (surah, n) = found.ayah {
-                heading(tr("goToAyah"))
+                QuranResultHeading(title: tr("goToAyah"))
                 Button { nav.push(.quranReader(surah: surah.number, ayah: n, juz: nil)) } label: { ayah(surah, n) }
                     .buttonStyle(HomePress(scale: 0.98))
                     .paper(first: true, last: true)
             }
             if !found.surahs.isEmpty {
-                heading(tr("surah"), found.surahs.count)
+                QuranResultHeading(title: tr("surah"), count: found.surahs.count)
                 ForEach(found.surahs, id: \.number) {
                     SurahRow(surah: $0).paper(first: $0.number == found.surahs.first?.number, last: $0.number == found.surahs.last?.number)
                 }
             }
             if !found.juz.isEmpty {
-                heading(tr("juz"), found.juz.count)
+                QuranResultHeading(title: tr("juz"), count: found.juz.count)
                 ForEach(found.juz, id: \.self) { JuzRow(juz: $0, quran: quran).paper(first: $0 == found.juz.first, last: $0 == found.juz.last) }
             }
             if !found.bookmarks.isEmpty {
-                heading(tr("bookmarks"), found.bookmarks.count)
+                QuranResultHeading(title: tr("bookmarks"), count: found.bookmarks.count)
                 ForEach(found.bookmarks, id: \.1.number) { surah, ayah in
                     BookmarkRow(surah: surah, ayah: ayah)
                         .paper(first: ayah.number == found.bookmarks.first?.1.number, last: ayah.number == found.bookmarks.last?.1.number)
@@ -58,18 +58,5 @@ struct QuranSearchResults: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .contentShape(.rect)
-    }
-
-    private func heading(_ title: String, _ count: Int? = nil) -> some View {
-        HStack(spacing: 8) {
-            Text(title).foregroundStyle(Color.secondary)
-            if let count { Text(localNumber(count)).foregroundStyle(p.accent) }
-        }
-        .homeFont(14, urdu: 17, .semibold, relativeTo: .subheadline)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8)
-        .padding(.top, 14)
-        .padding(.bottom, 8)
-        .accessibilityAddTraits(.isHeader)
     }
 }

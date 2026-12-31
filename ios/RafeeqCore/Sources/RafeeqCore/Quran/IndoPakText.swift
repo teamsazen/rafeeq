@@ -9,8 +9,8 @@ public struct AyahWords: Hashable, Sendable {
 }
 
 /// Every ayah in the IndoPak script that South Asia reads from print, for the ayah by ayah
-/// views, by surah * 1000 + ayah: QUL's text for the DigitalKhatt IndoPak font
-/// (android/scripts/build_indopak_text.py). The 16 line Quran has its own text and font.
+/// views and the 16 line Quran, by surah * 1000 + ayah: QUL's text for the DigitalKhatt IndoPak
+/// font (android/scripts/build_indopak_text.py).
 public enum IndoPakText {
     private static let ayahEnd: Unicode.Scalar = "\u{06DD}"
 

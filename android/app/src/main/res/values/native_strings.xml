@@ -26,7 +26,6 @@
     <string name="liveMutedToday">Azan muted today</string>
     <string name="liveMutedTomorrow">Azan muted tomorrow</string>
     <!-- The welcome page's title after "Rafeeq - ". -->
-    <string name="onboardingTagline">Quran, Qiblah &amp; Accurate Prayer Times</string>
     <string name="reportMistakeSubtitle">Something wrong in the Quran, a translation or the times? Email us</string>
     <string name="timeUntilPrayer">Time until %1$s</string>
     <!-- Settings: Advanced Options, Website, Feedback and earlier versions. -->
@@ -214,17 +213,6 @@
     <string name="shareKeepLook">Use this look every time</string>
     <string name="shareKeepLookSubtitle">Share will open with it, ready to send</string>
     <string name="insightsPictures">Pictures shared</string>
-    <string name="onboardingWelcome">Welcome to %1$s</string>
-    <string name="featurePrayerTimes">Accurate times for where you are, with azan reminders</string>
-    <string name="featureQuran">Read and listen, with translations and many reciters</string>
-    <string name="featureQibla">Find the direction of the Kaaba from anywhere</string>
-    <string name="featureCalendar">Hijri and Gregorian dates, with the days ahead</string>
-    <string name="featureAsma">The 99 names of Allah, with their meanings</string>
-    <string name="featurePicture">Share any ayah as a picture, in many styles</string>
-    <string name="featureNamaz">Learn the prayer step by step, with wudu</string>
-    <string name="featureInsights">Your time with the Quran, kept on your phone</string>
-    <string name="onboardingWelcomeShort">Welcome</string>
-    <string name="onboardingStoreName">Rafeeq: Quran &amp; Prayer Times</string>
     <string name="sleepEndOfSurah">End of this surah</string>
     <string name="sleepEndOfJuz">End of this juz</string>
     <string name="sleepTimerOff">Turn off</string>
@@ -246,9 +234,10 @@
     <string name="homeNext">next</string>
     <string name="homeContinueReading">Continue reading</string>
     <string name="homeStartReading">Start reading</string>
-    <string name="homePageOf">%1$s of %2$s</string>
     <string name="homeSurahName">Surah %1$s</string>
     <string name="quranPageOf">Page %1$s of %2$s</string>
+    <string name="quranAyahOf">Ayah %1$s of %2$s</string>
+    <string name="sixteenLineGoToJuz">Go to juz</string>
     <string name="quranOpenQuickly">Open quickly</string>
     <string name="quranJuzFrom">From %1$s %2$s</string>
     <string name="exploreSurahs">%1$s surahs</string>
@@ -277,4 +266,39 @@
     <string name="insightsBest">Best %1$s</string>
     <string name="insightsDailyAverage">Daily average</string>
     <string name="insightsRingsNote">A ring is full when today reaches its longest day so far. The time in the middle is today\'s, against yesterday\'s. Tap a row to see its own.</string>
+    <!-- The first run's film and its steps. -->
+    <string name="filmSkip">Skip</string>
+    <string name="filmDayTitle">With you, from Fajr to Isha</string>
+    <string name="filmRamadanTitle">And all through Ramadan</string>
+    <string name="filmIconTitle">Make it yours</string>
+    <string name="filmAzan">The azan, right on time</string>
+    <string name="filmQuran">The Qur\'an, to read and to hear</string>
+    <string name="filmQibla">The Qibla, wherever you are</string>
+    <string name="filmMoon">Every date, with its moon</string>
+    <string name="filmDuas">Suhoor and Iftar times, with their duas</string>
+    <string name="filmYears">Every Ramadan, past and to come</string>
+    <string name="filmIcons">Six icons, to choose from in Settings</string>
+    <string name="filmSuhoorEnds">Suhoor ends</string>
+    <string name="filmDay">Day</string>
+    <string name="filmAyahMeaning">And, behold, with every hardship comes ease</string>
+    <string name="filmSuhoorMeaning">I intend to fast tomorrow,\nin the month of Ramadan</string>
+    <string name="filmIftarMeaning">The thirst is gone, the veins are refreshed,\nand the reward is certain, if Allah wills</string>
+    <string name="onboardingChooseLanguage">Choose your language</string>
+    <string name="onboardingLanguageLater">You can change it later in Settings</string>
+    <!-- The Ramadan page. -->
+    <string name="ramadanOfYear">Ramadan %1$s</string>
+    <string name="ramadanFast">A fast of %1$sh %2$sm</string>
+    <string name="ramadanOddNights">Odd nights of the last ten, from the evening before</string>
+    <string name="ramadanDuas">Duas</string>
+    <string name="ramadanAtSuhoor">At suhoor: the intention</string>
+    <string name="ramadanAtIftar">At iftar</string>
+    <string name="ramadanAtIftarOther">At iftar, another</string>
+    <string name="ramadanOtherMeaning">O Allah, for You I have fasted, and with Your provision I have broken my fast</string>
+    <string name="ramadanScholars">Worded by the scholars</string>
+    <string name="ramadanAbuDawud">Abu Dawud %1$s</string>
+    <string name="ramadanEvery">Every Ramadan</string>
+    <string name="ramadanComing">Coming</string>
+    <string name="ramadanMoonSighting">Moon sighting</string>
+    <string name="ramadanMoonSightingSubtitle">Move the dates to your country\'s announcement</string>
+    <string name="ramadanNoLocation">Set your location to see the suhoor and iftar times</string>
 </resources>

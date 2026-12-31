@@ -73,8 +73,8 @@ import java.util.Locale
 
 /**
  * The Rafeeq tab: the name and the day at the top with search and Insights, then a single column
- * of cards: the day's prayers with the countdown to Ramadan or another Islamic day at their foot, where the Quran was
- * left, Explore, the name and the ayah of the day and sharing.
+ * of cards: the day's prayers with the countdown to Ramadan or another Islamic day at their foot, Explore, the name and
+ * the ayah of the day and sharing.
  */
 @Composable
 fun HomeScreen() {
@@ -129,13 +129,7 @@ fun HomeScreen() {
                 contentPadding = PaddingValues(start = HomeSide, end = HomeSide, bottom = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp),
             ) {
                 item(key = "prayers") { HomeTopCard(day, { now }, Modifier.homeRise(0)) }
-                item(key = "reading") { ContinueReadingCard(Modifier.padding(top = HomeGap).homeRise(1)) }
-                item(key = "explore") {
-                    Column(Modifier.homeRise(2)) {
-                        HomeSectionTitle(tr(R.string.homeExplore))
-                        ExploreGrid(date, list)
-                    }
-                }
+                item(key = "explore") { Box(Modifier.padding(top = HomeGap).homeRise(1)) { ExploreGrid(date, list) } }
                 item(key = "name") {
                     val name = names?.getOrNull(NameOfDay.of(date) - 1)
                     Column {
@@ -159,8 +153,8 @@ fun HomeScreen() {
 }
 
 /** Where the name and the ayah of the day are in Home's list. */
-private const val NAME_ITEM = 3
-private const val AYAH_ITEM = 4
+private const val NAME_ITEM = 2
+private const val AYAH_ITEM = 3
 
 /**
  * The top of Home: the app's name, the day under it in both calendars with the place, and two

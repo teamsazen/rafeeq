@@ -213,7 +213,7 @@ internal fun DrawScope.eventScene(kind: IslamicDay, phase: Float) {
 }
 
 /** A brass lantern hanging from the picture's top, lit. */
-private fun DrawScope.lantern(at: Offset, scale: Float) = withTransform({ translate(at.x, at.y); scale(scale, scale, Offset.Zero) }) {
+internal fun DrawScope.lantern(at: Offset, scale: Float) = withTransform({ translate(at.x, at.y); scale(scale, scale, Offset.Zero) }) {
     fun shape(color: Color, vararg points: Float) = drawPath(Path().apply { moveTo(points[0], points[1]); for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1]); close() }, color)
     val brass = Color(0xFFB7822C)
     drawLine(Color(0xFFE3BE6A), Offset(0f, -at.y / scale), Offset(0f, -22f), 1.4f)

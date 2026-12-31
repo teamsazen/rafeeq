@@ -199,6 +199,28 @@ struct ReaderScreen: View {
     @State private var following = true
     /// Where each laid out ayah sits against the follow line.
     @State private var placements: [Int: RecitingPlacement] = [:]
+    /// The ayah in the middle of the screen, where one opened from elsewhere is put.
+    @State private var middle: Int?
+    /// The list is at its very start (or end): the first ayah (or the last) is being read.
+    @State private var edge = ReaderEdge.between
+
+    /// The ayah being read, by its number in the whole Quran.
+    private var beingRead: Int? {
+        guard reader.jumpTo == nil else { return nil }
+        let ayahs = items.lazy.compactMap { item -> Int? in if case .verse(let ayah) = item { ayah.number } else { nil } }
+        return switch edge {
+        case .start: ayahs.first
+        case .end: ayahs.last
+        case .between: middle
+        }
+    }
+
+    /// Kept for the Qur'an tab's Continue.
+    private func keepPlace(_ number: Int) {
+        guard let ayah = quran?.ayahs[number - 1] else { return }
+        let juz: Int? = if case .juz(let juz) = reader.section { juz } else { nil }
+        LastRead.shared.keep(ReadingPlace(surah: ayah.surahNumber, ayah: ayah.numberInSurah, juz: juz))
+    }
 
     /// Where the ayah being recited sits; one never laid out is judged by the ayahs in view.
     private var placement: RecitingPlacement {
@@ -264,12 +286,20 @@ struct ReaderScreen: View {
                                         } action: { where_ in
                                             placements[a.number] = where_
                                         }
+                                        .onGeometryChange(for: Bool.self) { proxy in
+                                            guard let visible = proxy.bounds(of: .scrollView) else { return false }
+                                            // In the row's own measure, as the visible part is given.
+                                            return visible.midY >= 0 && visible.midY < proxy.size.height
+                                        } action: { inside in
+                                            if inside { middle = a.number }
+                                        }
                                 }
                             }
                         }
                         .padding(.horizontal, HomeStyle.side)
                         .padding(.top, 4)
                         .padding(.bottom, 12)
+                        .onGeometryChange(for: ReaderEdge.self) { ReaderEdge.of($0) } action: { edge = $0 }
                         .frame(maxWidth: ReadableWidth.reading)
                         .frame(maxWidth: .infinity)
                     }
@@ -360,6 +390,12 @@ struct ReaderScreen: View {
                 reader.jumpTo = audio.state.currentAyah?.number
                 reader.section = next
             }
+        }
+        // Once the page has rested on an ayah a moment, that is where Continue comes back to.
+        .task(id: beingRead) {
+            guard let beingRead else { return }
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { keepPlace(beingRead) }
         }
         // Insights counts reading while the reader is on screen and in use.
         .onAppear { Insights.shared.readerShown(true) }

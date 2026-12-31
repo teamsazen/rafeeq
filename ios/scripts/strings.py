@@ -36,8 +36,7 @@ def escape(s):
 
 # Strings only the iOS app has, added over the Android ones.
 IOS_ONLY = {
-    "en": {"onboardingTagline": "Quran, Qiblah & Accurate Prayer Times",
-           "menuGo": "Go",
+    "en": {"menuGo": "Go",
            "sixteenLineNextPage": "Next page",
            "sixteenLinePreviousPage": "Previous page",
            "watchNeedsLocation": "Open Rafeeq on your iPhone once, or use this watch's location, to see the prayer times here.",
@@ -88,8 +87,7 @@ IOS_ONLY = {
            "homeForbiddenSubtitle": "Sunrise, noon and sunset",
            "versionEarlier": "Earlier versions",
            "openInStore": "Open in the App Store"},
-    "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات",
-           "menuGo": "جائیں",
+    "ur": {"menuGo": "جائیں",
            "sixteenLineNextPage": "اگلا صفحہ",
            "sixteenLinePreviousPage": "پچھلا صفحہ",
            "watchNeedsLocation": "یہاں نماز کے اوقات دیکھنے کے لیے ایک بار آئی فون پر رفیق کھولیں، یا اس واچ کا مقام استعمال کریں۔",

@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -162,7 +163,7 @@ private fun PrayerPart(day: PrayerDay, now: LocalDateTime) {
                 Txt("${tr(nextKind.label(friday))} ${time(nextAt)}", small, maxLines = 1)
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(10.dp))
         all.filter { HomeLayout.showsOnToday(it.time) }.forEach { entry ->
             val isNext = entry.time == nextKind
             // A span (sunrise, noon, sunset) is on only while it lasts: from sunrise's end to Dhuhr nothing is.
@@ -180,7 +181,7 @@ private fun PrayerPart(day: PrayerDay, now: LocalDateTime) {
                 },
             )
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
 
@@ -203,7 +204,7 @@ private fun PrayerRow(kind: DayTime, name: String, time: String, place: Place) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(pill)
-            .heightIn(min = 26.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
+            .heightIn(min = 30.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
             .padding(start = 8.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -255,13 +256,13 @@ private val cream = Color(0xFFFFF3D6)
 /**
  * The time left until Ramadan, Eid or another Islamic day, or the greeting once it has begun: a
  * small night at the foot of the prayer card, its seconds rolling, a crescent glowing at the end.
- * A tap opens the Islamic calendar.
+ * A tap opens the Islamic calendar, or Ramadan's.
  */
 @Composable
 private fun CountdownFoot(state: Countdown.State) {
     val still = reducedMotion()
     val nav = LocalNavigator.current
-    Box(Modifier.fillMaxWidth().background(night).pressable({ nav.push(Route.HijriCalendar) }, scale = .985f), contentAlignment = Alignment.CenterStart) {
+    Box(Modifier.fillMaxWidth().clipToBounds().background(night).pressable({ nav.push(if (state.occasion.kind == Countdown.Kind.Ramadan) Route.Ramadan else Route.HijriCalendar) }, scale = .985f), contentAlignment = Alignment.CenterStart) {
         HomeMoon(Modifier.align(Alignment.CenterEnd))
         Column(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, top = 6.dp, end = 96.dp, bottom = 6.dp), verticalArrangement = Arrangement.Center) {
             val name = when (state.occasion.kind) {

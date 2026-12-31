@@ -102,9 +102,6 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/DigitalKhattIndoPak.otf
         buildPhase: resources
-      # Not in git, like on Android (see CONTRIBUTING.md).
-      - path: ../android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
-        buildPhase: resources
     dependencies:
       - package: RafeeqCore
       - package: Firebase
@@ -147,7 +144,6 @@ targets:
           - JameelNooriNastaleeq.ttf
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf
-          - AlQuranNeo5x3-Arabic.ttf
           - DigitalKhattIndoPak.otf
         # Animations may use all of a 120 Hz screen.
         CADisableMinimumFrameDurationOnPhone: true
@@ -281,9 +277,6 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/DigitalKhattIndoPak.otf
         buildPhase: resources
-      # Not in git, like on Android (see CONTRIBUTING.md).
-      - path: ../android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
-        buildPhase: resources
     dependencies:
       - package: RafeeqCore
       - package: Firebase
@@ -323,7 +316,6 @@ targets:
           - JameelNooriNastaleeq.ttf
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf
-          - AlQuranNeo5x3-Arabic.ttf
           - DigitalKhattIndoPak.otf
         # Animations may use all of a 120 Hz screen.
         CADisableMinimumFrameDurationOnPhone: true

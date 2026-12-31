@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -109,7 +110,7 @@ object QuranTabPage {
 }
 
 /**
- * The Qur'an tab: where the 16 line Quran was left, the surahs opened most, and under them, on one
+ * The Qur'an tab: where reading was left, the surahs opened most, and under them, on one
  * page of cream paper, the surahs by juz, the juz or the bookmarks. The three tabs stay at the top
  * as the list goes under them; a sideways swipe changes them too.
  */
@@ -158,19 +159,12 @@ fun QuranHomeScreen() {
             searching && search.text.isNotBlank() -> QuranTabResults(text, search.text.toString())
             else -> {
                 val marks = if (page == 2) bookmarkedAyahs(text) else emptyList()
-                val rtl = Settings.language.rtl
                 LazyColumn(
-                    Modifier.widthIn(max = 760.dp).fillMaxSize().pointerInput(rtl) {
-                        var moved = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { moved = 0f },
-                            onDragEnd = { if (abs(moved) > 56.dp.toPx()) pick((page + if ((moved < 0) != rtl) 1 else -1).coerceIn(0, 2)) },
-                        ) { change, by -> change.consume(); moved += by }
-                    },
+                    Modifier.widthIn(max = 760.dp).fillMaxSize().swipeTabs { pick((page + it).coerceIn(0, 2)) },
                     list,
                     contentPadding = PaddingValues(bottom = tabBottom),
                 ) {
-                    item(key = "continue") { QuranContinueCard(Modifier.padding(horizontal = HomeSide)) }
+                    item(key = "continue") { QuranContinueCard(text, Modifier.padding(horizontal = HomeSide)) }
                     item(key = "quick") {
                         Column {
                             Box(Modifier.padding(horizontal = HomeSide)) { HomeSectionTitle(tr(R.string.quranOpenQuickly), top = 16.dp) }
@@ -213,20 +207,38 @@ private const val TABS_ITEM = 2
 /** Room under the lists for the bottom bar, and the mini player over it. */
 private val tabBottom get() = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp
 
-/** A tab's name, what it adds beside it ([actions]) and its search button; searching, a field in the name's place and a cross. */
+/** A sideways swipe over a list goes to the next of its tabs (1) or the one before (-1). */
 @Composable
-internal fun TabHeader(title: String, hint: String, searching: Boolean, search: TextFieldState, actions: @Composable () -> Unit = {}, onToggle: () -> Unit) {
+internal fun Modifier.swipeTabs(onStep: (Int) -> Unit): Modifier {
+    val rtl = Settings.language.rtl
+    val step by rememberUpdatedState(onStep)
+    return pointerInput(rtl) {
+        var moved = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { moved = 0f },
+            onDragEnd = { if (abs(moved) > 56.dp.toPx()) step(if ((moved < 0) != rtl) 1 else -1) },
+        ) { change, by -> change.consume(); moved += by }
+    }
+}
+
+/** A tab's name, what it adds beside it ([actions]) and its search button; searching, a field in the name's place and a cross. A pushed screen has [onBack], and a smaller name. */
+@Composable
+internal fun TabHeader(title: String, hint: String, searching: Boolean, search: TextFieldState, onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}, onToggle: () -> Unit) {
     val p = palette
     Row(
-        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(start = HomeSide + 8.dp, top = 4.dp, end = HomeSide + 8.dp, bottom = 6.dp).heightIn(min = 52.dp),
+        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(horizontal = if (onBack == null) HomeSide + 8.dp else HomeSide).padding(top = 4.dp, bottom = 6.dp).heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onBack != null) {
+            HomeButton(Glyph.ArrowBack, tr(R.string.back), mirrored = true, onClick = onBack)
+            Spacer(Modifier.width(12.dp))
+        }
         AnimatedContent(
             searching, Modifier.weight(1f), contentAlignment = Alignment.CenterStart,
             transitionSpec = { fadeIn(tween(AppMotion.FAST)) togetherWith fadeOut(tween(120)) }, label = "title",
         ) { on ->
             if (!on) {
-                Txt(title, homeStyle(30, 30, homeInk, FontWeight.Bold), maxLines = 1)
+                Txt(title, if (onBack == null) homeStyle(30, 30, homeInk, FontWeight.Bold) else homeStyle(22, 25, homeInk, FontWeight.Bold), maxLines = 1)
             } else {
                 val focus = remember { FocusRequester() }
                 val keyboard = LocalSoftwareKeyboardController.current
@@ -599,7 +611,7 @@ private fun QuranTabResults(quran: QuranText, query: String) {
 }
 
 @Composable
-private fun ResultHeading(text: String, count: Int? = null) {
+internal fun ResultHeading(text: String, count: Int? = null) {
     Row(Modifier.fillMaxWidth().padding(start = HomeSide + 8.dp, end = HomeSide + 8.dp, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Txt(text, homeStyle(14, 17, homeSoft, FontWeight.SemiBold), maxLines = 1)
         if (count != null) {

@@ -51,6 +51,7 @@ struct HijriCalendarScreen: View {
                     )
                     .cardRow()
                 }
+                Section { CalendarRamadanRow() }
                 if !upcoming.isEmpty {
                     Section {
                         CalendarUpcomingCards(days: upcoming) { day in

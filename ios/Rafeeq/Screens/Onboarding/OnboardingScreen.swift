@@ -4,44 +4,23 @@ import SwiftUI
 /// The Android app's flag, so the same key marks onboarding done.
 let onboardingDone = "onboarding_completed_v2"
 
-/// First run, as iOS sets itself up: an animated welcome on its dark wall, then a page a step (language,
-/// notifications, location, theme), each a large symbol, a title and native grouped rows.
-/// The steps swipe sideways like the Qur'an tab's pages, or move on with Continue, held at the
-/// bottom; Back and the step dots are at the top.
+/// The first run: a film of what the app does, then, on the page its button opens into, the language,
+/// notifications, location and theme.
 struct OnboardingScreen: View {
     let finish: () -> Void
     @Environment(\.palette) private var p
-    @Environment(\.accessibilityReduceMotion) private var still
     @State private var flow = OnboardingFlow.shared
     @State private var busy = false
     @State private var locationTouched = RafeeqCore.Settings.shared.location != nil
     @State private var quietOnNext = false
 
     var body: some View {
-        let step = flow.step
-        VStack(spacing: 0) {
-            OnboardingTopBar(step: step, onWall: flow.onWall) { go(OnboardingStep(rawValue: step.rawValue - 1)!) }
-            // The steps side by side: swiped between, or moved on by Continue.
-            SegmentPager(selection: $flow.step) { shown in
-                page(shown, current: shown == step)
+        OnboardingFilm(film: flow.film) {
+            VStack(spacing: 0) {
+                SegmentPager(selection: $flow.step) { page($0) }
+                OnboardingButtons(step: flow.step, loading: busy) { go(OnboardingStep(rawValue: flow.step.rawValue - 1)!) } next: { onNext() }
             }
-            OnboardingButtons(
-                title: tr(step == .welcome ? "getStarted" : step == .theme ? "finish" : "continueText"),
-                loading: busy,
-                onWall: flow.onWall,
-                next: onNext,
-                later: step == .notifications ? { next() } : nil
-            )
         }
-        .background {
-            ZStack {
-                Color(uiColor: .systemGroupedBackground)
-                if flow.onWall { TilawatWall(tone: .welcome, moving: !still).transition(.opacity) }
-            }
-            .ignoresSafeArea()
-        }
-        // A light tap as each step comes in.
-        .haptic(.impact(weight: .light), trigger: flow.step)
         .tint(p.accent)
         .onAppear {
             // Onboarding starts on the system theme.
@@ -119,31 +98,19 @@ struct OnboardingScreen: View {
     }
 
     @ViewBuilder
-    private func page(_ step: OnboardingStep, current: Bool) -> some View {
-        let settings = RafeeqCore.Settings.shared
+    private func page(_ step: OnboardingStep) -> some View {
         switch step {
-        case .welcome:
-            OnboardingWelcome(current: current)
         case .language:
-            OnboardingPage(step: step, current: current, title: tr("selectLanguage"), subtitle: tr("onboardingLanguageDescription")) {
-                Section {
-                    ForEach(AppLanguage.allCases, id: \.self) { option in
-                        OnboardingChoiceRow(title: languageLabel(option), chosen: settings.language == option) {
-                            AppDirection.setLanguage(option)
-                        }
-                    }
-                }
+            OnboardingPage(title: tr("onboardingChooseLanguage"), subtitle: tr("onboardingLanguageLater")) {
+                OnboardingLanguageCard(language: .english, name: "English", about: "Prayer Times, Qur'an, Qibla")
+                OnboardingLanguageCard(language: .urdu, name: "اردو", about: "نماز کے اوقات، قرآن، قبلہ")
             }
         case .notifications:
-            OnboardingPage(step: step, current: current, title: tr("allowNotifications"), subtitle: tr("onboardingNotificationsDescription")) {
-                Section {
-                    OnboardingNotificationBanner()
-                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                        .listRowBackground(Color.clear)
-                }
+            OnboardingPage(title: tr("allowNotifications"), subtitle: tr("onboardingNotificationsDescription")) {
+                OnboardingNotificationBanner()
             }
         case .location:
-            OnboardingPage(step: step, current: current, title: tr("location"), subtitle: tr("onboardingLocationDescription")) {
+            OnboardingPage(title: tr("location"), subtitle: tr("onboardingLocationDescription")) {
                 OnboardingLocationRows(locating: busy) {
                     guard !busy else { return }
                     locationTouched = true
@@ -154,10 +121,8 @@ struct OnboardingScreen: View {
                 }
             }
         case .theme:
-            OnboardingPage(step: step, current: current, title: tr("theme"), subtitle: tr("onboardingThemeDescription")) {
-                Section {
-                    OnboardingThemePicker()
-                }
+            OnboardingPage(title: tr("theme"), subtitle: tr("onboardingThemeDescription")) {
+                OnboardingThemePicker().padding(.vertical, 6).homeCard()
             }
         }
     }

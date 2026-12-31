@@ -17,6 +17,9 @@ object Haptics {
     var on by mutableStateOf(Settings.bool(KEY, false))
         private set
 
+    /** For the first run, before anyone has seen the setting: on, unless it was turned off. */
+    val onFirstRun get() = Settings.bool(KEY, true)
+
     fun set(value: Boolean) {
         on = value
         Settings.setBool(KEY, value)

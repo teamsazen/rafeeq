@@ -7,62 +7,51 @@ struct OnboardingLocationRows: View {
     let locating: Bool
     let automatic: () -> Void
     let manual: () -> Void
-    @Environment(\.palette) private var p
 
     var body: some View {
         let location = RafeeqCore.Settings.shared.location
         let isManual = location?.source == "manual"
-        Section {
-            Button(action: automatic) {
-                LabeledContent {
-                    if locating {
-                        ProgressView()
-                    } else if location != nil && !isManual {
-                        Image(systemName: "checkmark").bold().foregroundStyle(p.accent)
-                    }
-                } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(tr("allowLocation")).settingsFont(.body).foregroundStyle(Color.primary)
-                            if let location, !isManual, let city = location.city {
-                                Text(city).settingsFont(.subheadline).foregroundStyle(Color.secondary)
-                            }
-                        }
-                    } icon: {
-                        Image(systemName: "location.fill").foregroundStyle(p.accent)
-                    }
-                }
-            }
-        } footer: {
-            Text(tr("allowLocationDescription")).settingsFont(.footnote)
+        VStack(spacing: HomeStyle.gap) {
+            OnboardingLocationCard(
+                symbol: "location.fill", title: tr("allowLocation"),
+                about: location.flatMap { isManual ? nil : $0.city } ?? tr("allowLocationDescription"),
+                chosen: location != nil && !isManual, busy: locating, action: automatic
+            )
+            OnboardingLocationCard(
+                symbol: "map.fill", title: tr("manualLocation"),
+                about: location.flatMap { isManual ? [$0.city, $0.country].compactMap { $0 }.joined(separator: ", ") : nil } ?? tr("manualLocationDescription"),
+                chosen: isManual, busy: false, action: manual
+            )
         }
-        Section {
-            Button(action: manual) {
-                LabeledContent {
-                    if isManual {
-                        Image(systemName: "checkmark").bold().foregroundStyle(p.accent)
-                    } else {
-                        Image(systemName: "chevron.forward")
-                            .font(.footnote.bold())
-                            .foregroundStyle(Color(uiColor: .tertiaryLabel))
-                    }
-                } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(tr("manualLocation")).settingsFont(.body).foregroundStyle(Color.primary)
-                            if isManual, let location {
-                                Text([location.city, location.country].compactMap { $0 }.joined(separator: ", "))
-                                    .settingsFont(.subheadline)
-                                    .foregroundStyle(Color.secondary)
-                            }
-                        }
-                    } icon: {
-                        Image(systemName: "map.fill").foregroundStyle(p.accent)
-                    }
+    }
+}
+
+private struct OnboardingLocationCard: View {
+    let symbol, title, about: String
+    let chosen, busy: Bool
+    let action: () -> Void
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: symbol)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(p.accent)
+                    .frame(width: 42, height: 42)
+                    .background(p.accent.opacity(0.12), in: .circle)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).homeFont(17, urdu: 19, .semibold, relativeTo: .body).foregroundStyle(Color.primary)
+                    Text(about).homeFont(14.5, urdu: 16, relativeTo: .subheadline).foregroundStyle(Color.secondary)
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if busy { ProgressView() } else { OnboardingChoiceMark(chosen: chosen) }
             }
-        } footer: {
-            Text(tr("manualLocationDescription")).settingsFont(.footnote)
+            .padding(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 18))
+            .frame(minHeight: 80)
+            .onboardingChoice(chosen, accent: p.accent)
         }
+        .buttonStyle(.plain)
     }
 }

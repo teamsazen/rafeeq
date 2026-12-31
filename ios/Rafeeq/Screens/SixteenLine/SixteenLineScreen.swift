@@ -6,7 +6,7 @@ import UIKit
 let sixteenLineLastPage = "sixteen_line_quran_last_page"
 private let autoScrollKey = "isQuranAutoScrollEnabled"
 
-/// A jump picked in the index, taken up by the reader.
+/// A place picked in the index or on the 16 line home, taken up by the reader.
 @MainActor @Observable
 final class SixteenLineJump {
     static let shared = SixteenLineJump()
@@ -36,7 +36,7 @@ struct SixteenLineScreen: View {
         VStack(spacing: 0) {
             Group {
                 if let quran, let text {
-                    MushafPager(quran: quran, englishNames: text.surahs.map(\.englishName), page: $page, spread: spread)
+                    MushafPager(quran: quran, names: language.rtl ? SurahNames.urdu : [""] + text.surahs.map(\.englishName), page: $page, spread: spread)
                         // Made afresh as the window turns wide or narrow: the spine moves.
                         .id(spread)
                 } else if failed {
@@ -55,7 +55,7 @@ struct SixteenLineScreen: View {
             // The player sits under the page while something is recited.
             MiniPlayerSlot(floating: true)
         }
-        .background(p.background)
+        .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // The surah, juz and page in the middle; a tap opens the index.
@@ -156,7 +156,8 @@ extension SixteenLineScreen {
 /// The pages, turned with the system's page curl around a spine on the right.
 private struct MushafPager: UIViewControllerRepresentable {
     let quran: SixteenLineQuran
-    let englishNames: [String]
+    /// The surahs' names by number.
+    let names: [String]
     @Binding var page: Int
     /// Two pages, the spine in the middle: the earlier page on the right, as in a printed mushaf.
     let spread: Bool
@@ -178,7 +179,7 @@ private struct MushafPager: UIViewControllerRepresentable {
         pager.isDoubleSided = spread && !still
         pager.dataSource = context.coordinator
         pager.delegate = context.coordinator
-        pager.view.backgroundColor = UIColor(p.background)
+        pager.view.backgroundColor = .systemGroupedBackground
         // The curl's own taps would turn the page where an ayah was meant.
         for gesture in pager.gestureRecognizers where gesture is UITapGestureRecognizer {
             pager.view.removeGestureRecognizer(gesture)
@@ -239,7 +240,7 @@ private struct MushafPager: UIViewControllerRepresentable {
 
         func controller(_ page: Int) -> PageController {
             let controller = PageController(page: page)
-            controller.view.backgroundColor = UIColor(parent.p.background)
+            controller.view.backgroundColor = .systemGroupedBackground
             controller.host.rootView = content(page)
             return controller
         }
@@ -288,7 +289,7 @@ private struct MushafPager: UIViewControllerRepresentable {
                         SixteenLinePage(
                             quran: self.parent.quran,
                             page: page,
-                            englishNames: self.parent.englishNames,
+                            label: "\(self.parent.names[self.parent.quran.surahForPage(page)]), \(tr("sixteenLinePageNumber", localNumber(page)))",
                             highlightLine: line,
                             playing: self.parent.playingKey
                         ) { [weak self] key in self?.tap(key) }

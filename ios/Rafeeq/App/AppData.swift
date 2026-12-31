@@ -28,12 +28,12 @@ actor AppData {
 
     func sixteenLineQuran() throws -> SixteenLineQuran {
         if let sixteenLine { return sixteenLine }
-        let loaded = try SixteenLineQuran.load(from: assets.appendingPathComponent("quran_16_line.json"))
+        let loaded = try SixteenLineQuran.load(from: assets.appendingPathComponent("quran_16_line.json"), text: indoPakText())
         sixteenLine = loaded
         return loaded
     }
 
-    /// The reader's IndoPak text by surah * 1000 + ayah.
+    /// The IndoPak text by surah * 1000 + ayah.
     func indoPakText() throws -> [Int: AyahWords] {
         if let indoPak { return indoPak }
         let loaded = try IndoPakText.load(from: assets.appendingPathComponent("quran_indopak.json"))

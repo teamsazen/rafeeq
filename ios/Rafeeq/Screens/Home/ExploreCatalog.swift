@@ -32,6 +32,6 @@ func exploreRoute(_ id: String) -> Route? {
     case "homeCalendar": .hijriCalendar
     case "homeAllahsNames": .asmaList
     case "homeAyahPicture": .ayahPicture(surah: nil, ayah: nil)
-    default: .sixteenLine
+    default: .sixteenLineHome
     }
 }

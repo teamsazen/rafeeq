@@ -1,43 +1,54 @@
 import SwiftUI
 
-/// The way on, held at the bottom: Continue (or Get Started, or Finish), and, where the step
-/// can be put off, Not Now under it.
+/// The way on, held at the bottom: the steps as dots, the current one drawn out in the accent, and
+/// under them Back, from the second step on, beside Continue (or Finish).
 struct OnboardingButtons: View {
-    let title: String
+    let step: OnboardingStep
     let loading: Bool
-    let onWall: Bool
+    let back: () -> Void
     let next: () -> Void
-    var later: (() -> Void)?
+    @Environment(\.palette) private var p
 
     var body: some View {
-        VStack(spacing: 6) {
-            Button {
-                if !loading { next() }
-            } label: {
-                ZStack {
-                    Text(title).opacity(loading ? 0 : 1)
-                    if loading { ProgressView().tint(onWall ? WallTone.welcome.onAccent : .white) }
+        VStack(spacing: 14) {
+            HStack(spacing: 8) {
+                ForEach(OnboardingStep.allCases) { each in
+                    Capsule()
+                        .fill(each == step ? p.accent : Color.primary.opacity(0.18))
+                        .frame(width: each == step ? 22 : 7, height: 7)
                 }
-                .settingsFont(.headline)
-                .foregroundStyle(onWall ? WallTone.welcome.onAccent : .white)
-                .frame(maxWidth: .infinity, minHeight: 34)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(onWall ? WallTone.welcome.accent : nil)
-            if let later {
-                Button(tr("notNow"), action: later)
-                    .settingsFont(.body)
-                    .disabled(loading)
-                    .padding(.vertical, 6)
+            .accessibilityElement()
+            .accessibilityLabel("\(step.rawValue + 1) / \(OnboardingStep.allCases.count)")
+            HStack(spacing: 10) {
+                if step != .language {
+                    Button(action: back) {
+                        Text(tr("back"))
+                            .homeFont(17, urdu: 19, .semibold, relativeTo: .headline)
+                            .foregroundStyle(Color.primary)
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .background(HomeStyle.card, in: .capsule)
+                    }
                     .transition(.opacity)
+                }
+                Button(action: next) {
+                    ZStack {
+                        Text(tr(step == .theme ? "finish" : "continueText")).opacity(loading ? 0 : 1)
+                        if loading { ProgressView().tint(.white) }
+                    }
+                    .homeFont(17, urdu: 19, .semibold, relativeTo: .headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(p.accent, in: .capsule)
+                }
             }
+            .buttonStyle(.plain)
+            .disabled(loading)
         }
-        .frame(maxWidth: 520)
-        .padding(.horizontal, 24)
+        .animation(.smooth(duration: 0.35), value: step)
+        .frame(maxWidth: 640)
+        .padding(.horizontal, 20)
         .padding(.top, 10)
-        .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
-        .animation(.smooth, value: later == nil)
     }
 }

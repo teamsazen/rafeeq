@@ -86,7 +86,7 @@ struct EventScene: View {
     }
 }
 
-private extension GraphicsContext {
+extension GraphicsContext {
     func shape(_ color: Color, _ points: [CGPoint]) {
         var path = Path()
         path.addLines(points)

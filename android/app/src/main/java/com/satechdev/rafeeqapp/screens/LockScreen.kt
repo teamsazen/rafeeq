@@ -146,7 +146,7 @@ internal fun ReminderPage(title: String, key: NotifKey?, time: LocalDateTime?, c
     val gone = with(LocalDensity.current) { 80.dp.toPx() }
     val scrolled by remember { derivedStateOf { if (list.firstVisibleItemIndex > 0) 1f else (list.firstVisibleItemScrollOffset / gone).coerceIn(0f, 1f) } }
     val onSky by remember { derivedStateOf { scrolled < .5f } }
-    StatusBarOnDark(onSky, both = false)
+    StatusBarOnDark(onSky)
     val at = time.minusMinutes(Settings.notifications.timing.minutesEarlier.toLong())
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(Modifier.fillMaxSize().background(homePage)) {

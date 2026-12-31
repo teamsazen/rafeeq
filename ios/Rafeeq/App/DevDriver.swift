@@ -183,11 +183,13 @@ enum DevDriver {
         switch args[1] {
         case "prayerTimes": return .prayerTimes
         case "hijri": return .hijriCalendar
+        case "ramadan": return .ramadan
         case "asma": return .asmaList
         case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)
         case "wudu": return .wudu
         case "reader": return .quranReader(surah: number ?? 1, ayah: nil, juz: nil)
+        case "sixteenHome": return .sixteenLineHome
         case "sixteen": return .sixteenLine
         case "picture": return .ayahPicture(surah: nil, ayah: nil)
         case "version": return .version

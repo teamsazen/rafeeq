@@ -1,7 +1,7 @@
 import RafeeqCore
 import SwiftUI
 
-/// The Qur'an tab: where the 16 line Quran was left, the surahs opened most, and under them, on
+/// The Qur'an tab: where reading was left, the surahs opened most, and under them, on
 /// one page of cream paper, the surahs by juz, the juz or the bookmarks. The title and the three
 /// segments stay at the top as the list goes under them. Search finds surahs, juz, bookmarks and ayahs.
 struct QuranHomeScreen: View {
@@ -51,7 +51,7 @@ struct QuranHomeScreen: View {
             ScrollView {
                 VStack(spacing: 0) {
                     VStack(spacing: 0) {
-                        QuranContinueCard()
+                        QuranContinueCard(quran: quran)
                         HomeSectionTitle(title: tr("quranOpenQuickly"), top: 16)
                     }
                     .quranColumn(bottom: 0)

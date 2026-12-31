@@ -9,7 +9,6 @@ struct DeveloperScreen: View {
     @State private var storedCount: Int?
     @State private var pendingCount: Int?
     @State private var permission: String?
-    @AppStorage(OnboardingWelcomeDesign.key) private var welcomeDesign = OnboardingWelcomeDesign.jali
 
     var body: some View {
         let settings = RafeeqCore.Settings.shared
@@ -51,19 +50,16 @@ struct DeveloperScreen: View {
             }
 
             Section {
-                Picker("Welcome Design", selection: $welcomeDesign) {
-                    ForEach(OnboardingWelcomeDesign.allCases) { Text($0.name).tag($0) }
-                }
                 Button("Show Onboarding Now", systemImage: "play.rectangle") {
                     let nav = Navigator.shared
-                    OnboardingFlow.shared.step = .welcome
+                    OnboardingFlow.shared.restart()
                     nav.path = []
                     nav.onboarded = false
                 }
             } header: {
                 Text("Onboarding")
             } footer: {
-                Text("Pick the welcome page's design, then show onboarding to see it. Finishing it brings you back to the app.")
+                Text("Plays the first run from its beginning. Finishing it brings you back to the app.")
             }
 
             Section {

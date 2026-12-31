@@ -59,12 +59,6 @@ internal class WallTone(
             ink = Color(0xFFFFF1D2), quiet = Color(0xFFFFF1D2).copy(alpha = .64f), button = Color.White.copy(alpha = .12f),
             accent = NameTone.Gold, onAccent = Color(0xFF1A1406), band = Color(0xFF0B3B38),
         )
-        /** The welcome's dark green wall, in both themes. */
-        val Welcome = WallTone(
-            wall = listOf(Color(0xFF1C6A62), Color(0xFF0D433F), Color(0xFF07302D)), light = Color(0xFFBFE3D6).copy(alpha = .5f), grain = .3f,
-            ink = Color(0xFFFFF3D6), quiet = Color(0xFFFFF3D6).copy(alpha = .8f), button = Color.White.copy(alpha = .12f),
-            accent = Color(0xFFF1D9A2), onAccent = Color(0xFF0B3B38), band = Color(0xFF0B3B38),
-        )
     }
 }
 

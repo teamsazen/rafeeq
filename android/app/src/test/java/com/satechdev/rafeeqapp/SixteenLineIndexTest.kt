@@ -1,51 +1,58 @@
 package com.satechdev.rafeeqapp
 
 import com.satechdev.rafeeqapp.data.quran.AyahLine
+import com.satechdev.rafeeqapp.data.quran.BismillahLine
+import com.satechdev.rafeeqapp.data.quran.IndoPakText
 import com.satechdev.rafeeqapp.data.quran.SixteenLineQuran
+import com.satechdev.rafeeqapp.data.quran.SurahNameLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** The 16 line mushaf's word to ayah index and ruku rings, over the whole Quran. */
+/** The 16 line mushaf, over the whole Quran: every word of the IndoPak text in its place. */
 class SixteenLineIndexTest {
-    private val quran = SixteenLineQuran.parse(File("src/main/assets/quran_16_line.json").readText())
+    private val text = IndoPakText.parse(File("src/main/assets/quran_indopak.json").readText())
+    private val quran = SixteenLineQuran.parse(File("src/main/assets/quran_16_line.json").readText(), text)
+    private val words = quran.pages.flatten().filterIsInstance<AyahLine>().flatMap { it.words }
 
     @Test
-    fun everyAyahEndsOnAPage() {
-        // 6236 ayahs; the IndoPak text marks every one with a ring.
-        assertEquals(6236, quran.ayahPages.size)
+    fun thePagesHoldTheWholeTextInOrder() {
+        val byAyah = words.groupBy { it.ayah }
+        assertEquals(6236, byAyah.size)
+        for ((key, its) in byAyah) {
+            assertEquals("$key", text.getValue(key).words, its.dropLast(1).map { it.text })
+            assertTrue("$key has one end mark, its last word", its.last().end && its.count { it.end } == 1)
+            assertTrue("$key keeps its signs", its.last().text.endsWith(text.getValue(key).signs))
+        }
+        assertEquals(byAyah.keys.sorted(), byAyah.keys.toList())
+    }
+
+    @Test
+    fun everySurahOpensUnderItsBanner() {
+        var surah = 0
+        for (line in quran.pages.flatten()) when (line) {
+            is SurahNameLine -> assertEquals(++surah, line.surahNumber)
+            is AyahLine -> line.words.forEach { assertEquals(surah, it.ayah / 1000) }
+            BismillahLine -> Unit
+        }
+        assertEquals(114, surah)
+        assertEquals(4, quran.bismillah.size)
+    }
+
+    @Test
+    fun ayahsAreFoundOnTheirPages() {
         assertEquals(1, quran.ayahPages[1001])
         assertEquals(quran.pageCount, quran.ayahPages[114006])
-    }
-
-    @Test
-    fun everyWordHasItsAyah() {
-        quran.pages.forEachIndexed { p, page ->
-            page.forEachIndexed { l, line ->
-                if (line is AyahLine) quran.wordAyahs[p][l]!!.forEach { assertTrue("page ${p + 1} line $l", it > 1000) }
-            }
-        }
-    }
-
-    @Test
-    fun everyRukuEndsAtARingOnItsLine() {
-        var rukus = 0
-        quran.pages.forEachIndexed { p, page ->
-            page.forEachIndexed { l, line ->
-                if (line is AyahLine && line.ruku != null) {
-                    rukus++
-                    assertTrue("ruku on page ${p + 1} line $l has no ring", quran.rukuRings[p][l] >= 0)
-                }
-            }
-        }
-        assertTrue(rukus > 500)
+        assertEquals(548, quran.pageCount)
+        // A surah starts at its banner, which can close the page before its first ayah.
+        for (surah in 1..114) assertTrue("surah $surah", quran.ayahPages.getValue(surah * 1000 + 1) - quran.surahStartPages[surah - 1] in 0..1)
     }
 }
 
 /** The reader's IndoPak text (assets/quran_indopak.json). */
 class IndoPakTextTest {
-    private val text = com.satechdev.rafeeqapp.data.quran.IndoPakText.parse(File("src/main/assets/quran_indopak.json").readText())
+    private val text = IndoPakText.parse(File("src/main/assets/quran_indopak.json").readText())
 
     @Test
     fun everyAyahHasItsWordsAndNoNumber() {
