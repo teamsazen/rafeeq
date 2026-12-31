@@ -1,5 +1,5 @@
 <div align="center">
-  <p><a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/icon.png" alt="Rafeeq app icon: Arabic calligraphy on an ivory eight-pointed star over teal" width="112" height="112"></a></p>
+  <p><a href="https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"><img src=".github/readme/icon.png" alt="Rafeeq app icon: green Arabic calligraphy above a mosque, on cream" width="112" height="112"></a></p>
   <h1>Rafeeq: Quran &amp; Prayer Times</h1>
   <p>Prayer times for your city, the complete Quran with translation and recitation, and the Qibla.<br>One free, open-source app with no ads and no account, in English and Urdu.</p>
   <p>
@@ -19,19 +19,19 @@
 <p align="center">
   <b>Android</b><br><br>
   <img src=".github/readme/screens/android/home.png" alt="Android. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="19%">
-  <img src=".github/readme/screens/android/name-of-the-day.png" alt="Android. The Name of the Day and the ayah of the day on Home" width="19%">
-  <img src=".github/readme/screens/android/names.png" alt="Android. The 99 names of Allah in a list, each with its meaning" width="19%">
-  <img src=".github/readme/screens/android/name.png" alt="Android. A name on its own page, Al-Fattaah, with its meaning" width="19%">
-  <img src=".github/readme/screens/android/home-urdu.png" alt="Android. Home in Urdu, in the dark" width="19%">
+  <img src=".github/readme/screens/android/quran.png" alt="Android. The Quran tab: continue reading, surahs to open quickly and the list of surahs" width="19%">
+  <img src=".github/readme/screens/android/sixteen-line.png" alt="Android. The 16 Line IndoPak Quran, a page of Surah Al-Baqara" width="19%">
+  <img src=".github/readme/screens/android/ramadan.png" alt="Android. The Ramadan page: suhoor and iftar for every day of the month" width="19%">
+  <img src=".github/readme/screens/android/qibla.png" alt="Android. The Qibla, with the Kaaba ahead" width="19%">
 </p>
 
 <p align="center">
   <b>iPhone</b><br><br>
   <img src=".github/readme/screens/iphone/home.png" alt="iPhone. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="19%">
-  <img src=".github/readme/screens/iphone/name-of-the-day.png" alt="iPhone. The Name of the Day and the ayah of the day on Home" width="19%">
-  <img src=".github/readme/screens/iphone/names.png" alt="iPhone. The 99 names of Allah in a list, each with its meaning" width="19%">
-  <img src=".github/readme/screens/iphone/name.png" alt="iPhone. A name on its own page, Al-Fattaah, with its meaning" width="19%">
-  <img src=".github/readme/screens/iphone/home-urdu.png" alt="iPhone. Home in Urdu, in the dark" width="19%">
+  <img src=".github/readme/screens/iphone/quran.png" alt="iPhone. The Quran tab: continue reading, surahs to open quickly and the list of surahs" width="19%">
+  <img src=".github/readme/screens/iphone/sixteen-line.png" alt="iPhone. The 16 Line IndoPak Quran, a page of Surah Al-Baqara" width="19%">
+  <img src=".github/readme/screens/iphone/ramadan.png" alt="iPhone. The Ramadan page: suhoor and iftar for every day of the month" width="19%">
+  <img src=".github/readme/screens/iphone/qibla.png" alt="iPhone. The Qibla, with the Kaaba ahead" width="19%">
 </p>
 
 <p align="center"><sub>This is the new design. It reaches the stores with the next update.</sub></p>
