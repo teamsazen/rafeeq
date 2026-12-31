@@ -37,7 +37,19 @@ class SixteenLineIndexTest {
             BismillahLine -> Unit
         }
         assertEquals(114, surah)
-        assertEquals(4, quran.bismillah.size)
+    }
+
+    @Test
+    fun everySurahButTwoHasItsBismillahOnce() {
+        quran.pages.forEachIndexed { p, lines ->
+            lines.forEachIndexed { i, line ->
+                if (line is SurahNameLine) {
+                    val own = lines.getOrNull(i + 1) == BismillahLine
+                    val inBanner = quran.bismillahInBanner(p + 1, i)
+                    assertEquals("surah ${line.surahNumber}", if (line.surahNumber == 1 || line.surahNumber == 9) 0 else 1, listOf(own, inBanner).count { it })
+                }
+            }
+        }
     }
 
     @Test

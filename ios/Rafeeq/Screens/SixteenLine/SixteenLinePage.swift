@@ -32,9 +32,18 @@ struct SixteenLinePage: View {
                 if let playing { recited(playing, places).id(playing) }
                 PageCanvas(places: places)
                 ForEach(Array(quran.pages[page - 1].enumerated()), id: \.offset) { index, line in
-                    if case .surahName(let surah) = line {
-                        SurahBanner(surah: surah, height: places.lineHeight)
+                    switch line {
+                    case .surahName(let surah):
+                        SurahBanner(surah: surah, bismillah: quran.bismillahInBanner(page, index), height: places.lineHeight)
                             .offset(y: places.lineTop(index))
+                    case .bismillah:
+                        BismillahShape(style: pageHand).fill(tone.text)
+                            .padding(.horizontal, 60)
+                            .padding(.vertical, 4)
+                            .frame(height: places.lineHeight)
+                            .offset(y: places.lineTop(index))
+                            .allowsHitTesting(false)
+                    case .ayahs: EmptyView()
                     }
                 }
             }
@@ -130,21 +139,39 @@ private struct PageCanvas: View {
     }
 }
 
-/// The surah's name in calligraphy on a green band with a gold line.
+/// The bismillah's hand here: the one chosen in the reader, but for the tall Nastaleeq, too small to read on one line.
+@MainActor private var pageHand: BismillahStyle {
+    let hand = RafeeqCore.Settings.shared.quranView.bismillah
+    return hand == .nastaleeq ? .thuluth : hand
+}
+
+/// The surah's name in calligraphy on a green band with a gold line, beside its bismillah when
+/// the page has no line for that.
 private struct SurahBanner: View {
     let surah: Int
+    let bismillah: Bool
     let height: CGFloat
     @Environment(\.palette) private var p
 
     var body: some View {
         HStack(spacing: 0) {
-            mark
-            Spacer(minLength: 0)
-            SurahCalligraphy(surah: surah, size: height * 0.84, color: NameTone.starInk)
-            Spacer(minLength: 0)
-            mark
+            if bismillah {
+                Spacer(minLength: 0)
+                written
+                Spacer(minLength: 0)
+                diamond.frame(width: 24)
+                Spacer(minLength: 0)
+                name
+                Spacer(minLength: 0)
+            } else {
+                mark
+                Spacer(minLength: 0)
+                name
+                Spacer(minLength: 0)
+                mark
+            }
         }
-        .padding(.horizontal, 22)
+        .padding(.horizontal, bismillah ? 10 : 22)
         .frame(maxWidth: .infinity)
         .frame(height: height - 4)
         .background {
@@ -156,10 +183,25 @@ private struct SurahBanner: View {
         .allowsHitTesting(false)
     }
 
+    private var name: some View { SurahCalligraphy(surah: surah, size: height * 0.84, color: NameTone.starInk) }
+
+    /// As tall as the band allows, or as wide as the name leaves room for.
+    private var written: some View {
+        let hand = pageHand, box = Calligraphy.bismillah(hand).box, tall = max(0, height - 15)
+        return BismillahShape(style: hand).fill(NameTone.starInk)
+            .frame(maxWidth: tall * box.width / box.height)
+            .frame(height: tall)
+            .layoutPriority(1)
+    }
+
+    private var diamond: some View {
+        Rectangle().frame(width: 7, height: 7).rotationEffect(.degrees(45)).foregroundStyle(NameTone.gold)
+    }
+
     private var mark: some View {
         HStack(spacing: 7) {
             Circle().frame(width: 3.2, height: 3.2)
-            Rectangle().frame(width: 7, height: 7).rotationEffect(.degrees(45))
+            diamond
             Circle().frame(width: 3.2, height: 3.2)
         }
         .foregroundStyle(NameTone.gold)

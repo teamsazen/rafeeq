@@ -38,11 +38,16 @@ class SixteenLineQuran(
     val pages: List<List<SixteenLine>>,
     val surahStartPages: List<Int>,
     val juzStartPages: List<Int>,
-    /** The bismillah over each surah, word by word. */
-    val bismillah: List<PageWord>,
     val juzQuarters: List<SixteenLinePosition>,
 ) {
     val pageCount get() = pages.size
+
+    /** Whether the banner at [line] of [page] holds the bismillah too: most surahs have no line for it, and At-Tawba has none at all. */
+    fun bismillahInBanner(page: Int, line: Int): Boolean {
+        val its = pages[page - 1]
+        val surah = (its[line] as? SurahNameLine)?.surahNumber ?: return false
+        return surah != 1 && surah != 9 && its.getOrNull(line + 1) != BismillahLine
+    }
 
     /** The page each ayah (surah * 1000 + ayah) starts on. */
     val ayahPages: Map<Int, Int> = HashMap<Int, Int>(9000).also { starts ->
@@ -113,7 +118,6 @@ class SixteenLineQuran(
                 pages = pages,
                 surahStartPages = ints(json.getJSONArray("surahStart")),
                 juzStartPages = ints(json.getJSONArray("juzStart")),
-                bismillah = words.takeWhile { !it.end },
                 juzQuarters = json.getJSONArray("quarters").let { q -> List(q.length()) { q.getJSONArray(it).let { r -> SixteenLinePosition(r.getInt(0), r.getInt(1)) } } },
             )
         }

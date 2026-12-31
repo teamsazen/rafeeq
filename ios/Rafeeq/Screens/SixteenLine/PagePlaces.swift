@@ -32,7 +32,7 @@ struct PagePlaces {
     let top: CGFloat
     let lineHeight: CGFloat
     let fontSize: CGFloat
-    /// Nil for a surah's banner.
+    /// Nil for a surah's banner and its bismillah, which are drawings.
     let lines: [Line?]
 
     func lineTop(_ index: Int) -> CGFloat { top + CGFloat(index) * lineHeight }
@@ -65,8 +65,7 @@ struct PagePlaces {
         let words: [[PageWord]?] = lines.map { line in
             switch line {
             case .ayahs(let its): its.words
-            case .bismillah: quran.bismillah
-            case .surahName: nil
+            case .surahName, .bismillah: nil
             }
         }
         let centered = lines.map { line in if case .ayahs(let its) = line { its.centered } else { true } }

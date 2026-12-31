@@ -7,14 +7,17 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -43,12 +46,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.quran.AyahLine
 import com.satechdev.rafeeqapp.data.quran.BismillahLine
+import com.satechdev.rafeeqapp.data.quran.BismillahStyle
 import com.satechdev.rafeeqapp.data.quran.PageWord
 import com.satechdev.rafeeqapp.data.quran.SixteenLineQuran
 import com.satechdev.rafeeqapp.data.quran.SurahNameLine
 import com.satechdev.rafeeqapp.ui.AppFonts
+import com.satechdev.rafeeqapp.ui.Bismillah
+import com.satechdev.rafeeqapp.ui.BismillahCalligraphy
 import kotlin.math.max
 import kotlin.math.min
 
@@ -83,8 +90,7 @@ private object WordWidths {
         quran.pages[page - 1].map { line ->
             when (line) {
                 is AyahLine -> line.words
-                is BismillahLine -> quran.bismillah
-                is SurahNameLine -> null
+                is SurahNameLine, BismillahLine -> null
             }?.let { words -> FloatArray(words.size) { probe.measureText(rightToLeft(words[it].text)) / 1000f * if (words[it].end) RING else 1f } }
         }
     }
@@ -93,7 +99,7 @@ private object WordWidths {
 /** A line's words, from the right: each one's left edge and width, and how far the line is pressed together. */
 private class PlacedLine(val words: List<PageWord>, val lefts: FloatArray, val widths: FloatArray, val gap: Float, val squeeze: Float)
 
-/** Where everything on a page goes; null for a surah's banner. */
+/** Where everything on a page goes; null for a surah's banner and its bismillah, which are drawings. */
 private class PagePlaces(val top: Float, val lineHeight: Float, val fontSize: Float, val lines: List<PlacedLine?>) {
     /** The ayah (surah * 1000 + ayah) under a finger, if any. */
     fun ayahAt(at: Offset): Int? {
@@ -126,7 +132,7 @@ private fun placePage(quran: SixteenLineQuran, page: Int, width: Float, height: 
         val lefts = FloatArray(shares.size)
         var right = (width + wide.sum() + gap * (shares.size - 1)) / 2
         for (w in shares.indices) { lefts[w] = right - wide[w]; right = lefts[w] - gap }
-        PlacedLine((lines[i] as? AyahLine)?.words ?: quran.bismillah, lefts, wide, gap, squeeze)
+        PlacedLine((lines[i] as AyahLine).words, lefts, wide, gap, squeeze)
     }
     return PagePlaces((height - lineHeight * lines.size) / 2, lineHeight, size, placed)
 }
@@ -200,7 +206,14 @@ private fun PageLines(quran: SixteenLineQuran, page: Int, highlightLine: Int?, p
                 }
             }
         }
-        quran.pages[page - 1].forEachIndexed { i, line -> if (line is SurahNameLine) SurahBanner(line.surahNumber, lineHeight, Modifier.line(i)) }
+        val lines = quran.pages[page - 1]
+        lines.forEachIndexed { i, line ->
+            when (line) {
+                is SurahNameLine -> SurahBanner(line.surahNumber, bismillah = quran.bismillahInBanner(page, i), lineHeight, Modifier.line(i))
+                BismillahLine -> BismillahCalligraphy(tone.text, Modifier.line(i).padding(horizontal = 60.dp, vertical = 4.dp), pageHand)
+                is AyahLine -> Unit
+            }
+        }
     }
 }
 
@@ -222,9 +235,15 @@ private fun Modifier.landing(): Modifier {
     return drawBehind { drawRoundRect(NameTone.Gold.copy(alpha = .3f * tint.value), cornerRadius = CornerRadius(8.dp.toPx())) }
 }
 
-/** The surah's name in calligraphy on a green band with a gold line. */
+/** The bismillah's hand here: the one chosen in the reader, but for the tall Nastaleeq, too small to read on one line. */
+private val pageHand get() = Settings.quranView.bismillah.takeUnless { it == BismillahStyle.Nastaleeq } ?: BismillahStyle.Thuluth
+
+/**
+ * The surah's name in calligraphy on a green band with a gold line, beside its [bismillah] when
+ * the page has no line for that.
+ */
 @Composable
-private fun SurahBanner(surah: Int, lineHeight: Dp, modifier: Modifier) {
+private fun SurahBanner(surah: Int, bismillah: Boolean, lineHeight: Dp, modifier: Modifier) {
     val tone = nameTone
     Box(modifier.padding(horizontal = 4.dp, vertical = 2.dp), Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -232,11 +251,24 @@ private fun SurahBanner(surah: Int, lineHeight: Dp, modifier: Modifier) {
             val round = CornerRadius(size.height / 2)
             drawRoundRect(tone.band, cornerRadius = round)
             drawRoundRect(NameTone.Gold, Offset(2.5f * u, 2.5f * u), Size(size.width - 5 * u, size.height - 5 * u), round, Stroke(u))
-            for (x in floatArrayOf(size.width * .12f, size.width * .88f)) {
-                rotate(45f, Offset(x, center.y)) { drawRect(NameTone.Gold, Offset(x - 3.5f * u, center.y - 3.5f * u), Size(7 * u, 7 * u)) }
+            if (!bismillah) for (x in floatArrayOf(size.width * .12f, size.width * .88f)) {
+                diamond(x)
                 for (d in intArrayOf(-14, 14)) drawCircle(NameTone.Gold, 1.6f * u, Offset(x + d * u, center.y))
             }
         }
-        SurahCalligraphy(surah, lineHeight * .84f, NameTone.StarInk)
+        if (!bismillah) return@Box SurahCalligraphy(surah, lineHeight * .84f, NameTone.StarInk)
+        // The name on the right whatever the app's language; the bismillah takes the room it leaves.
+        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), Arrangement.Absolute.SpaceEvenly, Alignment.CenterVertically) {
+            val hand = pageHand
+            val height = lineHeight - 15.dp
+            BismillahCalligraphy(NameTone.StarInk, Modifier.weight(1f, fill = false).width(height * (Bismillah.WIDTH / Bismillah.height(hand))).height(height), hand)
+            Canvas(Modifier.size(24.dp, 7.dp)) { diamond(center.x) }
+            SurahCalligraphy(surah, lineHeight * .84f, NameTone.StarInk)
+        }
     }
+}
+
+private fun DrawScope.diamond(x: Float) {
+    val side = 7.dp.toPx()
+    rotate(45f, Offset(x, center.y)) { drawRect(NameTone.Gold, Offset(x - side / 2, center.y - side / 2), Size(side, side)) }
 }

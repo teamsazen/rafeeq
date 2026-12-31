@@ -63,7 +63,17 @@ struct QuranTests {
             }
         }
         #expect(surah == 114)
-        #expect(Self.sixteen.bismillah.count == 4)
+    }
+
+    @Test func everySurahButTwoHasItsBismillahOnce() {
+        for (p, lines) in Self.sixteen.pages.enumerated() {
+            for (i, line) in lines.enumerated() {
+                guard case .surahName(let surah) = line else { continue }
+                let own = lines.indices.contains(i + 1) && lines[i + 1] == .bismillah
+                let inBanner = Self.sixteen.bismillahInBanner(p + 1, i)
+                #expect([own, inBanner].count { $0 } == (surah == 1 || surah == 9 ? 0 : 1), "surah \(surah)")
+            }
+        }
     }
 
     @Test func ayahsAreFoundOnTheirPages() {

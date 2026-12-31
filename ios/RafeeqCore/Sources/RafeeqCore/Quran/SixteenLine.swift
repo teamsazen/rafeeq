@@ -48,8 +48,6 @@ public final class SixteenLineQuran: Sendable {
     public let pages: [[SixteenLine]]
     public let surahStartPages: [Int]
     public let juzStartPages: [Int]
-    /// The bismillah over each surah, word by word.
-    public let bismillah: [PageWord]
     public let juzQuarters: [SixteenLinePosition]
 
     /// The page each ayah (surah * 1000 + ayah) starts on.
@@ -57,11 +55,10 @@ public final class SixteenLineQuran: Sendable {
 
     public var pageCount: Int { pages.count }
 
-    init(pages: [[SixteenLine]], surahStartPages: [Int], juzStartPages: [Int], bismillah: [PageWord], juzQuarters: [SixteenLinePosition]) {
+    init(pages: [[SixteenLine]], surahStartPages: [Int], juzStartPages: [Int], juzQuarters: [SixteenLinePosition]) {
         self.pages = pages
         self.surahStartPages = surahStartPages
         self.juzStartPages = juzStartPages
-        self.bismillah = bismillah
         self.juzQuarters = juzQuarters
         var starts: [Int: Int] = [:]
         starts.reserveCapacity(6236)
@@ -71,6 +68,13 @@ public final class SixteenLineQuran: Sendable {
             }
         }
         ayahPages = starts
+    }
+
+    /// Whether the banner at [line] of [page] holds the bismillah too: most surahs have no line for it, and At-Tawba has none at all.
+    public func bismillahInBanner(_ page: Int, _ line: Int) -> Bool {
+        let its = pages[page - 1]
+        guard case .surahName(let surah) = its[line], surah != 1, surah != 9 else { return false }
+        return !(its.indices.contains(line + 1) && its[line + 1] == .bismillah)
     }
 
     public func juzQuarter(_ juz: Int, _ quarter: JuzQuarter) -> SixteenLinePosition {
@@ -146,7 +150,6 @@ public final class SixteenLineQuran: Sendable {
             pages: pages,
             surahStartPages: surahStart,
             juzStartPages: juzStart,
-            bismillah: Array(words.prefix { !$0.end }),
             juzQuarters: quarters.map { SixteenLinePosition(page: $0[0], line: $0[1]) }
         )
     }
