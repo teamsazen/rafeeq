@@ -1,7 +1,7 @@
 import RafeeqCore
 import SwiftUI
 
-/// Explore: what the app holds, in rows of two, three and two cards. Hold a card and drag it onto
+/// Explore: what the app holds, in rows of two, three and three cards. Hold a card and drag it onto
 /// another, and the two change places; every place keeps its size.
 struct ExploreGrid: View {
     let date: LocalDate
@@ -105,18 +105,18 @@ struct ExploreGrid: View {
         }
     }
 
-    /// Where the seven cards go, from the leading top corner: two, three and two in a row.
+    /// Where the eight cards go, from the leading top corner: two, three and three in a row.
     static func places(_ width: CGFloat, _ tall: CGFloat) -> [CGRect] {
         var y: CGFloat = 0
-        return [(2, 136), (3, 160), (2, 120)].flatMap { (count: Int, height: CGFloat) in
+        return [(2, 136), (3, 160), (3, 150)].flatMap { (count: Int, height: CGFloat) in
             let each = max(0, (width - HomeStyle.gap * CGFloat(count - 1)) / CGFloat(count))
             defer { y += height * tall + HomeStyle.gap }
             return (0..<count).map { CGRect(x: CGFloat($0) * (each + HomeStyle.gap), y: y, width: each, height: height * tall) }
         }
     }
 
-    /// The middle row's three places are narrow.
-    private static func wide(_ at: Int) -> Bool { at < 2 || at > 4 }
+    /// The first row's two places; the others are narrow.
+    private static func wide(_ at: Int) -> Bool { at < 2 }
 
     private func subtitle(_ id: String) -> String {
         switch id {
@@ -126,6 +126,7 @@ struct ExploreGrid: View {
         case "homeCalendar": RafeeqCore.Settings.shared.hijriCorrection.hijri(date).map { "\(localNumber($0.day)) \(hijriMonth($0.month))" } ?? ""
         case "homeAllahsNames": tr("exploreNames", localNumber(99))
         case "prayerTimes": tr("exploreFajrToIsha")
+        case "ramadan": tr("exploreSuhoorAndIftar")
         default: tr("exploreMakeAndShare")
         }
     }
@@ -192,6 +193,7 @@ struct ExploreArt {
         // The name of Allah, from the app's own icons.
         case "homeAllahsNames": ExploreArt(image: nil, trailing: 8, mirrored: 8, bottom: 8, light: 0xD9F0E4, deep: 0x1D7A5A)
         case "prayerTimes": ExploreArt(image: .exploreMosque, trailing: -16, mirrored: -50, bottom: -16, light: 0xFDE3CC, deep: 0xE0823A)
+        case "ramadan": ExploreArt(image: .exploreLantern, trailing: -10, mirrored: -10, bottom: -22, light: 0xF6DDEC, deep: 0x8A3F7C)
         default: ExploreArt(image: .explorePicture, trailing: -12, mirrored: -23, bottom: -26, light: 0xD8EFF3, deep: 0x1D7F93)
         }
     }

@@ -12,6 +12,7 @@ import SwiftUI
         ("homeAllahsNames", .glyph(.allahSolid)),
         ("prayerTimes", .symbol("clock.fill")),
         ("homeAyahPicture", .symbol("photo.on.rectangle.angled")),
+        ("ramadan", .symbol("moon.stars.fill")),
     ]
 }
 
@@ -32,6 +33,7 @@ func exploreRoute(_ id: String) -> Route? {
     case "homeCalendar": .hijriCalendar
     case "homeAllahsNames": .asmaList
     case "homeAyahPicture": .ayahPicture(surah: nil, ayah: nil)
+    case "ramadan": .ramadan
     default: .sixteenLineHome
     }
 }
