@@ -1,22 +1,24 @@
 import SwiftUI
 
-/// A title with its time on the trailing side and, when given, how it stands against the
-/// period before.
+/// A title with its time on the trailing side and, when there was any in the period [before], how
+/// it stands against that.
 struct InsightsValueRow: View {
     let title: String
     let seconds: Int
-    var before: Int?
+    var before = 0
 
     var body: some View {
         LabeledContent {
-            VStack(alignment: .trailing, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
                 Text(durationText(seconds))
-                    .monospacedDigit()
+                    .settingsFont(.body)
+                    .fontWeight(.semibold)
                     .foregroundStyle(Color.primary)
-                if let before {
-                    InsightsChange(now: seconds, before: before)
+                if before > 0 {
+                    Text(changeText(seconds, before)).homeFont(14, urdu: 15, relativeTo: .footnote)
                 }
             }
+            .monospacedDigit()
         } label: {
             Text(title).settingsFont(.body)
         }

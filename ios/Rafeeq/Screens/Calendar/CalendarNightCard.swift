@@ -39,7 +39,7 @@ struct CalendarNightCard: View {
         .padding(.trailing, 150)
         .frame(maxWidth: .infinity, minHeight: 188, maxHeight: 188, alignment: .leading)
         .background {
-            CalendarNightSky(phase: moonPhase(date), rtl: language.rtl)
+            CalendarNightSky(phase: moonPhase(date), settled: moonPhase(date), rtl: language.rtl)
                 .animation(still ? nil : .smooth(duration: 0.5), value: date)
                 .environment(\.layoutDirection, .leftToRight)
                 .accessibilityHidden(true)
@@ -52,6 +52,8 @@ struct CalendarNightCard: View {
 /// The night, its stars away from the words, and the moon, which turns from one phase to the next.
 private struct CalendarNightSky: View, @MainActor Animatable {
     var phase: Double
+    /// Where it stops.
+    let settled: Double
     let rtl: Bool
     var animatableData: Double {
         get { phase }
@@ -66,7 +68,7 @@ private struct CalendarNightSky: View, @MainActor Animatable {
             c.stars(90, in: size) { $0.y > 34 && $0.y < size.height - 34 && (rtl ? $0.x > 160 : $0.x < size.width - 160) }
             let at = CGPoint(x: rtl ? 82 : size.width - 82, y: size.height * 0.48)
             c.glow(at, 119, Color(hex: 0xFFEFC0).opacity(0.32))
-            c.moon(at, 54, phase)
+            c.moon(at, 54, phase, turning: phase != settled)
         }
     }
 }

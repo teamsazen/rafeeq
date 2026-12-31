@@ -19,16 +19,6 @@ enum IslamicDay: CaseIterable {
         case .eidUlAdha: "eidUlAdha"
         }
     }
-    var icon: Glyph {
-        switch self {
-        case .newYear: .islamicCalendar
-        case .ashura: .calendar
-        case .ramadan, .shabeBarat: .nightlight
-        case .rabiulAwwal: .muhammadSolid
-        case .eidUlFitr, .eidUlAdha: .mosque
-        case .arafah: .kaabaSolid
-        }
-    }
 }
 
 /// One of them in a given year, with the Gregorian day it falls on.

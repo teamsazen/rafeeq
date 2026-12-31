@@ -66,7 +66,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -77,14 +76,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import com.satechdev.rafeeqapp.data.Haptics
 import com.satechdev.rafeeqapp.data.LauncherIcon
-import com.satechdev.rafeeqapp.data.prayer.NotifKey
 import java.time.LocalDate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.satechdev.rafeeqapp.ui.hijriShort
-import com.satechdev.rafeeqapp.ui.localNumber
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.layout.ContentScale
 
 /** Where Settings and search send people. */
@@ -108,7 +104,7 @@ object Links {
 private class Row(val key: String, val icon: Glyph, val title: String, val value: String? = null, @DrawableRes val mark: Int? = null, val markColors: Boolean = false, val markTint: Color? = null, val switch: Boolean? = null, val onClick: () -> Unit)
 
 /**
- * The Settings tab: the four things changed most as coloured cards (the prayer times, their
+ * The Settings tab: the four things changed most as cards (the prayer times, their
  * notifications, reading the Qur'an and the location), then the rest in white lists, each row
  * with what is chosen now.
  */
@@ -182,34 +178,10 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 }
 
-/** The four cards at the top of Settings, each in its own colour with its picture, and what is chosen now under its name. */
-@Composable
-private fun SettingCards() {
-    val nav = LocalNavigator.current
-    val on = NotifKey.entries.count(Settings.notifications::isEnabled)
-    val reciter = QuranAudio.selectedReciter
-    // The method's own place, without its university: "Karachi · Hanafi".
-    val method = tr(Settings.calcMethod.label).substringAfterLast(", ").substringAfterLast("، ")
-    Column(verticalArrangement = Arrangement.spacedBy(HomeGap)) {
-        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
-            PictureCard(tr(R.string.prayerTimes), "$method · ${tr(Settings.asrMethod.label)}", PictureCardArt.Mosque, Modifier.weight(1f)) { nav.push(Route.PrayerAdvanced) }
-            PictureCard(tr(R.string.notification), tr(R.string.settingsNotificationsOn, localNumber(on)), PictureCardArt.Bell, Modifier.weight(1f)) { nav.push(Route.NotificationSettings) }
-        }
-        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
-            PictureCard(tr(R.string.settingsQuranReading), if (Settings.language.rtl) reciter.nativeName else reciter.englishName, PictureCardArt.Quran, Modifier.weight(1f)) { nav.push(Route.QuranSettings) }
-            PictureCard(tr(R.string.location), locationLabel(), PictureCardArt.Place, Modifier.weight(1f)) { Analytics.event("settings_location_screen_opened"); showLocationSheet(nav) }
-        }
-    }
-}
-
-/** What stands in a [PictureCard]'s corner, one of Explore's pictures (placed as it is there) or a large glyph, and the card's colour. */
-internal enum class PictureCardArt(@DrawableRes val image: Int?, val glyph: Glyph?, val light: Color, val deep: Color, val end: Int = 0, val mirrored: Int = 0, val bottom: Int = 0) {
-    Mosque(R.drawable.explore_mosque, null, Color(0xFFFDE3CC), Color(0xFFE0823A), -16, -50, -16),
-    Bell(null, Glyph.BellFill, Color(0xFFF9DEDB), Color(0xFFB5433C)),
-    Quran(R.drawable.explore_quran, null, Color(0xFFFFEFC9), Color(0xFFC8952B), -24, -29, -36),
-    Place(null, Glyph.LocationOn, Color(0xFFD8EFF3), Color(0xFF1D7F93)),
-    Rug(R.drawable.explore_rug, null, Color(0xFFF9DEDB), Color(0xFFB5433C), -10, -10, -34),
-    Water(null, null, Color(0xFFD8EFF3), Color(0xFF1D7F93)),
+/** What stands in a [PictureCard]'s corner, one of Explore's pictures (placed as it is there) or drops of water, and the card's colour. */
+internal enum class PictureCardArt(@DrawableRes val image: Int?, val light: Color, val deep: Color, val end: Int = 0, val mirrored: Int = 0, val bottom: Int = 0) {
+    Rug(R.drawable.explore_rug, Color(0xFFF9DEDB), Color(0xFFB5433C), -10, -10, -34),
+    Water(null, Color(0xFFD8EFF3), Color(0xFF1D7F93)),
 }
 
 /** A card in its own colour, white fading into it as Explore's do, with a name, a line under it and a picture leaving its corner. */
@@ -223,11 +195,8 @@ internal fun PictureCard(title: String, subtitle: String, art: PictureCardArt, m
             .drawBehind { drawRect(Brush.verticalGradient(.3f to tint.copy(alpha = 0f), 1f to tint)) },
     ) {
         Box(Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true)) {
-            when {
-                art.image != null -> androidx.compose.foundation.Image(painterResource(art.image), null, Modifier.offset(x = -(if (rtl) art.mirrored else art.end).dp, y = -art.bottom.dp))
-                art.glyph != null -> AppIcon(art.glyph, art.deep, 74.dp, Modifier.offset(x = (-6).dp, y = 14.dp).rotate(if (art == PictureCardArt.Bell) (if (rtl) 10f else -10f) else 0f))
-                else -> Drops(Modifier.offset(y = 8.dp).size(92.dp, 78.dp))
-            }
+            if (art.image != null) androidx.compose.foundation.Image(painterResource(art.image), null, Modifier.offset(x = -(if (rtl) art.mirrored else art.end).dp, y = -art.bottom.dp))
+            else Drops(Modifier.offset(y = 8.dp).size(92.dp, 78.dp))
         }
         Column(Modifier.padding(start = 16.dp, top = 13.dp, end = 12.dp)) {
             Txt(title, homeStyle(16, 19, homeInk, FontWeight.SemiBold), maxLines = 1, autoSize = true)

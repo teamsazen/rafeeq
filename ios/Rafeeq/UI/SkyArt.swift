@@ -50,24 +50,10 @@ extension GraphicsContext {
         dome(0, -42, 30); dome(-44, -24, 14); dome(44, -24, 14)
     }
 
-    /// The moon at its [phase], with its seas, its dark side just seen.
-    func moon(_ c: CGPoint, _ r: CGFloat, _ phase: Double) {
-        fill(Path(circle: c, r), with: .color(.white.opacity(0.07)))
-        var lit = self
-        lit.clip(to: .lit(c, r, phase))
-        lit.fill(Path(circle: c, r), with: .radialGradient(
-            Gradient(stops: [.init(color: Color(hex: 0xFFFBEE), location: 0), .init(color: Color(hex: 0xF1E6C8), location: 0.6), .init(color: Color(hex: 0xC9B988), location: 1)]),
-            center: CGPoint(x: c.x - 0.16 * r, y: c.y - 0.28 * r), startRadius: 0, endRadius: r * 1.44))
-        let seas: [(CGFloat, CGFloat, CGFloat)] = [
-            (-0.35, -0.3, 0.22), (0.1, -0.45, 0.13), (0.35, -0.1, 0.2), (-0.1, 0.15, 0.28), (0.28, 0.4, 0.15),
-            (-0.45, 0.35, 0.12), (0.5, 0.25, 0.08), (-0.2, 0.62, 0.12), (0.05, -0.12, 0.09),
-        ]
-        let sea = Color(hex: 0x9C8A5E)
-        for (x, y, s) in seas {
-            let at = CGPoint(x: c.x + x * r, y: c.y + y * r)
-            lit.fill(Path(circle: at, s * r * 1.15), with: .radialGradient(
-                Gradient(stops: [.init(color: sea.opacity(0.3), location: 0.55), .init(color: sea.opacity(0), location: 1)]), center: at, startRadius: 0, endRadius: s * r * 1.15))
-        }
+    /// The moon at its [phase]; [turning] while it goes from one to another, drawn more simply.
+    @MainActor func moon(_ c: CGPoint, _ r: CGFloat, _ phase: Double, turning: Bool = false) {
+        guard let picture = MoonPicture.at(phase, small: turning || r < 30) else { return }
+        draw(picture, in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
     }
 
     /// Small stars scattered over [size]'s sky, always the same ones, and none where [words] are written.
@@ -193,3 +179,6 @@ struct SkyScene: View {
         c.mosque(CGPoint(x: size.width / 2, y: size.height + 2), 0.86, Color(hex: tone.near))
     }
 }
+
+/// A phase that can be seen: the thinnest crescent, when the moon itself would be all but dark.
+func seenPhase(_ phase: Double) -> Double { phase < 0.5 ? max(phase, 0.1) : min(phase, 0.9) }

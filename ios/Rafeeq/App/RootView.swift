@@ -53,7 +53,7 @@ struct RootView: View {
         .environment(\.appLanguage, language)
         .environment(\.layoutDirection, language.rtl ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: language.code))
-        .preferredColorScheme(onWall ? .dark : mode == .system ? nil : (mode == .dark ? .dark : .light))
+        .preferredColorScheme(onWall ? .dark : mode == .system || SkyUnderClock.shared.now ? nil : (mode == .dark ? .dark : .light))
         .onChange(of: mode, initial: true) {
             WindowTheme.apply(mode == .system ? .unspecified : (mode == .dark ? .dark : .light))
         }

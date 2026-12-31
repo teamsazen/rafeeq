@@ -132,11 +132,14 @@ final class Insights {
         days.values.reduce(0) { $0 + ($1[metric.rawValue] ?? 0) }
     }
 
-    /// Whole days since the app was first opened, today included.
-    var daysSinceJoined: Int {
+    /// The most seconds any day has had.
+    func best(_ metric: InsightMetric) -> Int { days.values.map { $0[metric.rawValue] ?? 0 }.max() ?? 0 }
+
+    /// Whole days since Insights began counting, today included.
+    var daysCounted: Int {
         let calendar = Calendar.current
-        let span = calendar.dateComponents([.day], from: calendar.startOfDay(for: joined), to: calendar.startOfDay(for: .now)).day ?? 0
-        return max(span + 1, 1)
+        let span = calendar.dateComponents([.day], from: calendar.startOfDay(for: started), to: calendar.startOfDay(for: .now)).day ?? 0
+        return max(span + 1, days.count, 1)
     }
 
     var daysActive: Int { days.values.filter { ($0[InsightMetric.app.rawValue] ?? 0) > 0 }.count }

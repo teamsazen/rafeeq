@@ -53,16 +53,15 @@ struct HijriCalendarScreen: View {
                 }
                 if !upcoming.isEmpty {
                     Section {
-                        ForEach(upcoming) { day in
-                            CalendarUpcomingRow(day: day, soonest: day.id == upcoming.first?.id) {
-                                forward = day.month.index > month.index
-                                withAnimation(still ? nil : .smooth(duration: 0.3)) {
-                                    shown = day.month
-                                    selected = DayKey(year: day.month.year, month: day.month.month, day: day.day)
-                                }
-                                withAnimation(.smooth(duration: 0.4)) { scroll.scrollTo("top", anchor: .top) }
+                        CalendarUpcomingCards(days: upcoming) { day in
+                            forward = day.month.index > month.index
+                            withAnimation(still ? nil : .smooth(duration: 0.3)) {
+                                shown = day.month
+                                selected = DayKey(year: day.month.year, month: day.month.month, day: day.day)
                             }
+                            withAnimation(.smooth(duration: 0.4)) { scroll.scrollTo("top", anchor: .top) }
                         }
+                        .cardRow()
                     } header: {
                         SettingsSectionHeader(title: tr("calendarUpcoming"))
                     }

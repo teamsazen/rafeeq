@@ -14,14 +14,8 @@ struct NotificationSettingsScreen: View {
     var body: some View {
         let settings = RafeeqCore.Settings.shared.notifications
         let urdu = language.rtl
-        List {
+        ReminderPage(title: tr("notification"), next: comingReminder()) {
             NotificationsOffSection()
-            if let next = comingReminder() {
-                Section {
-                    ReminderPreview(label: tr("notifNextAt", time(next.time.plusMinutes(-settings.timing.minutesEarlier))), key: next.key, time: next.time)
-                        .cardRow()
-                }
-            }
             Section {
                 // Every reminder at once; turning them all off asks first.
                 SettingsToggleRow(title: tr("notifAll"), subtitle: tr("notifAllSubtitle"), icon: .symbol("bell.badge"), isOn: {
@@ -64,9 +58,6 @@ struct NotificationSettingsScreen: View {
                 SettingsSectionHeader(title: tr("notifOtherTimes"))
             }
         }
-        .listSectionSpacing(.compact)
-        .readableMargins()
-        .settingsPageTitle(tr("notification"))
         .confirmationDialog(tr("notifAllOffTitle"), isPresented: $confirmOff, titleVisibility: .visible) {
             Button(tr("notifAllOffConfirm"), role: .destructive) {
                 for key in NotifKey.allCases where settings.isEnabled(key) { Reminders.shared.set(key, false) }

@@ -134,7 +134,7 @@ IOS_ONLY = {
            "ashura": "عاشورہ",
            "ramadanBegins": "آغازِ رمضان",
            "calendarTomorrow": "کل",
-           "calendarInDays": "%@ دن میں",
+           "calendarInDays": "%@ دن باقی",
            "homeLayoutCountdown": "رمضان اور عید کی الٹی گنتی",
            "homePrayerCard": "نماز کارڈ",
            "homeForbiddenSubtitle": "طلوع، زوال اور غروب",

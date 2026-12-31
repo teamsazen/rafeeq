@@ -72,14 +72,14 @@ val ScreenBottomPadding = 60.dp
 
 /** A screen's header: a round way back when [onBack] is set, the title, and what the screen adds at the end. */
 @Composable
-fun AppBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun AppBar(title: String, onBack: (() -> Unit)? = null, ground: Color = homePage, ink: Color = homeInk, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().background(homePage).statusBarsPadding().padding(horizontal = HomeSide, vertical = 6.dp).heightIn(min = 44.dp),
+        Modifier.fillMaxWidth().background(ground).statusBarsPadding().padding(horizontal = HomeSide, vertical = 6.dp).heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) HomeButton(Glyph.ArrowBack, tr(R.string.back), mirrored = true, onClick = onBack)
         Txt(
-            title, homeStyle(if (onBack != null) 18 else 26, if (onBack != null) 21 else 28, homeInk, if (onBack != null) FontWeight.SemiBold else FontWeight.Bold),
+            title, homeStyle(if (onBack != null) 18 else 26, if (onBack != null) 21 else 28, ink, if (onBack != null) FontWeight.SemiBold else FontWeight.Bold),
             Modifier.weight(1f).padding(start = if (onBack != null) 12.dp else 8.dp, end = 8.dp), maxLines = 1, autoSize = true,
         )
         actions()

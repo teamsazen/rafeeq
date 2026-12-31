@@ -1,32 +1,16 @@
 import SwiftUI
 
-/// What stands in a PictureCard's corner, one of Explore's pictures or a large symbol, and the
-/// card's colour, as the Android app's PictureCardArt.
+/// What stands in a PictureCard's corner, and the card's colour, as the Android app's PictureCardArt.
 enum PictureCardArt {
-    case mosque, bell, quran, place, rug, water
-
-    var light: UInt32 {
-        switch self {
-        case .mosque: 0xFDE3CC
-        case .bell, .rug: 0xF9DEDB
-        case .quran: 0xFFEFC9
-        case .place, .water: 0xD8EFF3
-        }
-    }
-
-    var deep: UInt32 {
-        switch self {
-        case .mosque: 0xE0823A
-        case .bell, .rug: 0xB5433C
-        case .quran: 0xC8952B
-        case .place, .water: 0x1D7F93
-        }
-    }
+    case rug, water
 
     /// The colour a card fades into: its light one, or in the dark a deep shade of it.
-    func tint(_ dark: Bool) -> Color { dark ? Color(hex: deep).mix(.black, 0.45) : Color(hex: light) }
-    /// An icon in the colour, on the card or a tile of it.
-    func ink(_ dark: Bool) -> Color { dark ? Color(hex: deep).mix(.white, 0.45) : Color(hex: deep) }
+    func tint(_ dark: Bool) -> Color {
+        switch self {
+        case .rug: dark ? Color(hex: 0xB5433C).mix(.black, 0.45) : Color(hex: 0xF9DEDB)
+        case .water: dark ? Color(hex: 0x1D7F93).mix(.black, 0.45) : Color(hex: 0xD8EFF3)
+        }
+    }
 }
 
 /// A card in its own colour, white fading into it as Explore's do, with a name, a line under it
@@ -38,7 +22,6 @@ struct PictureCard: View {
     var height: CGFloat = 116
     let action: () -> Void
     @Environment(\.palette) private var p
-    @Environment(\.layoutDirection) private var direction
     @ScaledMetric(relativeTo: .callout) private var scale: CGFloat = 1
 
     var body: some View {
@@ -65,24 +48,10 @@ struct PictureCard: View {
     }
 
     @ViewBuilder private var picture: some View {
-        let rtl = direction == .rightToLeft
         switch art {
-        case .mosque: drawn(.exploreMosque, x: rtl ? 50 : 16, y: 16)
-        case .quran: drawn(.exploreQuran, x: rtl ? 29 : 24, y: 36)
-        case .rug: drawn(.exploreRug, x: 10, y: 34)
-        case .bell: symbol("bell.fill").rotationEffect(.degrees(rtl ? 10 : -10)).offset(x: -8, y: 12)
-        case .place: symbol("mappin.circle.fill").offset(x: -6, y: 14)
+        case .rug: Image(.exploreRug).offset(x: 10, y: 34)
         case .water: WaterDrops().frame(width: 92, height: 78).offset(y: 8)
         }
-    }
-
-    /// One of Explore's pictures, placed as it is there.
-    private func drawn(_ image: ImageResource, x: CGFloat, y: CGFloat) -> some View {
-        Image(image).offset(x: x, y: y)
-    }
-
-    private func symbol(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 60)).foregroundStyle(Color(hex: art.deep))
     }
 }
 

@@ -11,13 +11,8 @@ struct NotificationEditorScreen: View {
         let settings = RafeeqCore.Settings.shared.notifications
         let urdu = language.rtl
         let on = settings.isEnabled(key)
-        List {
+        ReminderPage(title: tr(key.labelKey), next: reminderTimes()[key].map { (key: key, time: $0) }) {
             NotificationsOffSection()
-            if let at = reminderTimes()[key] {
-                Section {
-                    ReminderPreview(label: time(at.plusMinutes(-settings.timing.minutesEarlier)), key: key, time: at).cardRow()
-                }
-            }
             Section {
                 SettingsToggleRow(title: tr("notificationEnabled"), icon: .symbol("bell.badge"), isOn: { settings.isEnabled(key) }) {
                     Reminders.shared.set(key, $0)
@@ -44,9 +39,6 @@ struct NotificationEditorScreen: View {
                 }
             }
         }
-        .listSectionSpacing(.compact)
-        .readableMargins()
-        .settingsPageTitle(tr(key.labelKey))
         .modifier(NotificationPermissionWatch())
         .sheet(item: $sheet) { SettingSheetView(sheet: $0) }
     }

@@ -1,8 +1,8 @@
 import RafeeqCore
 import SwiftUI
 
-/// The counts: the day streak, days active, azans played and bookmarks on their colours; then
-/// shares, pictures shared and when the person joined; and that all of it stays on the device.
+/// The counts: the day streak, days active, azans played and bookmarks; then shares,
+/// pictures shared and when the person joined.
 struct InsightsActivitySection: View {
     @State private var insights = Insights.shared
     @Environment(\.appLanguage) private var language
@@ -11,12 +11,12 @@ struct InsightsActivitySection: View {
         Section {
             VStack(spacing: HomeStyle.gap) {
                 HStack(spacing: HomeStyle.gap) {
-                    InsightsCountTile(title: tr("insightsStreak"), count: insights.streak, symbol: "flame.fill", art: .rug)
-                    InsightsCountTile(title: tr("insightsDaysActive"), count: insights.daysActive, symbol: "calendar", art: .place)
+                    InsightsCountTile(title: tr("insightsStreak"), count: insights.streak, symbol: "flame", color: 0xB5433C)
+                    InsightsCountTile(title: tr("insightsDaysActive"), count: insights.daysActive, symbol: "calendar", color: 0x1D7A5A)
                 }
                 HStack(spacing: HomeStyle.gap) {
-                    InsightsCountTile(title: tr("insightsAzans"), count: insights.azans, symbol: "speaker.wave.2.fill", art: .mosque)
-                    InsightsCountTile(title: tr("insightsBookmarks"), count: RafeeqCore.Settings.shared.bookmarks.count, symbol: "bookmark.fill", art: .quran)
+                    InsightsCountTile(title: tr("insightsAzans"), count: insights.azans, symbol: "speaker.wave.2.fill", color: 0xE0823A)
+                    InsightsCountTile(title: tr("insightsBookmarks"), count: RafeeqCore.Settings.shared.bookmarks.count, symbol: "bookmark.fill", color: 0x2766A8)
                 }
             }
             .cardRow()
@@ -33,9 +33,6 @@ struct InsightsActivitySection: View {
                 Label(tr("insightsJoined"), systemImage: "person.crop.circle.badge.checkmark")
                     .settingsFont(.body)
             }
-        } footer: {
-            Label(tr("insightsPrivacy"), systemImage: "lock.fill")
-                .settingsFont(.footnote)
         }
     }
 }

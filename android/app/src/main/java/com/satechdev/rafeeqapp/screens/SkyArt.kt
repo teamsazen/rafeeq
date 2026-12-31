@@ -10,14 +10,16 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
@@ -26,6 +28,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
@@ -79,22 +82,18 @@ private fun litPath(c: Offset, r: Float, phase: Float) = Path().apply {
     close()
 }
 
-private val seas = listOf(
-    Triple(-.35f, -.3f, .22f), Triple(.1f, -.45f, .13f), Triple(.35f, -.1f, .2f), Triple(-.1f, .15f, .28f), Triple(.28f, .4f, .15f),
-    Triple(-.45f, .35f, .12f), Triple(.5f, .25f, .08f), Triple(-.2f, .62f, .12f), Triple(.05f, -.12f, .09f),
-)
-
-/** The moon at its [phase], with its seas, its dark side just seen. */
-internal fun DrawScope.moon(c: Offset, r: Float, phase: Float) {
-    drawCircle(Color.White.copy(alpha = .07f), r, c)
-    clipPath(litPath(c, r, phase)) {
-        drawCircle(Brush.radialGradient(0f to Color(0xFFFFFBEE), .6f to Color(0xFFF1E6C8), 1f to Color(0xFFC9B988), center = c + Offset(-.16f * r, -.28f * r), radius = r * 1.44f), r, c)
-        seas.forEach { (x, y, s) ->
-            val at = c + Offset(x * r, y * r)
-            drawCircle(Brush.radialGradient(.55f to Color(0xFF9C8A5E).copy(alpha = .3f), 1f to Color(0xFF9C8A5E).copy(alpha = 0f), center = at, radius = s * r * 1.15f), s * r * 1.15f, at)
-        }
-    }
+/** The moon at its [phase]; [turning] while it goes from one to another, drawn more simply. */
+internal fun DrawScope.moon(c: Offset, r: Float, phase: Float, turning: Boolean = false) {
+    val picture = MoonPicture.at(phase, small = turning || r < 90) ?: return
+    val side = (r * 2).roundToInt()
+    drawImage(picture, dstOffset = IntOffset((c.x - r).roundToInt(), (c.y - r).roundToInt()), dstSize = IntSize(side, side), filterQuality = FilterQuality.Medium)
 }
+
+/** A phase that can be seen: the thinnest crescent, when the moon itself would be all but dark. */
+internal fun seenPhase(phase: Float) = if (phase < .5f) phase.coerceAtLeast(.1f) else phase.coerceAtMost(.9f)
+
+/** The light about a moon or a lamp, gone at [r]. */
+internal fun DrawScope.glow(at: Offset, r: Float, color: Color) = drawCircle(Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), at, r), r, at)
 
 /** A day's own small moon. */
 internal fun DrawScope.smallMoon(phase: Float, dark: Color, lit: Color) {

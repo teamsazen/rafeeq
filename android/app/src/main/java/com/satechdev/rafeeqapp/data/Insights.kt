@@ -125,11 +125,14 @@ object Insights {
 
     fun total(metric: InsightMetric): Int = days.values.sumOf { it[metric.stored] ?: 0 }
 
-    /** Whole days since the app was first opened, today included. */
-    val daysSinceJoined: Int
+    /** The most seconds any day has had. */
+    fun best(metric: InsightMetric): Int = days.values.maxOfOrNull { it[metric.stored] ?: 0 } ?: 0
+
+    /** Whole days since Insights began counting, today included. */
+    val daysCounted: Int
         get() {
-            val first = java.time.Instant.ofEpochMilli(joined).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-            return (ChronoUnit.DAYS.between(first, LocalDate.now()).toInt() + 1).coerceAtLeast(1)
+            val first = java.time.Instant.ofEpochMilli(started).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            return (ChronoUnit.DAYS.between(first, LocalDate.now()).toInt() + 1).coerceAtLeast(days.size).coerceAtLeast(1)
         }
 
     val daysActive: Int get() = days.values.count { (it[InsightMetric.App.stored] ?: 0) > 0 }

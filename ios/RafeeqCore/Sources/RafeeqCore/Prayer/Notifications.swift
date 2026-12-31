@@ -254,7 +254,8 @@ public enum ReminderPlan {
         let city = city.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
         let name = title(key, language, friday: friday)
         if language == .urdu {
-            let place = city.map { "\($0) میں " } ?? ""
+            // A city in Latin letters would turn the line left to right without the mark before it.
+            let place = city.map { "\u{200F}\($0) میں " } ?? ""
             switch key {
             case .sunrise: return "\(place)سورج طلوع ہو رہا ہے۔"
             case .noon: return "\(place)سورج نصف النہار پر ہے۔"

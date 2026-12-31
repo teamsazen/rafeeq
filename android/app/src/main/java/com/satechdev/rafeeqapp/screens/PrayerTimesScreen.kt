@@ -2,14 +2,12 @@ package com.satechdev.rafeeqapp.screens
 
 import androidx.compose.runtime.rememberCoroutineScope
 
-import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.prayer.DayTime
 import com.satechdev.rafeeqapp.data.prayer.formatDayTime
 import com.satechdev.rafeeqapp.data.prayer.isRamadan
 import com.satechdev.rafeeqapp.data.prayer.times
 
 import com.satechdev.rafeeqapp.ui.Sheets
-import androidx.compose.ui.graphics.lerp
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import android.Manifest
 import android.content.Intent
@@ -75,21 +73,16 @@ import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import com.satechdev.rafeeqapp.data.prayer.DayTimeEntry
-import com.satechdev.rafeeqapp.data.prayer.NotificationSound
 import com.satechdev.rafeeqapp.data.prayer.PrayerTimes
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -376,38 +369,17 @@ internal fun timingLabel(timing: NotificationTiming, language: AppLanguage): Str
     return "${timing.minutesEarlier} ${if (urdu) "منٹ پہلے" else "minutes earlier"}"
 }
 
-/** The day's reminders still to come, the soonest first: what each is for and when it arrives. */
-private fun comingReminders(location: UserLocation, now: LocalDateTime): List<Pair<NotifKey, LocalDateTime>> {
-    val settings = Settings.notifications
-    return (0L..1L).flatMap { ahead ->
-        val date = now.toLocalDate().plusDays(ahead)
-        PrayerDay.of(location, date, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude).times(isRamadan(date)).map { it.time.notifKey to it.start }
-    }.filter { settings.isEnabled(it.first) && it.second.minusMinutes(settings.timing.minutesEarlier.toLong()).isAfter(now) }.sortedBy { it.second }
-}
+/** The times of today and tomorrow, in order: what each is and when. */
+internal fun comingTimes(location: UserLocation, now: LocalDateTime): List<Pair<NotifKey, LocalDateTime>> = (0L..1L).flatMap { ahead ->
+    val date = now.toLocalDate().plusDays(ahead)
+    PrayerDay.of(location, date, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude).times(isRamadan(date)).map { it.time.notifKey to it.start }
+}.sortedBy { it.second }
 
-/** A reminder as it will come, on a warm card: when, the app's icon, its words and its sound. */
-@Composable
-private fun ReminderPreview(label: String, key: NotifKey, time: LocalDateTime) {
-    val dark = palette.dark
-    val deep = PictureCardArt.Bell.deep
-    val tint = if (dark) lerp(deep, Color.Black, .45f) else PictureCardArt.Bell.light
-    Column(Modifier.homeCard().drawBehind { drawRect(Brush.verticalGradient(.1f to tint.copy(alpha = 0f), 1f to tint)) }.padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 16.dp)) {
-        Txt(label, homeStyle(15, 17, homeSoft), Modifier.padding(start = 4.dp, bottom = 9.dp), maxLines = 1)
-        Row(
-            Modifier.fillMaxWidth().shadow(if (dark) 0.dp else 7.dp, RoundedCornerShape(20.dp), ambientColor = deep.copy(alpha = .3f), spotColor = deep.copy(alpha = .3f))
-                .background(if (dark) Color(0xFF2A3032) else Color.White, RoundedCornerShape(20.dp)).padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(painterResource(LauncherIcon.current.picture), null, Modifier.size(42.dp).clip(RoundedCornerShape(11.dp)))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Txt(Reminders.title(key, Settings.language, time), homeStyle(16, 18, homeInk, FontWeight.SemiBold), maxLines = 1)
-                Txt(Reminders.body(key, Settings.language, Settings.location?.city, time), homeStyle(14, 15, homeSoft), maxLines = 2)
-            }
-            Spacer(Modifier.width(10.dp))
-            if (Settings.notifications.sound(key) != NotificationSound.Silent) AppIcon(Glyph.VolumeUp, if (dark) homeSoft else deep, 21.dp)
-        }
-    }
+/** The next reminder of [coming] still to come; with all of them off, the next prayer's, to show what one looks like. */
+internal fun nextReminder(coming: List<Pair<NotifKey, LocalDateTime>>, now: LocalDateTime): Pair<NotifKey, LocalDateTime>? {
+    val settings = Settings.notifications
+    val left = coming.filter { it.second.minusMinutes(settings.timing.minutesEarlier.toLong()).isAfter(now) }
+    return left.firstOrNull { settings.isEnabled(it.first) } ?: left.firstOrNull { it.first.isDailyPrayer }
 }
 
 /** All the reminders: the next one as it will come, what goes for all of them, then each with its time and sound. */
@@ -423,16 +395,11 @@ fun NotificationSettingsScreen() {
     val scope = rememberCoroutineScope()
     val now = remember { LocalDateTime.now() }
     val location = Settings.location
-    val next = remember(location, settings) { location?.let { comingReminders(it, now).firstOrNull() } }
+    val next = remember(location, settings) { location?.let { nextReminder(comingTimes(it, now), now) } }
     val times = remember(location) {
         location?.let { PrayerDay.of(it, now.toLocalDate(), Settings.calcMethod, Settings.asrMethod, Settings.highLatitude).times(true) }.orEmpty().associate { it.time.notifKey to it.start }
     }
-    PushedScreen(tr(R.string.notification)) {
-        if (next != null) item(key = "next") {
-            val at = formatTime(next.second.minusMinutes(settings.timing.minutesEarlier.toLong()), Settings.timeFormat, language)
-            ReminderPreview(tr(R.string.notifNextAt, at), next.first, next.second)
-            Spacer(Modifier.height(HomeGap))
-        }
+    ReminderPage(tr(R.string.notification), next?.first, next?.second) {
         whiteList("all") {
             // Every reminder at once; turning them all off asks first.
             row("all") {
@@ -514,11 +481,7 @@ fun NotificationEditorScreen(key: NotifKey) {
             if (key == NotifKey.Eid) day.today.sunrise.local().plusMinutes(30) else day.times(true).firstOrNull { it.time.notifKey == key }?.start
         }
     }
-    PushedScreen(tr(key.label)) {
-        if (at != null) item(key = "preview") {
-            ReminderPreview(formatTime(at.minusMinutes(settings.timing.minutesEarlier.toLong()), Settings.timeFormat, language), key, at)
-            Spacer(Modifier.height(HomeGap))
-        }
+    ReminderPage(tr(key.label), key, at) {
         whiteList("on") {
             row("enabled") { SettingsCard(Glyph.NotificationsActive, tr(R.string.notificationEnabled), switch = settings.isEnabled(key)) { toggle(key, !settings.isEnabled(key)) } }
             row("timing") { SettingsCard(Glyph.Schedule, timingTitle(language), value = timingLabel(settings.timing, language)) { showNotificationTimingSheet(scope) } }

@@ -64,7 +64,7 @@
     <string name="ashura">عاشورہ</string>
     <string name="ramadanBegins">آغازِ رمضان</string>
     <string name="calendarTomorrow">کل</string>
-    <string name="calendarInDays">%1$s دن میں</string>
+    <string name="calendarInDays">%1$s دن باقی</string>
     <string name="rabiulAwwal12">12 ربیع الاول</string>
     <string name="shabeBarat">شبِ برات</string>
     <string name="dailyAyah">آج کی آیت</string>
@@ -141,16 +141,9 @@
     <string name="insightsApp">ایپ میں وقت</string>
     <string name="insightsListening">سننا</string>
     <string name="insightsReading">پڑھنا</string>
-    <string name="insightsToday">آج</string>
-    <string name="insightsVsYesterday">کل کے مقابلے</string>
     <string name="insightsLast7">پچھلے 7 دن</string>
     <string name="insightsLast30">پچھلے 30 دن</string>
-    <string name="insightsCompared">موازنہ</string>
     <string name="insightsComparedNote">ہر ایک کا موازنہ اس سے فوراً پہلے کے اتنے ہی عرصے سے ہے۔</string>
-    <string name="insightsAverages">اوسط</string>
-    <string name="insightsDaily">روزانہ</string>
-    <string name="insightsWeekly">ہفتہ وار</string>
-    <string name="insightsMonthly">ماہانہ</string>
     <string name="insightsTotal">کل</string>
     <string name="insightsActivity">سرگرمی</string>
     <string name="insightsAzans">اذانیں جو چلیں</string>
@@ -159,7 +152,6 @@
     <string name="insightsStreak">مسلسل دن</string>
     <string name="insightsDaysActive">فعال دن</string>
     <string name="insightsJoined">شمولیت</string>
-    <string name="insightsThisWeek">اس ہفتے</string>
     <string name="insightsPrivacy">یہ سب اسی آلے پر حساب ہوتا اور محفوظ رہتا ہے۔ یہ کہیں نہیں بھیجا جاتا، ہمیں بھی نہیں۔</string>
     <string name="insightsReadingNote">پڑھنا تب گنا جاتا ہے جب قرآن ریڈر میں کھلا ہو اور آپ اسکرول یا ٹیپ کریں؛ ایک منٹ تک کچھ نہ ہو تو یہ رک جاتا ہے۔ سننا ہر اس وقت گنا جاتا ہے جب تلاوت چل رہی ہو، ایپ بند ہو تب بھی۔</string>
     <string name="durationHM">%1$s گھنٹے %2$s منٹ</string>
@@ -268,16 +260,19 @@
     <string name="homeShareScan">کوڈ اسکین کریں،\nیا لنک بھیجیں۔</string>
     <string name="homeShareSend">لنک بھیجیں</string>
     <string name="settingsNotificationsOn">%1$s آن</string>
+    <string name="settingsNextPrayer">اگلی نماز %1$s</string>
     <string name="settingsQuranReading">تلاوت کی ترتیبات</string>
     <string name="dayBefore">پچھلا دن</string>
     <string name="dayAfter">اگلا دن</string>
     <string name="backToToday">آج پر واپس</string>
     <string name="monthBefore">پچھلا مہینہ</string>
     <string name="monthAfter">اگلا مہینہ</string>
-    <string name="notifNextAt">اگلا نوٹیفکیشن، %1$s</string>
     <string name="notifFivePrayers">پانچ نمازیں</string>
     <string name="notifOtherTimes">دیگر اوقات</string>
-    <string name="insightsLast35">پچھلے 35 دن</string>
-    <string name="insightsLast5Weeks">پچھلے پانچ ہفتوں میں %1$s</string>
-    <string name="insightsLatticeNote">ہر ستارہ ایک دن ہے، آخری ستارہ آج کا۔ جس دن جتنا زیادہ وقت، ستارہ اتنا ہی روشن۔ کسی ستارے کو چھو کر اس کا دن دیکھیں۔</string>
+    <string name="calendarDays">دن</string>
+    <string name="insightsMore">%1$s زیادہ</string>
+    <string name="insightsLess">%1$s کم</string>
+    <string name="insightsBest">زیادہ سے زیادہ %1$s</string>
+    <string name="insightsDailyAverage">روزانہ اوسط</string>
+    <string name="insightsRingsNote">جب آج کا وقت اب تک کے سب سے لمبے دن کے برابر ہو جائے تو دائرہ پورا ہو جاتا ہے۔ درمیان میں آج کا وقت ہے، کل کے مقابلے میں۔ کسی سطر کو چھو کر اس کا وقت دیکھیں۔</string>
 </resources>

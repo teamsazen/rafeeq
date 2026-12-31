@@ -1,7 +1,7 @@
 import RafeeqCore
 import SwiftUI
 
-/// The Settings tab: the four things changed most as coloured cards (the prayer times, their
+/// The Settings tab: the four things changed most as cards (the prayer times, their
 /// notifications, reading the Qur'an and the location), then the rest as a native iOS settings
 /// list, values on the trailing side, iOS sheets for the choices, and a large title that hands
 /// over to an inline bar as it scrolls away. Search finds any setting. The Ramadan
@@ -30,7 +30,7 @@ struct SettingsScreen: View {
             .listSectionSpacing(4)
 
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                Section { cards.cardRow() }
+                Section { SettingCards { showingLocation = true }.cardRow() }
                 generalSection
                 supportSection
                 appInfoSection
@@ -69,25 +69,6 @@ struct SettingsScreen: View {
     /// What a search result's action can use: sheets open here, links in the browser.
     private var searchGo: SearchGo {
         SearchGo(nav: nav, sheet: { searching = false; sheet = $0 }, open: open)
-    }
-
-    /// The four cards, each in its own colour with its picture, and what is chosen now under its name.
-    private var cards: some View {
-        let s = RafeeqCore.Settings.shared
-        let on = NotifKey.allCases.count(where: s.notifications.isEnabled)
-        let reciter = QuranAudio.shared.selectedReciter
-        // The method's own place, without its university: "Karachi · Hanafi".
-        let method = tr(s.calcMethod.labelKey).components(separatedBy: s.language.rtl ? "، " : ", ").last ?? ""
-        return VStack(spacing: HomeStyle.gap) {
-            HStack(spacing: HomeStyle.gap) {
-                PictureCard(title: tr("prayerTimes"), subtitle: "\(method) · \(tr(s.asrMethod.labelKey))", art: .mosque) { nav.push(.prayerAdvanced) }
-                PictureCard(title: tr("notification"), subtitle: tr("settingsNotificationsOn", localNumber(on)), art: .bell) { nav.push(.notificationSettings) }
-            }
-            HStack(spacing: HomeStyle.gap) {
-                PictureCard(title: tr("settingsQuranReading"), subtitle: s.language.rtl ? reciter.nativeName : reciter.englishName, art: .quran) { nav.push(.quranSettings) }
-                PictureCard(title: tr("location"), subtitle: locationLabel(), art: .place) { showingLocation = true }
-            }
-        }
     }
 
     private var generalSection: some View {

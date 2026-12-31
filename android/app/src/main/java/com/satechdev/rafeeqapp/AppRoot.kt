@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import com.satechdev.rafeeqapp.screens.MoonPicture
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
@@ -269,11 +270,15 @@ object Toast {
 /** Set while a screen that is dark in both themes, such as the welcome, is under the bars. */
 private var darkUnderBars by mutableStateOf(false)
 
+/** The same, dark under the status bar alone. */
+private var darkUnderStatus by mutableStateOf(false)
+
 @Composable
-fun StatusBarOnDark(on: Boolean) {
+fun StatusBarOnDark(on: Boolean, both: Boolean = true) {
     DisposableEffect(on) {
-        darkUnderBars = on
-        onDispose { darkUnderBars = false }
+        darkUnderStatus = on
+        darkUnderBars = on && both
+        onDispose { darkUnderStatus = false; darkUnderBars = false }
     }
 }
 
@@ -281,11 +286,12 @@ fun StatusBarOnDark(on: Boolean) {
 @Composable
 private fun SystemBarIcons(theme: Boolean) {
     val dark = theme || darkUnderBars
+    val darkStatus = theme || darkUnderStatus
     val view = LocalView.current
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !dark
+            isAppearanceLightStatusBars = !darkStatus
             isAppearanceLightNavigationBars = !dark
         }
     }
@@ -294,6 +300,8 @@ private fun SystemBarIcons(theme: Boolean) {
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AppRoot() {
+    val resources = LocalContext.current.resources
+    remember(resources) { MoonPicture.use(resources) }
     val systemDark = isSystemInDarkTheme()
     fun isDark(mode: ThemeMode) = when (mode) {
         ThemeMode.System -> systemDark

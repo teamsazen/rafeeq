@@ -14,7 +14,7 @@ struct CalendarDayCell: View {
 
     var body: some View {
         let night = Color(hex: p.dark ? 0x34457F : 0x25346A)
-        let event = p.dark ? Color(hex: 0x3A2F16) : Color(hex: PictureCardArt.quran.light)
+        let event = Color(hex: p.dark ? 0x3A2F16 : 0xFFEFC9)
         let ink: Color = selected ? .white : today ? p.accent : .primary
         Button(action: action) {
             VStack(spacing: 0) {

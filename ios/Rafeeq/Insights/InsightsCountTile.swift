@@ -1,32 +1,32 @@
 import SwiftUI
 
-/// A count on a card that fades into its colour.
+/// A count on a plain card, under its large icon.
 struct InsightsCountTile: View {
     let title: String
     let count: Int
     let symbol: String
-    let art: PictureCardArt
+    let color: UInt32
     @Environment(\.palette) private var p
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top) {
-                Text(localNumber(count))
-                    .font(.system(.title, weight: .bold))
-                    .monospacedDigit()
-                Spacer(minLength: 8)
-                Image(systemName: symbol)
-                    .font(.system(size: 19))
-                    .foregroundStyle(art.ink(p.dark))
-            }
+        VStack(alignment: .leading, spacing: 1) {
+            Image(systemName: symbol)
+                .font(.system(size: 27, weight: .medium))
+                .foregroundStyle(p.dark ? Color(hex: color).mix(.white, 0.35) : Color(hex: color))
+                .frame(height: 32)
+                .padding(.bottom, 9)
+            Text(localNumber(count))
+                .font(.system(size: 26, weight: .bold))
+                .monospacedDigit()
             Text(title)
                 .homeFont(15, urdu: 17, relativeTo: .subheadline)
                 .foregroundStyle(Color.secondary)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.75)
-        .padding(16)
-        .background(LinearGradient(stops: [.init(color: art.tint(p.dark).opacity(0), location: 0.2), .init(color: art.tint(p.dark), location: 1)], startPoint: .top, endPoint: .bottom))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 15)
         .homeCard()
         .accessibilityElement(children: .combine)
     }

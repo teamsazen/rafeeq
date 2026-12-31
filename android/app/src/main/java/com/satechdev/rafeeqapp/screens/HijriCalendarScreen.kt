@@ -74,12 +74,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
 /** A Hijri month, counted from year 0 so months compare and step simply. */
-private data class HijriMonth(val year: Int, val month: Int) {
+internal data class HijriMonth(val year: Int, val month: Int) {
     val index get() = year * 12 + (month - 1)
     fun plus(n: Int): HijriMonth {
         val i = index + n
@@ -174,7 +173,7 @@ fun HijriCalendarScreen() {
             if (upcoming.isNotEmpty()) {
                 HomeSectionTitle(tr(R.string.calendarUpcoming), top = 24.dp)
                 // Tapping one turns the calendar to its month and picks its day.
-                UpcomingList(upcoming) { day ->
+                UpcomingCards(upcoming) { day ->
                     shown = day.month
                     selected = Triple(day.month.year, day.month.month, day.day)
                     scope.launch { scroll.animateScrollTo(0) }
@@ -186,20 +185,20 @@ fun HijriCalendarScreen() {
 }
 
 /** The main days of the Islamic year, by Hijri month and day. */
-private enum class IslamicDay(val month: Int, val day: Int, val title: Int, val icon: Glyph) {
-    NewYear(1, 1, R.string.islamicNewYear, Glyph.IslamicCalendar),
-    Ashura(1, 10, R.string.ashura, Glyph.Calendar),
-    RabiulAwwal(3, 12, R.string.rabiulAwwal12, Glyph.MuhammadSolid),
+internal enum class IslamicDay(val month: Int, val day: Int, val title: Int) {
+    NewYear(1, 1, R.string.islamicNewYear),
+    Ashura(1, 10, R.string.ashura),
+    RabiulAwwal(3, 12, R.string.rabiulAwwal12),
     // The night falls on the evening of 14 Sha'ban, as Pakistan's calendars mark it.
-    ShabeBarat(8, 14, R.string.shabeBarat, Glyph.Nightlight),
-    Ramadan(9, 1, R.string.ramadanBegins, Glyph.Nightlight),
-    EidUlFitr(10, 1, R.string.eidUlFitr, Glyph.Mosque),
-    Arafah(12, 9, R.string.dayOfArafah, Glyph.KaabaSolid),
-    EidUlAdha(12, 10, R.string.eidUlAdha, Glyph.Mosque),
+    ShabeBarat(8, 14, R.string.shabeBarat),
+    Ramadan(9, 1, R.string.ramadanBegins),
+    EidUlFitr(10, 1, R.string.eidUlFitr),
+    Arafah(12, 9, R.string.dayOfArafah),
+    EidUlAdha(12, 10, R.string.eidUlAdha),
 }
 
 /** One of them in a given year, with the Gregorian day it falls on. */
-private class UpcomingDay(val kind: IslamicDay, val month: HijriMonth, val day: Int, val date: LocalDate, val daysLeft: Long)
+internal class UpcomingDay(val kind: IslamicDay, val month: HijriMonth, val day: Int, val date: LocalDate, val daysLeft: Long)
 
 /** The main days of the coming year, soonest first: this Hijri year's still to come, then next year's. */
 private fun upcomingDays(today: HijriDate, now: LocalDate, gregorian: (HijriMonth, Int) -> LocalDate): List<UpcomingDay> =
@@ -211,45 +210,6 @@ private fun upcomingDays(today: HijriDate, now: LocalDate, gregorian: (HijriMont
             if (left < 0) null else UpcomingDay(kind, month, kind.day, date, left)
         }
     }.sortedBy { it.date }.take(IslamicDay.entries.size)
-
-/** The coming days in a white list: each with its Hijri and Gregorian dates and how soon it is. */
-@Composable
-private fun UpcomingList(days: List<UpcomingDay>, onOpen: (UpcomingDay) -> Unit) {
-    val language = Settings.language
-    val format = DateTimeFormatter.ofPattern("EEE, d MMMM", Locale.forLanguageTag(language.code))
-    WhiteList(inset = 70.dp) {
-        days.forEach { day ->
-            row("${day.kind}") {
-                val tone = day.kind.tone
-                val soon = when (day.daysLeft) {
-                    0L -> tr(R.string.homeToday)
-                    1L -> tr(R.string.calendarTomorrow)
-                    else -> tr(R.string.calendarInDays, localNumber(day.daysLeft.toInt()))
-                }
-                Row(Modifier.fillMaxWidth().pressable({ onOpen(day) }).padding(start = 14.dp, top = 10.dp, end = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val dark = palette.dark
-                    Box(Modifier.size(42.dp).background(if (dark) lerp(tone.deep, Color.Black, .5f) else tone.light, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                        AppIcon(day.kind.icon, if (dark) lerp(tone.deep, Color.White, .45f) else tone.deep, 22.dp)
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Txt(tr(day.kind.title), homeStyle(17, 19, homeInk, FontWeight.SemiBold), maxLines = 1)
-                        Txt("${localNumber(day.day)} ${hijriMonth(day.month.month)} · ${day.date.format(format)}", homeStyle(14, 15, homeSoft), maxLines = 1)
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Txt(soon, homeStyle(14, 15, if (day === days.first()) palette.accent else homeSoft, FontWeight.Medium), maxLines = 1)
-                }
-            }
-        }
-    }
-}
-
-private val IslamicDay.tone get() = when (this) {
-    IslamicDay.NewYear, IslamicDay.RabiulAwwal -> PictureCardArt.Place
-    IslamicDay.Ashura, IslamicDay.Ramadan -> PictureCardArt.Quran
-    IslamicDay.ShabeBarat, IslamicDay.EidUlFitr -> PictureCardArt.Mosque
-    IslamicDay.Arafah, IslamicDay.EidUlAdha -> PictureCardArt.Bell
-}
 
 /** The chosen day over that night's sky, with the moon as it will stand in it. */
 @Composable
@@ -266,7 +226,7 @@ private fun NightCard(month: HijriMonth, day: Int, date: LocalDate, isToday: Boo
             stars(90, 1f) { it.y > 34.dp.toPx() && it.y < size.height - 34.dp.toPx() && if (rtl) it.x > 160.dp.toPx() else it.x < size.width - 160.dp.toPx() }
             val at = Offset(if (rtl) 82.dp.toPx() else size.width - 82.dp.toPx(), size.height * .48f)
             drawCircle(Brush.radialGradient(listOf(Color(0xFFFFEFC0).copy(alpha = .32f), Color(0xFFFFEFC0).copy(alpha = 0f)), at, r * 2.2f), r * 2.2f, at)
-            moon(at, r, shown)
+            moon(at, r, shown, turning = shown != phase)
         }
         Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, end = 150.dp)) {
             Txt(if (isToday) "${tr(R.string.homeToday)}${if (rtl) "، " else ", "}$weekday" else weekday, homeStyle(15, 17, Color.White.copy(alpha = .85f), FontWeight.Medium), maxLines = 1)
@@ -352,7 +312,7 @@ private fun DayCell(day: Int, date: LocalDate, islamic: Boolean, today: Boolean,
     val p = palette
     val still = reducedMotion()
     val night = if (p.dark) Color(0xFF34457F) else Color(0xFF25346A)
-    val event = if (p.dark) Color(0xFF3A2F16) else PictureCardArt.Quran.light
+    val event = if (p.dark) Color(0xFF3A2F16) else Color(0xFFFFEFC9)
     val fill by animateColorAsState(if (selected) night else if (islamic) event else night.copy(alpha = 0f), tween(180), label = "day")
     val ink by animateColorAsState(if (selected) Color.White else if (today) p.accent else homeInk, tween(180), label = "ink")
     val pop = remember { Animatable(1f) }

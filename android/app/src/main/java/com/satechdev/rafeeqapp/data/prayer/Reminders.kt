@@ -203,7 +203,8 @@ object Reminders {
         val place = city?.trim()?.takeIf(String::isNotEmpty)
         val name = title(key, language, time)
         if (language == AppLanguage.Urdu) {
-            val at = place?.let { "$it میں " } ?: ""
+            // A city in Latin letters would turn the line left to right without the mark before it.
+            val at = place?.let { "\u200F$it میں " } ?: ""
             return when (key) {
                 NotifKey.Sunrise -> "${at}سورج طلوع ہو رہا ہے۔"
                 NotifKey.Noon -> "${at}سورج نصف النہار پر ہے۔"
