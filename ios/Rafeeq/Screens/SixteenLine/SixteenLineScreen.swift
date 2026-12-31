@@ -69,7 +69,7 @@ struct SixteenLineScreen: View {
                             Text(urdu ? SurahNames.urdu[surah] : text.surah(surah).englishName)
                                 .settingsFont(.headline)
                                 .foregroundStyle(Color.primary)
-                            Text("\(tr("juz")) \(localNumber(quran.juzForPage(page))) · \(tr("sixteenLinePageNumber", localNumber(page)))")
+                            Text(verbatim: "\(tr("juz")) \(localNumber(quran.juzForPage(page))) · \(tr("sixteenLinePageNumber", localNumber(page)))")
                                 .settingsFont(.caption)
                                 .foregroundStyle(Color.secondary)
                                 .contentTransition(.numericText())

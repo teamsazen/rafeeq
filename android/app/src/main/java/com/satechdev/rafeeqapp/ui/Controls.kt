@@ -116,7 +116,7 @@ fun AppSlider(value: Float, min: Float, max: Float, onChange: (Float) -> Unit, m
                     }
                 },
         ) {
-            Box(Modifier.align(Alignment.CenterStart).padding(horizontal = thumb / 2).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(p.divider))
+            Box(Modifier.align(Alignment.CenterStart).padding(horizontal = thumb / 2).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(p.accent.copy(alpha = .2f)))
             Box(Modifier.align(Alignment.CenterStart).padding(start = thumb / 2).width(x).height(3.dp).clip(RoundedCornerShape(2.dp)).background(p.accent))
             Box(Modifier.align(Alignment.CenterStart).offset(x = x).size(thumb).background(p.accent, CircleShape))
         }

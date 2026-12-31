@@ -9,6 +9,7 @@ struct SurahHeader: View {
     /// The first ayah of it shown: a juz can begin inside a surah.
     let first: Ayah
     let play: () -> Void
+    let chooseBismillah: () -> Void
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
 
@@ -45,12 +46,7 @@ struct SurahHeader: View {
             // On the middle of the braid's foot, 19 above the edge.
             .overlay(alignment: .bottom) { SurahPlayMedallion(surah: surah.number, play: play).offset(y: 6) }
             if opensWithBismillah {
-                BismillahShape().fill(tone.ink)
-                    .frame(height: 66)
-                    .padding(.top, 22)
-                    .padding(.bottom, 16)
-                    .accessibilityElement()
-                    .accessibilityLabel(tr("bismillah"))
+                SurahBismillah(choose: chooseBismillah)
             } else {
                 Color.clear.frame(height: 20)
             }

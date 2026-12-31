@@ -1,12 +1,13 @@
 package com.satechdev.rafeeqapp.screens
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
@@ -19,8 +20,8 @@ import android.text.style.LineHeightSpan
 import android.text.style.RelativeSizeSpan
 import android.util.LruCache
 import androidx.annotation.StringRes
-import androidx.compose.ui.graphics.asAndroidPath
 import com.satechdev.rafeeqapp.R
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.quran.Editions
 import com.satechdev.rafeeqapp.data.quran.IndoPakText
@@ -28,9 +29,9 @@ import com.satechdev.rafeeqapp.data.quran.QuranStore
 import com.satechdev.rafeeqapp.data.quran.SurahNames
 import com.satechdev.rafeeqapp.data.quran.withoutBismillah
 import com.satechdev.rafeeqapp.ui.AppFonts
-import com.satechdev.rafeeqapp.ui.Calligraphy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -87,8 +88,9 @@ class ShareWords(
     val surah: Int,
     val first: Int,
     val last: Int,
-    /** The surah's name in the app's language. */
+    /** The surah's name and the app's, in the app's language. */
     val name: String,
+    val app: String,
     val urdu: Boolean,
     /** Each ayah's text, and its end mark with the signs over it. */
     val ayahs: List<Pair<String, String>>,
@@ -106,6 +108,11 @@ class ShareWords(
     ).joinToString("\n\n")
 
     companion object {
+        private fun appName(context: Context): String {
+            val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(Settings.language.code)) }
+            return context.createConfigurationContext(config).getString(R.string.appTitle)
+        }
+
         suspend fun load(context: Context, surah: Int, first: Int, last: Int, edition: String): ShareWords {
             val quran = QuranStore.get(context).surah(surah)
             val indoPak = runCatching { IndoPakText.get(context) }.getOrNull()
@@ -113,7 +120,7 @@ class ShareWords(
             val ayahs = quran.ayahs.filter { it.numberInSurah in first..last }
             val urdu = Settings.language.rtl
             return ShareWords(
-                surah, first, last, if (urdu) SurahNames.urdu[surah] else quran.englishName, urdu,
+                surah, first, last, if (urdu) SurahNames.urdu[surah] else quran.englishName, appName(context), urdu,
                 ayahs.map { ayah ->
                     val words = indoPak?.get(surah * 1000 + ayah.numberInSurah)
                     val number = ayah.numberInSurah.toString().map { '\u0660' + (it - '0') }.joinToString("")
@@ -208,17 +215,10 @@ internal object ShareCard {
         val left = to.footSide
         val right = w - left
         if (look.app) {
-            val s = min(20 / Calligraphy.WIDTH, 16 / Calligraphy.HEIGHT)
-            val mark = Path(Calligraphy.path(context).asAndroidPath())
-            val wide = Calligraphy.WIDTH * s
-            on.save()
-            on.translate(if (words.urdu) right - wide else left, middle - Calligraphy.HEIGHT * s / 2)
-            on.scale(s, s)
-            on.translate(-Calligraphy.LEFT, -Calligraphy.TOP)
-            on.drawPath(mark, small)
-            on.restore()
-            // In Urdu the mark already reads as the name.
-            if (!words.urdu) line(on, context.getString(R.string.appTitle), small, left + wide + 6, middle, Paint.Align.LEFT)
+            val side = 20f
+            val x = if (words.urdu) right - side else left
+            on.drawBitmap(LauncherIcon.rounded(context, 120), null, RectF(x, middle - side / 2, x + side, middle + side / 2), Paint(Paint.FILTER_BITMAP_FLAG))
+            if (words.urdu) line(on, words.app, urdu, x - 6, middle, Paint.Align.RIGHT) else line(on, words.app, small, x + side + 6, middle, Paint.Align.LEFT)
         }
         if (look.number) {
             if (words.urdu) {

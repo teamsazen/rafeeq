@@ -207,6 +207,21 @@ struct ReaderScreen: View {
         return reciting < (fullyVisible.min() ?? .max) ? .above : .below
     }
 
+    @ViewBuilder private func list(_ which: ReaderSheet) -> some View {
+        switch which {
+        case .section:
+            let isJuz = if case .juz = reader.section { true } else { false }
+            QuranSectionPickerScreen(juz: isJuz, audio: false)
+        case .surah: QuranSectionPickerScreen(juz: false, audio: false)
+        case .juz: QuranSectionPickerScreen(juz: true, audio: false)
+        case .ayah: QuranAyahPickerScreen(audio: false)
+        case .settings: QuranSettingsScreen()
+        case .translation: TranslationPickerScreen(forPicture: false)
+        case .reciter: ChooseReciterScreen()
+        case .bismillah: EmptyView()
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if let quran {
@@ -219,6 +234,8 @@ struct ReaderScreen: View {
                                     SurahHeader(surah: s, first: first) {
                                         following = true
                                         playFrom(reader.section, first)
+                                    } chooseBismillah: {
+                                        sheet = .bismillah
                                     }
                                     .paper(first: item.id == items.first?.id, last: false, line: false)
                                     .zoomRow(zoom, item.id)
@@ -306,18 +323,10 @@ struct ReaderScreen: View {
             }
         }
         .sheet(item: $sheet) { which in
-            ReaderSheetFrame {
-                switch which {
-                case .section:
-                    let isJuz = if case .juz = reader.section { true } else { false }
-                    QuranSectionPickerScreen(juz: isJuz, audio: false)
-                case .surah: QuranSectionPickerScreen(juz: false, audio: false)
-                case .juz: QuranSectionPickerScreen(juz: true, audio: false)
-                case .ayah: QuranAyahPickerScreen(audio: false)
-                case .settings: QuranSettingsScreen()
-                case .translation: TranslationPickerScreen(forPicture: false)
-                case .reciter: ChooseReciterScreen()
-                }
+            if which == .bismillah {
+                BismillahSheet().followsAppSettings()
+            } else {
+                ReaderSheetFrame { list(which) }
             }
         }
         .task {

@@ -17,7 +17,7 @@ struct BookmarkRow: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 Button(action: toggle) {
-                    Text("\(name)  ·  \(tr("ayahNumber", localNumber(ayah.numberInSurah)))")
+                    Text(verbatim: "\(name)  ·  \(tr("ayahNumber", localNumber(ayah.numberInSurah)))")
                         .homeFont(15, urdu: 18, relativeTo: .subheadline)
                         .foregroundStyle(tone.text.opacity(0.66))
                         .lineLimit(1)

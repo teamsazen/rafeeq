@@ -349,12 +349,15 @@ private fun FigureEight() {
 /** The Qibla tab's style choice, in a sheet. */
 fun showQiblaStyleSheet() = Sheets.show {
     SheetHeading(Glyph.Palette, tr(R.string.qiblaStyle))
-    QiblaStyle.entries.forEach { option ->
-        PickerTile(tr(option.label), selected = option == QiblaStyle.current) {
-            QiblaStyle.choose(option)
-            Sheets.close()
+    WhiteList {
+        QiblaStyle.entries.forEach { option ->
+            row(option.name) {
+                PickerTile(tr(option.label), selected = option == QiblaStyle.current) {
+                    QiblaStyle.choose(option)
+                    Sheets.close()
+                }
+            }
         }
-        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -364,17 +367,16 @@ fun showQiblaGuide() = Sheets.show { QiblaGuideContent() }
 @Composable
 private fun ColumnScope.QiblaGuideContent() {
     SheetHeading(Glyph.Info, tr(R.string.qiblaGuide))
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(palette.card).padding(vertical = 4.dp)) {
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { SectionTitle(tr(R.string.qiblaGuideCalibrate)) }
+    SectionTitle(tr(R.string.qiblaGuideCalibrate), Modifier.fillMaxWidth())
+    Column(Modifier.homeCard().padding(vertical = 6.dp)) {
         FigureEight()
         GuideStep(Glyph.AllInclusive, tr(R.string.qiblaGuideFigure8))
         GuideStep(Glyph.Smartphone, tr(R.string.qiblaGuideFlat))
         GuideStep(Glyph.Warning, tr(R.string.qiblaGuideMetal))
         GuideStep(Glyph.LocationOn, tr(R.string.qiblaGuideLocation))
     }
-    Spacer(Modifier.height(8.dp))
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(palette.card).padding(vertical = 4.dp)) {
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { SectionTitle(tr(R.string.qiblaGuideFind)) }
+    SectionTitle(tr(R.string.qiblaGuideFind), Modifier.fillMaxWidth())
+    Column(Modifier.homeCard().padding(vertical = 6.dp)) {
         GuideStep(Glyph.RotateRight, tr(R.string.qiblaGuideTurn))
         GuideStep(Glyph.CheckCircleOutline, tr(R.string.qiblaGuideFacing))
         GuideStep(Glyph.Explore, tr(R.string.qiblaGuideBearing))

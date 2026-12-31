@@ -43,7 +43,7 @@ struct TranslationPickerScreen: View {
                             }
                         }
                     } header: {
-                        Text("\(languageName(code))  \(localNumber(groups[code]?.count ?? 0))")
+                        Text(verbatim: "\(languageName(code))  \(localNumber(groups[code]?.count ?? 0))")
                     }
                 }
             } else if list.failed {

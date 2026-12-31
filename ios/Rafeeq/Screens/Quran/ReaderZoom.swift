@@ -8,13 +8,12 @@ enum QuranSizes {
     static let transliteration = 10.0...30.0
 }
 
-/// Two fingers on the reader make the ayahs bigger or smaller: the Arabic, the transliteration
-/// and the translation together, inside the limits of the view settings, which keep the new
-/// sizes once the fingers lift. The ayah under the fingers stays under them while the page
-/// around it is set again.
+/// Two fingers on a page make its words bigger or smaller, inside its [limits], and [save] keeps
+/// the new size once the fingers lift. On the reader these are the Quran's view settings, and the
+/// ayah under the fingers stays under them while the page around it is set again.
 @MainActor @Observable
 final class ReaderZoom {
-    /// What the fingers have made of the sizes in the settings, 1 when they are off the page.
+    /// What the fingers have made of the kept sizes, 1 when they are off the page.
     private(set) var factor = 1.0
     private(set) var pinching = false
     /// The held row, and how far down it the fingers are. Kept until the words have settled.
@@ -27,13 +26,20 @@ final class ReaderZoom {
     @ObservationIgnored private var fingers = 0.0
     @ObservationIgnored private var atEnd = false
     @ObservationIgnored private var letGo: Task<Void, Never>?
+    @ObservationIgnored private let limits: () -> (Double, Double)
+    @ObservationIgnored private let save: (Double) -> Void
+
+    init(limits: @escaping () -> (Double, Double) = { ReaderZoom.quranLimits }, save: @escaping (Double) -> Void = { ReaderZoom.saveQuran($0) }) {
+        self.limits = limits
+        self.save = save
+    }
 
     /// Where the held line belongs on the page, as a share of its visible height.
     func anchor(in page: CGRect) -> UnitPoint { UnitPoint(x: 0.5, y: (fingers - page.minY) / max(page.height, 1)) }
 
     func change(to magnification: Double, at y: Double) {
         if !pinching { start(at: y) }
-        let (least, most) = Self.limits
+        let (least, most) = limits()
         // A little give past each end, taken back on letting go.
         factor = min(max(magnification, least * 0.95), most * 1.05)
         let now = magnification <= least || magnification >= most
@@ -43,7 +49,7 @@ final class ReaderZoom {
     }
 
     func end() {
-        let (least, most) = Self.limits
+        let (least, most) = limits()
         factor = min(max(factor, least), most)
         commit()
         pinching = false
@@ -69,16 +75,20 @@ final class ReaderZoom {
 
     private func commit() {
         guard factor != 1 else { return }
+        save(factor)
+        factor = 1
+    }
+
+    private static func saveQuran(_ factor: Double) {
         var view = RafeeqCore.Settings.shared.quranView
         view.arabicFontSize = (view.arabicFontSize * factor).clamped(to: QuranSizes.arabic)
         view.translationFontSize = (view.translationFontSize * factor).clamped(to: QuranSizes.translation)
         view.transliterationFontSize = (view.transliterationFontSize * factor).clamped(to: QuranSizes.transliteration)
         RafeeqCore.Settings.shared.setQuranView(view)
-        factor = 1
     }
 
     /// The shown texts stop together, or going to an end and back would change one against the others.
-    private static var limits: (Double, Double) {
+    private static var quranLimits: (Double, Double) {
         let view = RafeeqCore.Settings.shared.quranView
         var sizes = [(view.arabicFontSize, QuranSizes.arabic)]
         if view.showTranslation { sizes.append((view.translationFontSize, QuranSizes.translation)) }

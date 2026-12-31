@@ -22,6 +22,11 @@ struct WallTone {
         wall: [Color(hex: 0x1A2230), Color(hex: 0x10151F), Color(hex: 0x0A0E15)], light: Color(hex: 0x8FA9D6), strength: 0.36, grain: 0.35,
         ink: Color(hex: 0xFFF1D2), quiet: Color(hex: 0xFFF1D2).opacity(0.64), button: .white.opacity(0.12),
         accent: NameTone.gold, onAccent: Color(hex: 0x1A1406), band: Color(hex: 0x0B3B38))
+    /// The first run's welcome: the dark green of the names, in both themes.
+    static let welcome = WallTone(
+        wall: [Color(hex: 0x1C6A62), Color(hex: 0x0D433F), Color(hex: 0x07302D)], light: Color(hex: 0xBFE3D6), strength: 0.5, grain: 0.3,
+        ink: HomeStyle.cream, quiet: HomeStyle.cream.opacity(0.8), button: .white.opacity(0.12),
+        accent: Color(hex: 0xF1D9A2), onAccent: Color(hex: 0x0B3B38), band: Color(hex: 0x0B3B38))
 }
 
 /// Light through a mosque's carved screen, lying across the wall and moving over it slowly,

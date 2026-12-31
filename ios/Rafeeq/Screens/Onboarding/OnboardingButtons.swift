@@ -5,6 +5,7 @@ import SwiftUI
 struct OnboardingButtons: View {
     let title: String
     let loading: Bool
+    let onWall: Bool
     let next: () -> Void
     var later: (() -> Void)?
 
@@ -15,13 +16,15 @@ struct OnboardingButtons: View {
             } label: {
                 ZStack {
                     Text(title).opacity(loading ? 0 : 1)
-                    if loading { ProgressView().tint(.white) }
+                    if loading { ProgressView().tint(onWall ? WallTone.welcome.onAccent : .white) }
                 }
                 .settingsFont(.headline)
+                .foregroundStyle(onWall ? WallTone.welcome.onAccent : .white)
                 .frame(maxWidth: .infinity, minHeight: 34)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
+            .tint(onWall ? WallTone.welcome.accent : nil)
             if let later {
                 Button(tr("notNow"), action: later)
                     .settingsFont(.body)

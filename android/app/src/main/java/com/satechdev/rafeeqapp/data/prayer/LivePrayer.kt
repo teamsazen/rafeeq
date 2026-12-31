@@ -15,7 +15,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.SystemClock
 import android.widget.RemoteViews
-import com.satechdev.rafeeqapp.MainActivity
+import com.satechdev.rafeeqapp.AppActivity
 import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
@@ -53,7 +53,7 @@ object LivePrayer {
     private const val KEY_DISMISSED_UNTIL = "dismissed_until"
 
     // The app's light accent (Rafeeq teal, or the Quran app's blue), and a lighter cut for dark shades.
-    private val ACCENT_LIGHT = (if (BuildConfig.QURAN) 0xFF2F5BD8 else 0xFF157E7B).toInt()
+    internal val ACCENT_LIGHT = (if (BuildConfig.QURAN) 0xFF2F5BD8 else 0xFF157E7B).toInt()
     private val ACCENT_DARK = (if (BuildConfig.QURAN) 0xFF7FA6FF else 0xFF5CC2BC).toInt()
 
     private val colIds = intArrayOf(R.id.lp_col0, R.id.lp_col1, R.id.lp_col2, R.id.lp_col3, R.id.lp_col4, R.id.lp_col5)
@@ -303,7 +303,7 @@ object LivePrayer {
 
     private fun openApp(context: Context) = PendingIntent.getActivity(
         context, RC_OPEN,
-        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        Intent(context, AppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

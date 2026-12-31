@@ -88,6 +88,7 @@ private struct TilawatScreen: View {
                 case .settings: QuranSettingsScreen()
                 case .translation: TranslationPickerScreen(forPicture: false)
                 case .reciter: ChooseReciterScreen()
+                case .bismillah: EmptyView()
                 }
             }
         }

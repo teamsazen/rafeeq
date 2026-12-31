@@ -86,17 +86,23 @@ enum ShareCard {
         let small = sans(11, .semibold)
         let left = to.footSide, right = width - left
         if look.app {
-            let box = Calligraphy.viewBox, by = min(20 / box.width, 16 / box.height), wide = box.width * by
-            on.saveGState()
-            on.translateBy(x: words.urdu ? right - wide : left, y: middle - box.height * by / 2)
-            on.scaleBy(x: by, y: by)
-            on.translateBy(x: -box.minX, y: -box.minY)
-            on.addPath(Calligraphy.path)
-            on.setFillColor(quiet)
-            on.fillPath(using: .evenOdd)
-            on.restoreGState()
-            // In Urdu the mark already reads as the name.
-            if !words.urdu { line(on, words.app, small, quiet, CGPoint(x: left + wide + 6, y: middle), 0) }
+            let side: CGFloat = 20, x = words.urdu ? right - side : left
+            if let icon = UIImage(named: words.icon)?.cgImage {
+                on.saveGState()
+                on.translateBy(x: x, y: middle + side / 2)
+                on.scaleBy(x: 1, y: -1)
+                let box = CGRect(x: 0, y: 0, width: side, height: side)
+                on.addPath(CGPath(roundedRect: box, cornerWidth: side * 0.23, cornerHeight: side * 0.23, transform: nil))
+                on.clip()
+                on.interpolationQuality = .high
+                on.draw(icon, in: box)
+                on.restoreGState()
+            }
+            if words.urdu {
+                line(on, words.app, CTFontCreateWithName(AppFont.urduName as CFString, 15, nil), quiet, CGPoint(x: x - 6, y: middle), 1)
+            } else {
+                line(on, words.app, small, quiet, CGPoint(x: x + side + 6, y: middle), 0)
+            }
         }
         if look.number {
             if words.urdu {

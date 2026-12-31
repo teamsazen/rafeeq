@@ -21,7 +21,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,7 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -52,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -220,10 +218,10 @@ internal fun LocationOptionCard(
 ) {
     val p = palette
     val fade = tween<Color>(AppMotion.FAST, easing = AppMotion.easeOut)
-    val card by animateColorAsState(if (selected) p.selectedCard else p.card, fade, label = "card")
+    val card by animateColorAsState(if (selected) p.selectedCard else homeCardColor, fade, label = "card")
     val titleColor by animateColorAsState(if (selected) p.selectedTitle else p.title, fade, label = "title")
     val bodyColor by animateColorAsState(if (selected) p.selectedSubtitle else p.subtitle, fade, label = "body")
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(HomeCorner)).background(card)) {
         Row(
             Modifier.fillMaxWidth().pressable(onClick).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -267,8 +265,8 @@ internal fun ManualLocationField(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else .5f)
             .height(48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, if (onSelectedSurface) p.selectedSubtitle else p.accent, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, if (onSelectedSurface) p.selectedSubtitle else p.accent, RoundedCornerShape(16.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -373,7 +371,7 @@ private fun <T> LocationPicker(
     val p = palette
     val search = rememberTextFieldState()
     val query = search.text.toString()
-    Column(Modifier.fillMaxSize().background(p.background)) {
+    Column(Modifier.fillMaxSize().background(homePage)) {
         AppBar(title, onBack = nav::pop)
         SearchField(search, tr(R.string.search))
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -402,10 +400,10 @@ private fun <T> LocationPicker(
                     } else {
                         LazyColumn(
                             Modifier.widthIn(max = 760.dp).fillMaxSize(),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = ScreenBottomPadding),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = HomeSide, top = 2.dp, end = HomeSide, bottom = ScreenBottomPadding),
                         ) {
-                            items(filtered, key = { label(it) }) { item ->
-                                PickerRow(label(item), isSelected(item)) { onPick(item) }
+                            itemsIndexed(filtered, key = { _, it -> label(it) }) { i, item ->
+                                ListRow(i == 0, i == filtered.lastIndex) { PickerTile(label(item), isSelected(item)) { onPick(item) } }
                             }
                         }
                     }
@@ -415,55 +413,25 @@ private fun <T> LocationPicker(
     }
 }
 
-@Composable
-private fun PickerRow(title: String, selected: Boolean, onClick: () -> Unit) {
-    val p = palette
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clickable(remember { MutableInteractionSource() }, null, onClick = onClick)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Txt(title, style(16.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), Modifier.weight(1f), maxLines = 1)
-        if (selected) {
-            Spacer(Modifier.width(12.dp))
-            Box(Modifier.size(24.dp).background(p.accent, CircleShape), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.CheckMark, p.checkForeground, 15.dp)
-            }
-        }
-    }
-}
-
-/** The picker search box: a rounded outline that takes the accent while typing (Flutter's search TextField). */
+/** A list's search box, a white pill. */
 @Composable
 internal fun SearchField(state: androidx.compose.foundation.text.input.TextFieldState, hint: String) {
-    val p = palette
-    var focused by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
-        val border by animateColorAsState(if (focused) p.accent else p.divider, tween(AppMotion.FAST), label = "border")
-        BasicTextField(
-            state,
-            Modifier
-                .widthIn(max = 760.dp)
-                .fillMaxWidth()
-                .height(52.dp)
-                .border(if (focused) 1.5.dp else 1.dp, border, RoundedCornerShape(12.dp))
-                .onFocusChanged { focused = it.isFocused },
-            textStyle = style(15.sp, p.title),
-            lineLimits = TextFieldLineLimits.SingleLine,
-            cursorBrush = SolidColor(p.accent),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            decorator = { field ->
-                Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        if (state.text.isEmpty()) Txt(hint, style(15.sp, p.subtitle), maxLines = 1)
-                        field()
-                    }
-                    AppIcon(Glyph.Search, p.subtitle, 24.dp)
+    BasicTextField(
+        state,
+        Modifier.fillMaxWidth().padding(start = HomeSide, top = 2.dp, end = HomeSide, bottom = 10.dp).widthIn(max = 760.dp).height(46.dp).background(homeCardColor, CircleShape),
+        textStyle = homeStyle(17, 19, homeInk),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        cursorBrush = SolidColor(palette.accent),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        decorator = { field ->
+            Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(Glyph.Search, homeSoft, 20.dp)
+                Spacer(Modifier.width(9.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (state.text.isEmpty()) Txt(hint, homeStyle(17, 19, homeSoft), maxLines = 1)
+                    field()
                 }
-            },
-        )
-    }
+            }
+        },
+    )
 }

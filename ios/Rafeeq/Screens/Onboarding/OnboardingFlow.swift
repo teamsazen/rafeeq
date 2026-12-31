@@ -8,4 +8,6 @@ final class OnboardingFlow {
     var step = OnboardingStep.welcome
     /// The theme was set back to the system's, once, as onboarding began.
     var began = false
+    /// The welcome is on its dark wall: the status bar and the controls over it are light.
+    var onWall: Bool { step == .welcome && OnboardingWelcomeDesign.current == .jali }
 }

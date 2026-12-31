@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -45,13 +41,10 @@ import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.ui.AppFonts
-import com.satechdev.rafeeqapp.ui.AppIcon
-import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
-import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.quranStyle
 import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
@@ -60,6 +53,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 
 /*
  * The namaz guide (lib/ui/namaz): the five prayers with their rak'at, the
@@ -150,31 +154,18 @@ private fun breakdown(prayer: NamazPrayer): List<RakatPart> = when (prayer.id) {
     else -> listOfNotNull(prayer.sunnah.takeIf { it > 0 }?.let { RakatPart("sunnah", it) }, prayer.fard.takeIf { it > 0 }?.let { RakatPart("fard", it) })
 }
 
-/** Text in the app's language: Nastaliq in Urdu with its taller lines. */
-@Composable
-internal fun local(size: TextUnit, color: androidx.compose.ui.graphics.Color, weight: FontWeight = FontWeight.Normal, urduHeight: Float = 1.5f, englishHeight: Float = 1.3f) =
-    if (Settings.language.rtl) style(size, color, weight, family = AppFonts.urdu, lineHeight = urduHeight)
-    else style(size, color, weight, family = AppFonts.sans, lineHeight = englishHeight)
-
 /** A screen of cards that rise in one after another as it opens. */
 @Composable
 private fun StaggeredList(title: String, content: LazyListScope.() -> Unit) {
     val nav = LocalNavigator.current
     val p = palette
-    Column(Modifier.fillMaxSize().background(p.background)) {
+    Column(Modifier.fillMaxSize().background(homePage)) {
         AppBar(title, onBack = nav::pop)
         if (!rememberNamaz()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(p.accent, 36.dp, 3.dp) }
             return@Column
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            LazyColumn(
-                Modifier.widthIn(max = 760.dp).fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = playerAwareBottom),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                content = content,
-            )
-        }
+        GuidePage(top = 6.dp, content = content)
     }
 }
 
@@ -195,42 +186,74 @@ internal fun Modifier.riseIn(index: Int): Modifier {
     }
 }
 
+/** A prayer's row: its name and rak'at, and every rak'ah as a small mihrab, by kind and in the order they are prayed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PrayerTile(prayer: NamazPrayer, modifier: Modifier) {
-    val p = palette
+internal fun PrayerTile(prayer: NamazPrayer) {
     val urdu = Settings.language.rtl
     val parts = breakdown(prayer)
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(12.dp)) {
-        Txt("${if (urdu) prayer.nameUr else prayer.nameEn} (${localNumber(parts.sumOf { it.count })})", local(15.sp, p.title, FontWeight.Bold, 1.45f, 1.25f))
-        Spacer(Modifier.height(6.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            parts.forEachIndexed { i, part ->
-                Txt("${localNumber(part.count)} ${part.label(urdu)}", local(13.sp, p.subtitle, urduHeight = 1.45f, englishHeight = 1.25f))
-                if (i != parts.lastIndex) {
-                    // Points the way the parts are read.
-                    AppIcon(Glyph.CupertinoArrowRight, p.subtitle, 12.dp, Modifier.graphicsLayer { scaleX = if (urdu) -1f else 1f })
+    val total = localNumber(parts.sumOf { it.count })
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Txt((if (urdu) prayer.nameUr else prayer.nameEn), homeStyle(18, 21, homeInk, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
+            Txt(if (urdu) "$total رکعت" else "$total rakat", homeStyle(15, 17, homeSoft), maxLines = 1)
+        }
+        Spacer(Modifier.height(10.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            parts.forEach { part ->
+                Column {
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(part.count) { Mihrab(part.type) } }
+                    Spacer(Modifier.height(4.dp))
+                    Txt("${localNumber(part.count)} ${part.label(urdu)}", homeStyle(14, 15, homeSoft), maxLines = 1)
                 }
             }
         }
     }
 }
 
-/** A highlighted card that opens another guide. */
+/** What the mihrabs' colours mean. */
 @Composable
-internal fun LinkCard(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val p = palette
-    val urdu = Settings.language.rtl
-    Row(
-        modifier.fillMaxWidth().pressable(onClick).clip(RoundedCornerShape(12.dp)).background(p.selectedCard).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Txt(title, local(16.sp, p.selectedTitle, FontWeight.Bold, 1.45f, 1.25f))
-            Spacer(Modifier.height(3.dp))
-            Txt(subtitle, local(13.sp, p.selectedSubtitle, urduHeight = 1.45f, englishHeight = 1.25f))
+internal fun MihrabKey() = Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)) {
+    listOf("fard", "sunnah", "nafl", "witr").forEach { type ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Mihrab(type, 10.dp)
+            Spacer(Modifier.width(6.dp))
+            Txt(RakatPart(type, 1).label(Settings.language.rtl), homeStyle(14, 15, homeSoft), maxLines = 1)
         }
-        AppIcon(Glyph.CupertinoChevronForward, p.selectedSubtitle, 18.dp, Modifier.graphicsLayer { scaleX = if (urdu) -1f else 1f })
+    }
+}
+
+/** One rak'ah: filled for a fard, light for a sunnah, dashed for a nafl and golden for a witr. */
+@Composable
+private fun Mihrab(type: String, width: Dp = 13.dp) {
+    val dark = palette.dark
+    val (fill, edge) = when (type) {
+        "fard" -> if (dark) Color(0xFF6CC4B8) to Color(0xFF6CC4B8) else Color(0xFF0F5E59) to Color(0xFF0F5E59)
+        "sunnah" -> if (dark) Color(0xFF24453F) to Color(0xFF6CC4B8) else Color(0xFFCFE6E1) to Color(0xFF0F7370)
+        "witr" -> Color(0xFFE9C46A) to if (dark) Color(0xFFE9C46A) else Color(0xFFB98A22)
+        else -> Color.Transparent to if (dark) Color.White.copy(alpha = .45f) else Color(0xFF9AA5A3)
+    }
+    Canvas(Modifier.size(width, width * 1.72f)) {
+        val u = size.width / 15f
+        val arch = Path().apply {
+            moveTo(u, 24.4f * u); lineTo(u, 11 * u)
+            cubicTo(u, 6 * u, 5 * u, 5 * u, 7.5f * u, u)
+            cubicTo(10 * u, 5 * u, 14 * u, 6 * u, 14 * u, 11 * u)
+            lineTo(14 * u, 24.4f * u); close()
+        }
+        drawPath(arch, fill)
+        drawPath(arch, edge, style = Stroke(1.3f * u, pathEffect = if (type == "nafl") PathEffect.dashPathEffect(floatArrayOf(2.4f * u, 1.9f * u)) else null))
+    }
+}
+
+/** The ways into the guides: how to pray, and wudu. */
+@Composable
+internal fun GuideCards(prayer: Boolean = true) = Unzoomed {
+    val nav = LocalNavigator.current
+    val urdu = Settings.language.rtl
+    Row(Modifier.fillMaxWidth().padding(bottom = HomeGap), horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
+        if (prayer) PictureCard(if (urdu) "نماز کا طریقہ" else "Namaz guide", if (urdu) "قدم بہ قدم" else "Step by step", PictureCardArt.Rug, Modifier.weight(1f)) { nav.push(Route.NamazGuide) }
+        PictureCard(if (urdu) "وضو کا طریقہ" else "Wudu guide", if (urdu) "نماز سے پہلے" else "Before prayer", PictureCardArt.Water, Modifier.weight(1f), if (prayer) 116.dp else 92.dp) { nav.push(Route.Wudu) }
     }
 }
 
@@ -285,23 +308,13 @@ fun NamazGuideScreen() {
     val nav = LocalNavigator.current
     val urdu = Settings.language.rtl
     StaggeredList(if (urdu) "مکمل نماز گائیڈ" else "Complete Namaz Guide") {
-        item(key = "wudu") {
-            LinkCard(
-                if (urdu) "وضو کا طریقہ" else "Wudu Guide",
-                if (urdu) "نماز سے پہلے وضو کے مراحل" else "Step-by-step ablution before prayer",
-                Modifier.riseIn(0),
-            ) { nav.push(Route.Wudu) }
-        }
+        item(key = "wudu") { GuideCards(prayer = false) }
         val components = NamazStore.prayers?.firstOrNull()?.steps.orEmpty().associateBy { it.id }
         val steps = guideSteps.mapNotNull { g -> components[g.id]?.let { g to it } }
         itemsIndexed(steps) { i, (guide, step) ->
             StepCard(
-                "${localNumber(i + 1)}- ${if (urdu) guide.titleUr else guide.titleEn}",
-                step.repeat,
-                arabic = step.arabic,
-                arabicSize = 30.sp,
-                explanation = if (urdu) step.urdu.orEmpty() else guide.english,
-                modifier = Modifier.riseIn(i + 1),
+                i + 1, if (urdu) guide.titleUr else guide.titleEn, step.repeat, step.arabic,
+                if (urdu) step.urdu.orEmpty() else guide.english, first = i == 0, last = i == steps.lastIndex,
             )
         }
     }
@@ -314,65 +327,62 @@ fun WuduScreen() {
     StaggeredList(if (urdu) "وضو کا طریقہ" else "Wudu Guide") {
         itemsIndexed(NamazStore.wudu.orEmpty(), key = { _, it -> it.step }) { i, step ->
             StepCard(
-                "${localNumber(step.step)}- ${if (urdu) step.titleUr else step.titleEn}",
-                step.repeat,
-                arabic = step.arabic,
-                arabicSize = 28.sp,
-                explanation = if (urdu) step.descriptionUr else step.descriptionEn,
-                arabicFirst = false,
-                modifier = Modifier.riseIn(i),
+                step.step, if (urdu) step.titleUr else step.titleEn, step.repeat, step.arabic,
+                if (urdu) step.descriptionUr else step.descriptionEn, first = i == 0, last = i == NamazStore.wudu.orEmpty().lastIndex,
+                arabicFirst = false, water = true,
             )
         }
     }
 }
 
-/**
- * A numbered step: its title and how many times, the Arabic and the meaning.
- * Wudu puts the explanation before the Arabic, as Flutter does.
- */
+/** A part of the cream page the steps are written on: round at its [first] part's top and its [last] one's foot, with a fine gold line over the others. */
+@Composable
+internal fun PagePart(first: Boolean, last: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val top = if (first) HomeCorner else 0.dp
+    val foot = if (last) HomeCorner else 0.dp
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(top, top, foot, foot)).background(nameTone.paper)) {
+        if (!first) Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(1.dp).background(NameTone.Gold.copy(alpha = .4f)))
+        Column(Modifier.padding(start = 14.dp, top = 14.dp, end = 16.dp, bottom = 16.dp), content = content)
+    }
+}
+
+/** A step's number on its star, its name, and how many times it is said or done: in drops of water for wudu. */
+@Composable
+internal fun StepTitle(number: Int?, title: String, repeat: Int? = null, water: Boolean = false) {
+    val tone = nameTone
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (number != null) {
+            StarNumber(number)
+            Spacer(Modifier.width(10.dp))
+        }
+        Txt(title, homeStyle(18, 21, tone.text, FontWeight.SemiBold), Modifier.weight(1f))
+        if ((repeat ?: 1) > 1) {
+            Spacer(Modifier.width(8.dp))
+            if (water) repeat(repeat!!) { Canvas(Modifier.size(11.dp, 15.dp)) { drop(center, size.height / 48, Color(0xFF2E93A8)) } }
+            Spacer(Modifier.width(5.dp))
+            Txt("${localNumber(repeat!!)}×", style(15.sp, if (palette.dark) NameTone.Gold else Color(0xFF94651A), FontWeight.SemiBold, family = AppFonts.sans))
+        }
+    }
+}
+
+/** Arabic to recite, from the right, with a little more room between its words than the font leaves. */
+@Composable
+internal fun StepArabic(text: String) =
+    BasicText(remember(text) { buildAnnotatedString { append(text); text.forEachIndexed { i, c -> if (c == ' ') addStyle(SpanStyle(letterSpacing = .2.em), i, i + 1) } } }, style = quranStyle(29.sp, nameTone.ink, TextAlign.Right).copy(lineHeight = 1.8.em, textDirection = TextDirection.Rtl), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+
+/** What a step means, or how it is done. */
+@Composable
+internal fun StepWords(text: String) =
+    Txt(text, homeStyle(17, 20, nameTone.text.copy(alpha = .8f)).copy(lineHeight = if (Settings.language.rtl) 1.7.em else 1.45.em), Modifier.fillMaxWidth().padding(top = 8.dp))
+
+/** A step of a prayer or of wudu on the page. Wudu puts how it is done before the Arabic. */
 @Composable
 internal fun StepCard(
-    title: String,
-    repeat: Int?,
-    arabic: String?,
-    arabicSize: TextUnit,
-    explanation: String,
-    modifier: Modifier,
-    arabicFirst: Boolean = true,
-) {
-    val p = palette
-    val urdu = Settings.language.rtl
-    @Composable fun Arabic() {
-        if (!arabic.isNullOrEmpty()) {
-            Spacer(Modifier.height(if (arabicFirst) 12.dp else 10.dp))
-            Txt(arabic, quranStyle(arabicSize, p.title, TextAlign.Right).copy(lineHeight = 1.75.em, textDirection = TextDirection.Rtl), Modifier.fillMaxWidth())
-        }
-    }
-    @Composable fun Explanation() {
-        if (explanation.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Txt(
-                explanation,
-                local(if (urdu) 20.sp else 17.sp, p.subtitle, urduHeight = 1.55f, englishHeight = 1.4f)
-                    .copy(textAlign = if (urdu) TextAlign.Right else TextAlign.Left),
-                Modifier.fillMaxWidth(),
-            )
-        }
-    }
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(12.dp)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Txt(title, local(15.sp, p.title, FontWeight.Bold, 1.5f, 1.25f), Modifier.weight(1f))
-            if ((repeat ?: 1) > 1) {
-                Spacer(Modifier.width(8.dp))
-                Txt("${localNumber(repeat!!)}×", style(14.sp, p.accent, FontWeight.Bold, family = AppFonts.sans))
-            }
-        }
-        if (arabicFirst) {
-            Arabic()
-            Explanation()
-        } else {
-            Explanation()
-            Arabic()
-        }
-    }
+    number: Int?, title: String, repeat: Int?, arabic: String?, words: String, first: Boolean, last: Boolean,
+    arabicFirst: Boolean = true, water: Boolean = false,
+) = PagePart(first, last) {
+    StepTitle(number, title, repeat, water)
+    if (!arabic.isNullOrEmpty() && arabicFirst) StepArabic(arabic)
+    if (words.isNotEmpty()) StepWords(words)
+    if (!arabic.isNullOrEmpty() && !arabicFirst) StepArabic(arabic)
 }

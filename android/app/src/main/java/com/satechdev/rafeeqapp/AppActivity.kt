@@ -11,6 +11,7 @@ import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.Features
 import com.satechdev.rafeeqapp.data.HomeLayout
 import com.satechdev.rafeeqapp.data.Insights
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import com.satechdev.rafeeqapp.data.prayer.Reminders
@@ -18,7 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.satechdev.rafeeqapp.ui.AppFonts
 
-class MainActivity : ComponentActivity() {
+/** The app's one activity. The home screen opens it by its icon's name (LauncherIcon), .MainActivity at first. */
+class AppActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
@@ -29,6 +31,7 @@ class MainActivity : ComponentActivity() {
         Analytics.init(this)
         Features.init(this)
         HomeLayout.init(this)
+        LauncherIcon.load(this)
         DailyAyah.init(this)
         Insights.init(this)
         opened(intent)
@@ -47,6 +50,11 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         Insights.setActive(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) LauncherIcon.apply(this)
     }
 
     override fun onNewIntent(intent: Intent) {

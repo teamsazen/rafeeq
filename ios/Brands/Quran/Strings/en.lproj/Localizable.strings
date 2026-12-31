@@ -25,7 +25,9 @@
 "allowLocation" = "Allow Location";
 "allowLocationDescription" = "Automatically updates prayer times.";
 "allowNotifications" = "Allow Notifications";
+"appIcon" = "App icon";
 "appIconChanged" = "App Icon Changed";
+"appIconNote" = "The new icon shows when you leave the app. If it is missing from your home screen, add it again from the list of all apps.";
 "appIconRestartMessage" = "The app icon will be updated. Would you like to restart now to see the change immediately, or later when you open the app?";
 "appTheme" = "App Theme";
 "appTitle" = "Quran";
@@ -62,7 +64,14 @@
 "ayahs" = "Ayahs";
 "ayahsCount" = "%1$@ ayahs";
 "back" = "Back";
+"backToToday" = "Back to today";
 "bismillah" = "In the name of Allah, the Most Gracious, the Most Merciful";
+"bismillahLong" = "Kashida";
+"bismillahNastaleeq" = "Nastaleeq";
+"bismillahScript" = "IndoPak";
+"bismillahStyle" = "Bismillah style";
+"bismillahStyleSubtitle" = "How it is written over each surah";
+"bismillahThuluth" = "Thuluth";
 "bookmarkAyah" = "Bookmark ayah";
 "bookmarkAyahsPrompt" = "Bookmark ayahs to see them here";
 "bookmarks" = "Bookmarks";
@@ -125,6 +134,8 @@
 "dailyPrayerLabel" = "Namaz";
 "dailyPrayerLabelSubtitle" = "Prayer with Arabic & Urdu Translation";
 "dailyPrayerSubtitle" = "Full Prayer with translation";
+"dayAfter" = "Day after";
+"dayBefore" = "Day before";
 "dayOfArafah" = "Day of Arafah";
 "daysFasted" = "Days Fasted";
 "daysMissed" = "Days Missed";
@@ -281,6 +292,12 @@
 "homeSurahName" = "Surah %1$@";
 "homeTahajjud" = "Tahajjud";
 "homeToday" = "Today";
+"iconCalligraphy" = "Calligraphy";
+"iconClassic" = "Classic";
+"iconDark" = "Dark";
+"iconLight" = "Light";
+"iconMedium" = "Medium";
+"iconMoon" = "Full moon";
 "iftar" = "Iftar";
 "imageLoadError" = "Unable to load image";
 "insights" = "Insights";
@@ -295,7 +312,10 @@
 "insightsDaysActive" = "Days active";
 "insightsJoined" = "Joined";
 "insightsLast30" = "Last 30 days";
+"insightsLast35" = "Last 35 days";
+"insightsLast5Weeks" = "%1$@ in the last five weeks";
 "insightsLast7" = "Last 7 days";
+"insightsLatticeNote" = "Each star is a day, today's the last. The more time a day has, the brighter its star. Tap a star to see its day.";
 "insightsListening" = "Listening";
 "insightsMonthly" = "Monthly";
 "insightsPictures" = "Pictures shared";
@@ -362,6 +382,8 @@
 "meccan" = "Meccan";
 "medinan" = "Medinan";
 "menuGo" = "Go";
+"monthAfter" = "Month after";
+"monthBefore" = "Month before";
 "moreFromSazen" = "More from Sazen";
 "moreOptions" = "More";
 "nameOfTheDay" = "Name of the Day";
@@ -376,6 +398,9 @@
 "notifAllOffConfirm" = "Turn off all";
 "notifAllOffTitle" = "Turn off all notifications?";
 "notifAllSubtitle" = "Every prayer and time of the day at once";
+"notifFivePrayers" = "Five prayers";
+"notifNextAt" = "Next, at %1$@";
+"notifOtherTimes" = "Other times";
 "notifSunTimeNote" = "Sunrise, noon and sunset come with the default sound.";
 "notifTimesTitle" = "Prayers and times of the day";
 "notification" = "Notification";
@@ -561,6 +586,8 @@
 "setLocationForPrayerTimes" = "Set Location for Prayer Times";
 "settings" = "Settings";
 "settingsNotificationSubtitle" = "Prayer reminders and notification settings";
+"settingsNotificationsOn" = "%1$@ on";
+"settingsQuranReading" = "Qur'an reading";
 "settingsQuranViewSubtitle" = "Script, font size, translation & recitation settings";
 "settingsResetSuccess" = "Settings reset to default";
 "settingsSearchHint" = "Search";

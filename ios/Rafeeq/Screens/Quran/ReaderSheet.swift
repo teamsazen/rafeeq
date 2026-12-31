@@ -2,9 +2,9 @@ import SwiftUI
 
 /// What the reader's menu and title open, each as an iOS sheet: the section's own list (a
 /// surah's or a juz's, from the title), surahs, juz, the ayahs, the view settings, the
-/// translations and the reciters.
+/// translations and the reciters; and the hands the bismillah can be written in.
 enum ReaderSheet: String, Identifiable {
-    case section, surah, juz, ayah, settings, translation, reciter
+    case section, surah, juz, ayah, settings, translation, reciter, bismillah
 
     var id: String { rawValue }
 }

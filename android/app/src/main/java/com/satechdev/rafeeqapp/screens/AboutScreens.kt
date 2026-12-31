@@ -1,11 +1,8 @@
 package com.satechdev.rafeeqapp.screens
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,53 +11,38 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import com.satechdev.rafeeqapp.LocalNavigator
-import com.satechdev.rafeeqapp.LocalStrings
 import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
-import com.satechdev.rafeeqapp.Toast
-import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppFonts
-import com.satechdev.rafeeqapp.ui.AppIcon
-import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
@@ -68,12 +50,6 @@ import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
-
-/** Text in the app's language font, as Flutter's localizedFontFamily. */
-@Composable
-private fun local(size: Int, color: androidx.compose.ui.graphics.Color, weight: FontWeight = FontWeight.Normal, lineHeight: Float = 1.3f) =
-    style(size.sp, color, weight, family = if (Settings.language.rtl) AppFonts.urdu else AppFonts.sans, lineHeight = lineHeight)
 
 /** A page of reading: the app bar and a centred column of items. */
 @Composable
@@ -83,12 +59,12 @@ private fun ReadingPage(
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val nav = LocalNavigator.current
-    Column(Modifier.fillMaxSize().background(palette.background)) {
+    Column(Modifier.fillMaxSize().background(homePage)) {
         AppBar(title, onBack = nav::pop, actions = actions)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 Modifier.widthIn(max = 760.dp).fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 32.dp),
+                contentPadding = PaddingValues(start = HomeSide, top = 6.dp, end = HomeSide, bottom = 32.dp),
                 content = content,
             )
         }
@@ -123,7 +99,7 @@ fun VersionScreen() {
         R.string.versionDetailsBugFixes to R.string.release200BugFixesBody,
     )
     ReadingPage(tr(R.string.version), actions = {
-        Box(Modifier.size(48.dp).pressable({ context.openLink(Links.PLAY_STORE, storeError) }, scale = .85f), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).pressable({ context.openLink(Links.PLAY_STORE, storeError) }, scale = .88f).background(homeCardColor, CircleShape), contentAlignment = Alignment.Center) {
             androidx.compose.foundation.Image(
                 androidx.compose.ui.res.painterResource(R.drawable.brand_google_play), tr(R.string.openInStore), Modifier.size(21.dp),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.title),
@@ -131,32 +107,34 @@ fun VersionScreen() {
         }
     }) {
         item {
-            Txt(BuildConfig.VERSION_NAME, local(24, p.title, FontWeight.Bold))
-            Spacer(Modifier.height(8.dp))
-            Txt(tr(R.string.release200Intro), local(15, p.subtitle, lineHeight = 1.6f))
+            Column(Modifier.homeCard().padding(18.dp)) {
+                Txt(BuildConfig.VERSION_NAME, homeStyle(34, 34, homeInk, FontWeight.Bold))
+                Spacer(Modifier.height(6.dp))
+                Txt(tr(R.string.release200Intro), homeStyle(16, 18, homeSoft).copy(lineHeight = 1.5.em))
+            }
         }
         sections.forEach { (title, body) ->
             item {
-                Column(Modifier.padding(top = 24.dp)) {
-                    Txt(tr(title), local(17, p.title, FontWeight.Bold, 1.35f))
-                    Spacer(Modifier.height(8.dp))
-                    Txt(tr(body), local(15, p.subtitle, lineHeight = 1.65f))
+                Column(Modifier.padding(top = HomeGap).homeCard().padding(18.dp)) {
+                    Txt(tr(title), homeStyle(18, 20, homeInk, FontWeight.SemiBold))
+                    Spacer(Modifier.height(6.dp))
+                    Txt(tr(body), homeStyle(16, 18, homeSoft).copy(lineHeight = 1.55.em))
                 }
             }
         }
         if (earlier.isNotEmpty()) {
-            item { Txt(tr(R.string.versionEarlier), local(20, p.title, FontWeight.Bold), Modifier.padding(top = 36.dp, bottom = 6.dp)) }
+            item { HomeSectionTitle(tr(R.string.versionEarlier)) }
             earlier.forEach { release ->
                 // The notes are English: they read left to right in Urdu too.
                 item {
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(14.dp)) {
-                            Txt(release.title, style(16.sp, p.title, FontWeight.Bold, family = AppFonts.sans))
+                        Column(Modifier.padding(bottom = HomeGap).homeCard().padding(18.dp)) {
+                            Txt(release.title, style(17.sp, homeInk, FontWeight.SemiBold, family = AppFonts.sans))
                             release.notes.forEach { note ->
                                 Row(Modifier.padding(top = 8.dp)) {
                                     Box(Modifier.padding(top = 7.dp).size(5.dp).clip(CircleShape).background(p.accent))
                                     Spacer(Modifier.width(8.dp))
-                                    Txt(note, style(14.sp, p.subtitle, lineHeight = 1.45f, family = AppFonts.sans))
+                                    Txt(note, style(15.sp, homeSoft, lineHeight = 1.45f, family = AppFonts.sans))
                                 }
                             }
                         }
@@ -196,9 +174,8 @@ fun LicencesScreen() {
     val p = palette
     var licences by remember { mutableStateOf(LicenceStore.cached) }
     LaunchedEffect(Unit) { if (licences == null) licences = LicenceStore.get(context) }
-    val rtl = Settings.language.rtl
     ReadingPage(tr(R.string.licenses)) {
-        item { Txt(tr(R.string.licensesIntro), local(15, p.subtitle, lineHeight = 1.55f), Modifier.padding(bottom = 16.dp)) }
+        item { Txt(tr(R.string.licensesIntro), homeStyle(16, 18, homeSoft).copy(lineHeight = 1.5.em), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) }
         val list = licences
         if (list == null) {
             item { Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { Spinner(p.accent, 36.dp, 3.dp) } }
@@ -206,18 +183,15 @@ fun LicencesScreen() {
         }
         list.forEachIndexed { i, licence ->
             item(key = licence.name) {
-                Row(
-                    Modifier.padding(bottom = 8.dp).fillMaxWidth().pressable({ nav.push(com.satechdev.rafeeqapp.Route.LicenceDetail(i)) })
-                        .clip(RoundedCornerShape(12.dp)).background(p.card).padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
+                ListRow(i == 0, i == list.lastIndex) {
+                    Row(
+                        Modifier.fillMaxWidth().pressable({ nav.push(com.satechdev.rafeeqapp.Route.LicenceDetail(i)) }).heightIn(min = 54.dp).padding(start = 16.dp, end = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         // Names are identifiers, so they stay Latin.
-                        Txt(licence.name, style(15.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans).copy(textDirection = TextDirection.Ltr), maxLines = 1)
-                        Spacer(Modifier.height(2.dp))
-                        Txt(LocalStrings.current.getQuantityString(R.plurals.licensesCount, 1, 1), local(13, p.subtitle))
+                        Txt(licence.name, style(17.sp, homeInk, family = AppFonts.sans).copy(textDirection = TextDirection.Ltr), Modifier.weight(1f), maxLines = 1)
+                        RowChevron()
                     }
-                    AppIcon(if (rtl) Glyph.ChevronLeft else Glyph.ChevronRight, p.subtitle, 24.dp)
                 }
             }
         }
@@ -237,8 +211,8 @@ fun LicenceDetailScreen(index: Int) {
                 SelectionContainer {
                     Txt(
                         paragraph.trim(),
-                        style(13.sp, p.subtitle, family = AppFonts.sans, lineHeight = 1.5f).copy(textDirection = TextDirection.Ltr),
-                        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 10.dp),
+                        style(14.sp, homeSoft, family = AppFonts.sans, lineHeight = 1.5f).copy(textDirection = TextDirection.Ltr),
+                        Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 12.dp),
                     )
                 }
             }

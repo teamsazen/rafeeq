@@ -37,6 +37,13 @@ struct QuranSettingsScreen: View {
             }
 
             Section {
+                VStack(alignment: .leading, spacing: 12) {
+                    SettingsRowLabel(title: tr("bismillahStyle"), icon: .symbol("signature"), value: tr("bismillahStyleSubtitle"), stacked: true)
+                    BismillahChoices()
+                }
+            }
+
+            Section {
                 SettingsToggleRow(title: tr("showTranslation"), icon: .symbol("character.book.closed"), isOn: { settings.quranView.showTranslation }) { on in
                     change { $0.showTranslation = on }
                 }

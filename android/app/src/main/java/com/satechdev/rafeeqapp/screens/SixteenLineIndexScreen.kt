@@ -1,7 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
@@ -36,14 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.Settings
@@ -65,6 +60,7 @@ import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.launch
+import com.satechdev.rafeeqapp.ui.Sheets
 
 /**
  * Picks a place to open in the 16 line Quran: a surah, a juz or one of its
@@ -89,15 +85,9 @@ fun SixteenLineIndexScreen(currentPage: Int) {
         nav.pop()
     }
 
-    Column(Modifier.fillMaxSize().background(p.background)) {
-        Column(Modifier.fillMaxWidth().background(p.background).statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackButton(nav::pop)
-                Txt(tr(R.string.sixteenLineGoTo), style(18.sp, p.title, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
-            }
-            Tabs(listOf(tr(R.string.surah), tr(R.string.juz)), pager.currentPage) { scope.launch { pager.animateScrollToPage(it) } }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
-        }
+    Column(Modifier.fillMaxSize().background(homePage)) {
+        AppBar(tr(R.string.sixteenLineGoTo), onBack = nav::pop)
+        PillTabs(listOf(tr(R.string.surah), tr(R.string.juz)), pager.currentPage) { scope.launch { pager.animateScrollToPage(it) } }
         val q = quran
         val t = text
         if (q == null || t == null) {
@@ -114,14 +104,6 @@ fun SixteenLineIndexScreen(currentPage: Int) {
             style(12.sp, p.subtitle, align = TextAlign.Center),
             Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
         )
-    }
-}
-
-@Composable
-private fun BackButton(onBack: () -> Unit) {
-    val mirror = if (Settings.language.rtl) -1f else 1f
-    Box(Modifier.size(56.dp).pressable(onBack, scale = .9f), contentAlignment = Alignment.Center) {
-        AppIcon(Glyph.ArrowBack, palette.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
     }
 }
 
@@ -178,7 +160,7 @@ private fun IndexSearch(state: TextFieldState, onGo: () -> Unit) {
     val p = palette
     BasicTextField(
         state,
-        Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 12.dp).clip(RoundedCornerShape(12.dp)).background(p.card),
+        Modifier.fillMaxWidth().padding(horizontal = HomeSide).clip(RoundedCornerShape(50)).background(homeCardColor),
         textStyle = style(16.sp, p.title),
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(p.accent),
@@ -186,8 +168,8 @@ private fun IndexSearch(state: TextFieldState, onGo: () -> Unit) {
         onKeyboardAction = { onGo() },
         decorator = { field ->
             Row(Modifier.height(48.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(Glyph.Search, p.subtitle, 24.dp)
-                Spacer(Modifier.width(12.dp))
+                AppIcon(Glyph.Search, homeSoft, 20.dp)
+                Spacer(Modifier.width(9.dp))
                 Box(Modifier.weight(1f)) {
                     if (state.text.isEmpty()) Txt(tr(R.string.sixteenLineSearchHint), style(16.sp, p.subtitle), maxLines = 1)
                     field()
@@ -211,11 +193,13 @@ private fun Results(query: Query, open: (SixteenLinePosition) -> Unit, items: Li
         Txt(tr(R.string.sixteenLineNoMatch, query.text), style(15.sp, p.subtitle, align = TextAlign.Center), Modifier.fillMaxWidth().padding(24.dp))
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = HomeSide, top = 10.dp, end = HomeSide, bottom = 12.dp)) {
         if (page != null) {
-            item(key = "go") { PickerTile(tr(R.string.sixteenLineGoToPageNumber, localNumber(page)), selected = false) { open(SixteenLinePosition(page)) } }
+            item(key = "go") {
+                WhiteList(Modifier.padding(bottom = 8.dp)) { row("go") { SettingsCard(Glyph.QuranBookSolid, tr(R.string.sixteenLineGoToPageNumber, localNumber(page))) { open(SixteenLinePosition(page)) } } }
+            }
         }
-        items(items.size) { items[it]() }
+        items(items.size) { ListRow(it == 0, it == items.lastIndex, NumberInset) { items[it]() } }
     }
 }
 
@@ -230,8 +214,9 @@ private fun SurahResults(quran: SixteenLineQuran, text: QuranText, query: Query,
             .map { surah ->
                 @Composable {
                     PickerTile(
-                        "${localNumber(surah.number)}. ${if (urdu) SurahNames.urdu[surah.number] else surah.englishName}",
+                        surahTitle(surah),
                         selected = surah.number == current,
+                        lead = { RowNumber(surah.number) },
                         subtitle = tr(R.string.sixteenLinePageNumber, localNumber(quran.surahStartPages[surah.number - 1])),
                     ) { open(quran.surahStart(surah.number)) }
                 }
@@ -243,7 +228,6 @@ private fun SurahResults(quran: SixteenLineQuran, text: QuranText, query: Query,
 private fun JuzResults(quran: SixteenLineQuran, query: Query, currentPage: Int, open: (SixteenLinePosition) -> Unit) {
     val urdu = Settings.language.rtl
     val current = quran.juzForPage(currentPage)
-    var quarters by remember { mutableStateOf<Int?>(null) }
     Results(
         query, open,
         (1..quran.juzStartPages.size)
@@ -251,31 +235,23 @@ private fun JuzResults(quran: SixteenLineQuran, query: Query, currentPage: Int, 
             .map { juz ->
                 @Composable {
                     PickerTile(
-                        "${localNumber(juz)}. ${if (urdu) JuzNames.urdu[juz - 1] else JuzNames.english[juz - 1]}",
+                        if (urdu) JuzNames.urdu[juz - 1] else JuzNames.english[juz - 1],
                         selected = juz == current,
+                        lead = { RowNumber(juz) },
                         subtitle = tr(R.string.sixteenLinePageNumber, localNumber(quran.juzStartPages[juz - 1])),
-                    ) { quarters = juz }
+                    ) { showQuarters(quran, juz, open) }
                 }
             },
     )
-    quarters?.let { juz -> QuarterDialog(quran, juz, onDismiss = { quarters = null }) { quarters = null; open(it) } }
 }
 
 /** The juz's start, quarter, half and three quarter marks, each with its page. */
-@Composable
-private fun QuarterDialog(quran: SixteenLineQuran, juz: Int, onDismiss: () -> Unit, onPick: (SixteenLinePosition) -> Unit) {
-    val p = palette
+private fun showQuarters(quran: SixteenLineQuran, juz: Int, onPick: (SixteenLinePosition) -> Unit) = Sheets.show {
     val urdu = Settings.language.rtl
-    Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.background).padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 16.dp)) {
-            Txt(
-                "${tr(R.string.juz)} ${localNumber(juz)} · ${if (urdu) JuzNames.urdu[juz - 1] else JuzNames.english[juz - 1]}",
-                style(17.sp, p.title, FontWeight.SemiBold, lineHeight = 1.3f, align = TextAlign.Center),
-                Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(14.dp))
-            JuzQuarter.entries.forEach { quarter ->
-                if (quarter != JuzQuarter.Start) Spacer(Modifier.height(8.dp))
+    SheetHeading(Glyph.QuranBookSolid, "${tr(R.string.juz)} ${localNumber(juz)} · ${if (urdu) JuzNames.urdu[juz - 1] else JuzNames.english[juz - 1]}")
+    WhiteList {
+        JuzQuarter.entries.forEach { quarter ->
+            row(quarter.name) {
                 val title = tr(
                     when (quarter) {
                         JuzQuarter.Start -> R.string.sixteenLineJuzStart
@@ -285,7 +261,7 @@ private fun QuarterDialog(quran: SixteenLineQuran, juz: Int, onDismiss: () -> Un
                     },
                 )
                 val position = quran.juzQuarter(juz, quarter)
-                PickerTile(title, selected = false, subtitle = tr(R.string.sixteenLinePageNumber, localNumber(position.page))) { onPick(position) }
+                SettingsCard(null, title, value = tr(R.string.sixteenLinePageNumber, localNumber(position.page))) { Sheets.close(); onPick(position) }
             }
         }
     }

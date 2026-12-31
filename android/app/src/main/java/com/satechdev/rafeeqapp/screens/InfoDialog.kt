@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.tr
@@ -71,11 +72,11 @@ fun InfoDialog(title: String, onDismiss: () -> Unit, content: @Composable Column
                     scaleX = s
                     scaleY = s
                 }
-                .clip(RoundedCornerShape(12.dp))
-                .background(p.background),
+                .clip(RoundedCornerShape(28.dp))
+                .background(homePage),
         ) {
-            Row(Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(appLogo(palette.dark)), null, Modifier.size(32.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+            Row(Modifier.padding(start = 18.dp, top = 14.dp, end = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(LauncherIcon.current.picture), null, Modifier.size(32.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                 Spacer(Modifier.width(10.dp))
                 Txt(
                     title,
@@ -87,7 +88,6 @@ fun InfoDialog(title: String, onDismiss: () -> Unit, content: @Composable Column
                     AppIcon(Glyph.Close, p.title, 20.dp)
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(p.title.copy(alpha = .12f)))
             Column(Modifier.padding(12.dp), content = content)
         }
     }
@@ -102,12 +102,12 @@ fun ExitDialog(onDismiss: () -> Unit, onExit: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.weight(1f).pressable(onDismiss).clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, p.title.copy(alpha = .45f), RoundedCornerShape(14.dp)).padding(vertical = 14.dp),
+                Modifier.weight(1f).pressable(onDismiss).clip(CircleShape)
+                    .border(1.dp, p.title.copy(alpha = .45f), CircleShape).padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(tr(R.string.cancel), style(15.sp, p.title, FontWeight.SemiBold)) }
             Box(
-                Modifier.weight(1f).pressable(onExit).clip(RoundedCornerShape(14.dp)).background(p.accent).padding(vertical = 14.dp),
+                Modifier.weight(1f).pressable(onExit).clip(CircleShape).background(p.accent).padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(tr(R.string.exit), style(15.sp, p.checkForeground, FontWeight.SemiBold)) }
         }
@@ -131,12 +131,12 @@ fun UpdateReadyDialog() {
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.weight(1f).pressable(dismiss).clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, p.title.copy(alpha = .3f), RoundedCornerShape(14.dp)).padding(vertical = 14.dp),
+                Modifier.weight(1f).pressable(dismiss).clip(CircleShape)
+                    .border(1.dp, p.title.copy(alpha = .3f), CircleShape).padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(tr(R.string.later), style(15.sp, p.title, FontWeight.SemiBold)) }
             Box(
-                Modifier.weight(1f).pressable({ dismiss(); install() }).clip(RoundedCornerShape(14.dp)).background(p.accent).padding(vertical = 14.dp),
+                Modifier.weight(1f).pressable({ dismiss(); install() }).clip(CircleShape).background(p.accent).padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(tr(R.string.installNow), style(15.sp, p.card, FontWeight.SemiBold)) }
         }

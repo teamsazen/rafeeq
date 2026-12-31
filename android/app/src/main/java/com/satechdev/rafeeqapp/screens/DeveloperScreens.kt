@@ -51,26 +51,24 @@ private val danger = Color(0xFFFF5252)
 fun DeveloperPanelScreen() {
     val nav = LocalNavigator.current
     PushedScreen("Developer Panel") {
-        item {
-            SettingsCard(Glyph.BugReport, "Test Update Dialog", "Show the update ready dialog") { UpdatePrompt.install = {} }
-        }
-        item {
-            SettingsCard(Glyph.Code, "Shared Preferences", "View and manage local keys") { nav.push(Route.DeveloperPrefs) }
+        whiteList("tools") {
+            row("update") { SettingsCard(Glyph.BugReport, "Test Update Dialog", "Show the update ready dialog") { UpdatePrompt.install = {} } }
+            row("prefs") { SettingsCard(Glyph.Code, "Shared Preferences", "View and manage local keys") { nav.push(Route.DeveloperPrefs) } }
         }
         // The welcome page's design: people see the marquee; the others can be seen here at any time.
-        item(key = "onboardingTitle") { Box(Modifier.padding(start = 4.dp, top = 12.dp)) { SectionTitle("Onboarding: welcome design") } }
-        WelcomeDesign.entries.forEach { design ->
-            item(key = "design-${design.name}") {
-                PickerTile(design.title, selected = WelcomeDesign.current == design) { WelcomeDesign.choose(design) }
+        item(key = "onboardingTitle") { SectionTitle("Onboarding: welcome design") }
+        whiteList("design", inset = TextInset) {
+            WelcomeDesign.entries.forEach { design ->
+                row(design.name) { PickerTile(design.title, selected = WelcomeDesign.current == design) { WelcomeDesign.choose(design) } }
             }
-        }
-        item(key = "showOnboarding") {
-            SettingsCard(Glyph.ViewCarousel, "Show Onboarding Now", "Finishing it brings you back to the app") { nav.reset(Route.Onboarding) }
+            row("show") { SettingsCard(Glyph.ViewCarousel, "Show Onboarding Now", "Finishing it brings you back to the app") { nav.reset(Route.Onboarding) } }
         }
         // Turn a flag off to see its screen or note again the next time the app opens.
-        item(key = "flagsTitle") { Box(Modifier.padding(start = 4.dp, top = 12.dp)) { SectionTitle("One-time flags") } }
-        item(key = "flag-onboarding") { FlagCard("Onboarding Done", ONBOARDING_DONE) }
-        item(key = "flag-note") { FlagCard("First-Launch Note Seen", FIRST_NOTE_SEEN) }
+        item(key = "flagsTitle") { SectionTitle("One-time flags") }
+        whiteList("flag") {
+            row("onboarding") { FlagCard("Onboarding Done", ONBOARDING_DONE) }
+            row("note") { FlagCard("First-Launch Note Seen", FIRST_NOTE_SEEN) }
+        }
     }
 }
 

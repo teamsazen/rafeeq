@@ -46,8 +46,8 @@ struct SettingsTests {
         let saved = s.json("prayer_times_settings")
         #expect(saved["prayerCalcMethod"] as? String == "karachi")
         #expect(saved["timeFormat"] as? String == "twentyFourHour")
-        s.setQuranView({ var v = QuranViewSettings(); v.arabicFontSize = 32; v.viewMode = .paperCream; v.ayahEnd = .roundel; return v }())
+        s.setQuranView({ var v = QuranViewSettings(); v.arabicFontSize = 32; v.viewMode = .paperCream; v.ayahEnd = .roundel; v.bismillah = .nastaleeq; return v }())
         let view = Settings(defaults: d).quranView
-        #expect(view.arabicFontSize == 32 && view.viewMode == .paperCream && view.ayahEnd == .roundel && view.translationEditionId == "en.asad")
+        #expect(view.arabicFontSize == 32 && view.viewMode == .paperCream && view.ayahEnd == .roundel && view.bismillah == .nastaleeq && view.translationEditionId == "en.asad")
     }
 }

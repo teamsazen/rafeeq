@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -36,7 +34,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -236,13 +233,13 @@ internal fun LocationPill(label: String, onClick: () -> Unit) {
             .heightIn(min = 44.dp)
             .pressable(onClick, scale = .95f)
             .wrapContentHeight()
-            .clip(RoundedCornerShape(32.dp))
-            .border(1.dp, ink.copy(alpha = .28f), RoundedCornerShape(32.dp))
-            .padding(start = 10.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
+            .background(homeCardColor, CircleShape)
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(Glyph.Location, ink, 16.dp)
-        Spacer(Modifier.width(4.dp))
-        Txt(label, style(13.sp, ink, FontWeight.Medium, family = AppFonts.sans), Modifier.widthIn(max = 145.dp), maxLines = 1)
+        AppIcon(Glyph.Location, palette.accent, 17.dp)
+        Spacer(Modifier.width(6.dp))
+        Txt(label, style(15.sp, ink, FontWeight.Medium, family = AppFonts.sans), Modifier.widthIn(max = 145.dp), maxLines = 1)
     }
 }

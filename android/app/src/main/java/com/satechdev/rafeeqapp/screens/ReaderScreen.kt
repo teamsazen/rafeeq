@@ -12,6 +12,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.DragInteraction
@@ -52,10 +53,13 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -362,7 +366,26 @@ private fun SurahHeader(surah: Surah, first: Ayah, onPlay: () -> Unit) {
     // Al-Fatiha counts the bismillah as its first ayah, and At-Tawba has none.
     if (first.numberInSurah == 1 && surah.number != 1 && surah.number != 9) {
         val spoken = tr(R.string.bismillah)
-        BismillahCalligraphy(tone.ink, Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 16.dp).height(66.dp).semantics { contentDescription = spoken })
+        val change = tr(R.string.bismillahStyle)
+        val hand = Settings.quranView.bismillah
+        val haptics = LocalHapticFeedback.current
+        // Holding it chooses the hand it is written in.
+        Box(
+            Modifier.fillMaxWidth().pointerInput(Unit) {
+                detectTapGestures(onLongPress = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    showBismillahSheet()
+                })
+            }.semantics {
+                contentDescription = spoken
+                onLongClick(change) { showBismillahSheet(); true }
+            }.padding(start = 16.dp, top = 22.dp, end = 16.dp, bottom = 16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            AnimatedContent(hand, transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(140)) }, contentAlignment = Alignment.Center, label = "bismillah") {
+                BismillahCalligraphy(tone.ink, Modifier.fillMaxWidth().height(it.height), it)
+            }
+        }
     } else {
         Spacer(Modifier.height(20.dp))
     }
@@ -542,16 +565,23 @@ fun QuranSectionPickerScreen(juz: Boolean, audio: Boolean = false) {
         }
         nav.pop()
     }
-    PushedScreen(if (juz) "Choose Juz" else "Choose Surah") {
+    PushedScreen(tr(if (juz) R.string.chooseJuz else R.string.chooseSurah)) {
         if (juz) {
             items(30) { i ->
-                PickerTile("Juz ${i + 1}", selected = current == Section.OfJuz(i + 1)) { choose(Section.OfJuz(i + 1)) }
+                ListRow(i == 0, i == 29, NumberInset) {
+                    PickerTile(
+                        if (Settings.language.rtl) JuzNames.urdu[i] else JuzNames.english[i], selected = current == Section.OfJuz(i + 1),
+                        lead = { RowNumber(i + 1) },
+                    ) { choose(Section.OfJuz(i + 1)) }
+                }
             }
         } else {
             val surahs = quran?.surahs.orEmpty()
             items(surahs.size) { i ->
                 val surah = surahs[i]
-                PickerTile("${surah.number} - ${surah.englishName}", selected = current == Section.OfSurah(surah.number)) { choose(Section.OfSurah(surah.number)) }
+                ListRow(i == 0, i == surahs.lastIndex, NumberInset) {
+                    PickerTile(surahTitle(surah), selected = current == Section.OfSurah(surah.number), lead = { RowNumber(surah.number) }) { choose(Section.OfSurah(surah.number)) }
+                }
             }
         }
     }
@@ -579,16 +609,18 @@ fun QuranAyahPickerScreen(audio: Boolean = false) {
     PushedScreen(tr(R.string.jumpToAyah)) {
         items(ayahs.size) { i ->
             val ayah = ayahs[i]
-            val title = if (many) "${quran!!.surah(ayah.surahNumber).englishName} - Ayah ${ayah.numberInSurah}" else "Ayah ${ayah.numberInSurah}"
-            PickerTile(title, selected = audio && ayah.number == QuranAudio.now.currentAyah?.number) {
-                when {
-                    audio -> QuranAudio.jumpTo(ayah.number)
-                    else -> {
-                        ReaderState.jumpTo = ayah.number
-                        if (QuranAudio.now.isPlaying) playFrom(context, section, ayah)
+            val surah = if (many) quran?.surah(ayah.surahNumber)?.let { surahTitle(it) } else null
+            ListRow(i == 0, i == ayahs.lastIndex) {
+                PickerTile(tr(R.string.ayahNumber, localNumber(ayah.numberInSurah)), subtitle = surah, selected = audio && ayah.number == QuranAudio.now.currentAyah?.number) {
+                    when {
+                        audio -> QuranAudio.jumpTo(ayah.number)
+                        else -> {
+                            ReaderState.jumpTo = ayah.number
+                            if (QuranAudio.now.isPlaying) playFrom(context, section, ayah)
+                        }
                     }
+                    nav.pop()
                 }
-                nav.pop()
             }
         }
     }

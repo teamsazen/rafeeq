@@ -1,10 +1,5 @@
 package com.satechdev.rafeeqapp.screens
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,9 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,7 +28,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.R
-import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.tr
@@ -49,7 +39,6 @@ import com.satechdev.rafeeqapp.ui.Reveal
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
-import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.delay
 
@@ -138,6 +127,6 @@ internal fun Pill(label: String, filled: Boolean, icon: Glyph? = null, onClick: 
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) { AppIcon(icon, fg, 22.dp); Spacer(Modifier.width(8.dp)) }
-        Txt(label, style(16.sp, fg, FontWeight.SemiBold), maxLines = 1)
+        Txt(label, homeStyle(17, 19, fg, FontWeight.SemiBold), maxLines = 1)
     }
 }

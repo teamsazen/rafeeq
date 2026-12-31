@@ -5,26 +5,37 @@ import SwiftUI
 struct ReciterPhoto: View {
     let reciter: Reciter
     let size: CGFloat
+
+    var body: some View {
+        ReciterPicture(reciter: reciter, initial: size * 0.42)
+            .frame(width: size, height: size)
+            .clipShape(Circle())
+    }
+}
+
+/// A reciter's photo filling its place, or their initial while there is none.
+struct ReciterPicture: View {
+    let reciter: Reciter
+    var initial: CGFloat = 40
     @Environment(\.palette) private var p
+    @Environment(\.appLanguage) private var language
     @State private var image: UIImage?
 
     var body: some View {
-        ZStack {
-            Circle().fill(p.accent.opacity(0.14))
-            if let image {
-                // Portraits: keep the face, near the top.
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(width: size, height: size, alignment: .top)
-                    .clipped()
-                    .transition(.opacity)
-            } else {
-                Txt(String(reciter.englishName.prefix(1)), size * 0.42, p.accent, .semibold, family: .sans)
+        p.accent.opacity(0.14)
+            .overlay {
+                if image == nil {
+                    Txt(String((language.rtl ? reciter.nativeName : reciter.englishName).prefix(1)), initial, p.accent, .semibold, family: .sans)
+                        .accessibilityHidden(true)
+                }
             }
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .animation(.easeOut(duration: 0.25), value: image != nil)
-        .task(id: reciter) { image = await ReciterPhotos.image(for: reciter) }
+            // Portraits: keep the face, near the top.
+            .overlay(alignment: .top) {
+                if let image { Image(uiImage: image).resizable().scaledToFill().transition(.opacity) }
+            }
+            .clipped()
+            .animation(.easeOut(duration: 0.25), value: image != nil)
+            .task(id: reciter) { image = await ReciterPhotos.image(for: reciter) }
     }
 }
 

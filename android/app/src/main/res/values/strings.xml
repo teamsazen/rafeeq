@@ -44,6 +44,12 @@
     <string name="ayahEndMark">Ayah End Mark</string>
     <string name="ayahEndMarkSubtitle">How the end of each ayah is shown</string>
     <string name="bismillah">In the name of Allah, the Most Gracious, the Most Merciful</string>
+    <string name="bismillahStyle">Bismillah style</string>
+    <string name="bismillahStyleSubtitle">How it is written over each surah</string>
+    <string name="bismillahThuluth">Thuluth</string>
+    <string name="bismillahLong">Kashida</string>
+    <string name="bismillahNastaleeq">Nastaleeq</string>
+    <string name="bismillahScript">IndoPak</string>
     <string name="previous">Previous</string>
     <string name="asrCalculationMethod">Asr Calculation Method</string>
     <string name="asrMethodHanafi">Hanafi</string>

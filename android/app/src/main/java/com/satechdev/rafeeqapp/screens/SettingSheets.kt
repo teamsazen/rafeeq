@@ -7,6 +7,19 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.DrawableRes
+import com.satechdev.rafeeqapp.ui.reducedMotion
+import com.satechdev.rafeeqapp.data.LauncherIcon
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -37,9 +50,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
+import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Analytics
-import com.satechdev.rafeeqapp.data.Features
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.ThemeMode
@@ -137,6 +150,50 @@ fun showTabBarSheet(scope: CoroutineScope) = Sheets.show {
     }
 }
 
+/** The app's icon: the choices as they look on the home screen, the chosen one ringed and ticked. */
+fun showAppIconSheet(scope: CoroutineScope) = Sheets.show {
+    val context = LocalContext.current
+    SheetHeading(Glyph.Apps, tr(R.string.appIcon))
+    Reveal(160) {
+        Column(
+            Modifier.fillMaxWidth().background(homeCardColor, RoundedCornerShape(HomeCorner)).padding(horizontal = 8.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            LauncherIcon.entries.chunked(3).forEach { three ->
+                Row(Modifier.fillMaxWidth()) {
+                    three.forEach { icon ->
+                        IconTile(icon, icon == LauncherIcon.current, Modifier.weight(1f)) {
+                            LauncherIcon.choose(context, icon)
+                            scope.launch { delay(SETTLE_MS * 2); Sheets.close() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Reveal(220) { ListNote(tr(R.string.appIconNote)) }
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun IconTile(icon: LauncherIcon, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val still = reducedMotion()
+    val on by animateFloatAsState(if (selected) 1f else 0f, if (still) tween(0) else spring(dampingRatio = .55f, stiffness = Spring.StiffnessMedium), label = "icon")
+    val accent = palette.accent
+    Column(
+        modifier.semantics(mergeDescendants = true) { this.selected = selected; role = Role.RadioButton }.pressable(onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(80.dp).graphicsLayer { val k = .9f + .1f * on; scaleX = k; scaleY = k; alpha = on.coerceIn(0f, 1f) }.border(2.5.dp, accent, RoundedCornerShape(21.dp)))
+            Image(painterResource(icon.picture), null, Modifier.size(68.dp).clip(RoundedCornerShape(16.dp)).border(.5.dp, homeInk.copy(alpha = .14f), RoundedCornerShape(16.dp)))
+            if (on > .01f) CheckDisc(Modifier.align(Alignment.BottomEnd).graphicsLayer { scaleX = on; scaleY = on; alpha = on.coerceIn(0f, 1f) })
+        }
+        Spacer(Modifier.height(5.dp))
+        Txt(tr(icon.title), homeStyle(14, 17, homeInk, if (selected) FontWeight.SemiBold else FontWeight.Normal), maxLines = 1)
+    }
+}
+
 /** The sheet's heading: an icon in a soft circle, then the title. */
 @Composable
 internal fun SheetHeading(icon: Glyph, title: String) {
@@ -164,11 +221,10 @@ private fun <T> ColumnScope.Options(
     onPick: (T) -> Unit,
 ) {
     SheetHeading(icon, title)
-    options.forEachIndexed { i, option ->
-        Reveal(160 + 50 * i) {
-            PickerTile(label(option), selected = option == selected, subtitle = subtitle(option)) { onPick(option) }
+    Reveal(160) {
+        WhiteList {
+            options.forEachIndexed { i, option -> row("$i") { PickerTile(label(option), selected = option == selected, subtitle = subtitle(option)) { onPick(option) } } }
         }
-        if (i != options.lastIndex) Spacer(Modifier.height(8.dp))
     }
     Spacer(Modifier.height(4.dp))
 }
@@ -211,19 +267,19 @@ fun showOtherAppsSheet() = Sheets.show {
     }
     Spacer(Modifier.height(16.dp))
     Reveal(180) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(HomeCorner)).background(homeCardColor)) {
             apps.forEachIndexed { i, app ->
                 AppRow(app.name, tr(R.string.otherAppsSubtitle), app.icon) {
                     Analytics.event("other_app_opened", "app" to app.pkg)
                     context.openLink(app.playUrl, error)
                 }
-                if (i != apps.lastIndex) Box(Modifier.padding(start = 76.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
+                if (i != apps.lastIndex) Box(Modifier.padding(start = 76.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(homeLine))
             }
         }
     }
     Spacer(Modifier.height(12.dp))
     Reveal(240) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(HomeCorner)).background(homeCardColor)) {
             AppRow(tr(R.string.aboutWebsiteTitle), "teamsazen.com", R.drawable.other_app_sazen) {
                 Analytics.event("sazen_website_opened")
                 context.openLink(SAZEN_WEBSITE, error)
@@ -282,7 +338,7 @@ fun showSendWithSheet(apps: List<MailApp>, email: String, onPick: (MailApp) -> U
     }
     Spacer(Modifier.height(16.dp))
     Reveal(220) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(HomeCorner)).background(homeCardColor)) {
             if (apps.isEmpty()) {
                 Row(
                     Modifier.fillMaxWidth().pressable({
@@ -307,7 +363,7 @@ fun showSendWithSheet(apps: List<MailApp>, email: String, onPick: (MailApp) -> U
                     Txt(app.label, style(16.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), Modifier.weight(1f), maxLines = 1)
                     AppIcon(Glyph.ChevronRight, p.subtitle, 20.dp, Modifier.graphicsLayer { scaleX = flip })
                 }
-                if (i != apps.lastIndex) Box(Modifier.padding(start = 72.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
+                if (i != apps.lastIndex) Box(Modifier.padding(start = 72.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(homeLine))
             }
         }
     }

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The settings shown on a sheet.
 enum SettingSheet: String, Identifiable {
-    case language, theme, juristic, highLatitude, hijriCorrection, timeFormat, notificationTiming, tabBar
+    case language, theme, juristic, highLatitude, hijriCorrection, timeFormat, notificationTiming, tabBar, appIcon
     var id: String { rawValue }
 }
 

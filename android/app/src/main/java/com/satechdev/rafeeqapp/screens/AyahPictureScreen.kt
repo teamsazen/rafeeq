@@ -432,9 +432,11 @@ fun PictureSurahPickerScreen() {
         val surahs = quran?.surahs.orEmpty()
         items(surahs.size) { i ->
             val s = surahs[i]
-            PickerTile(if (urdu) "${localNumber(s.number)} - ${SurahNames.urdu[s.number]}" else "${s.number} - ${s.englishName}", selected = s.number == PicturePick.current.first) {
-                PicturePick.surah = s.number
-                nav.pop()
+            ListRow(i == 0, i == surahs.lastIndex, NumberInset) {
+                PickerTile(surahTitle(s), selected = s.number == PicturePick.current.first, lead = { RowNumber(s.number) }) {
+                    PicturePick.surah = s.number
+                    nav.pop()
+                }
             }
         }
     }
@@ -448,9 +450,11 @@ fun PictureAyahPickerScreen() {
     PushedScreen(tr(R.string.jumpToAyah)) {
         items(ayahs.size) { i ->
             val a = ayahs[i]
-            PickerTile(tr(R.string.ayahNumber, localNumber(a.numberInSurah)), selected = a.numberInSurah == PicturePick.current.second) {
-                PicturePick.ayah = a.numberInSurah
-                nav.pop()
+            ListRow(i == 0, i == ayahs.lastIndex) {
+                PickerTile(tr(R.string.ayahNumber, localNumber(a.numberInSurah)), selected = a.numberInSurah == PicturePick.current.second) {
+                    PicturePick.ayah = a.numberInSurah
+                    nav.pop()
+                }
             }
         }
     }

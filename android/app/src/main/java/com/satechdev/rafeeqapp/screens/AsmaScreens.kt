@@ -188,11 +188,9 @@ fun AsmaListScreen() {
 @Composable
 private fun SearchAppBar(title: String, searching: Boolean, query: String, onQuery: (String) -> Unit, onBack: () -> Unit, onToggle: () -> Unit) {
     val p = palette
-    val mirror = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    Row(Modifier.fillMaxWidth().statusBarsPadding().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(56.dp).pressable(onBack, scale = .9f), contentAlignment = Alignment.Center) {
-            AppIcon(Glyph.ArrowBack, p.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
-        }
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = HomeSide, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        HomeButton(Glyph.ArrowBack, tr(R.string.back), mirrored = true, onClick = onBack)
+        Spacer(Modifier.width(12.dp))
         AnimatedContent(
             searching,
             Modifier.weight(1f),
@@ -209,7 +207,7 @@ private fun SearchAppBar(title: String, searching: Boolean, query: String, onQue
             label = "asma-search",
         ) { on ->
             if (!on) {
-                Txt(title, style(18.sp, p.title, FontWeight.SemiBold), maxLines = 1)
+                Txt(title, homeStyle(18, 21, homeInk, FontWeight.SemiBold), maxLines = 1)
             } else {
                 val focus = remember { FocusRequester() }
                 val keyboard = LocalSoftwareKeyboardController.current
@@ -236,7 +234,8 @@ private fun SearchAppBar(title: String, searching: Boolean, query: String, onQue
             }
         }
         // Search turns into a cross with a quarter turn.
-        Box(Modifier.size(52.dp).pressable(onToggle, scale = .85f), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.size(44.dp).pressable(onToggle, scale = .88f).background(homeCardColor, CircleShape), contentAlignment = Alignment.Center) {
             AnimatedContent(
                 searching,
                 transitionSpec = {

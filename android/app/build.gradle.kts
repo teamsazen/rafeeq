@@ -67,7 +67,6 @@ android {
         create("rafeeq") {
             dimension = "brand"
             buildConfigField("boolean", "QURAN", "false")
-            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         }
         create("quran") {
             dimension = "brand"
@@ -75,7 +74,6 @@ android {
             versionCode = quranVersionCode
             versionName = quranVersionName
             buildConfigField("boolean", "QURAN", "true")
-            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
             manifestPlaceholders["appName"] = "Quran"
         }
     }

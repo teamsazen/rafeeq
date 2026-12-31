@@ -40,7 +40,7 @@ struct AppEntry: Sendable {
 @MainActor
 func appEntries() -> [AppEntry] {
     let tab = Bi("Tab", "ٹیب"), namaz = Bi("Namaz", "نماز"), explore = Bi("Explore", "دریافت کریں")
-    let general = Bi("Settings › General", "ترتیبات › عمومی"), prayer = Bi("Settings › Prayer", "ترتیبات › نماز")
+    let general = Bi("Settings › General", "ترتیبات › عمومی"), prayer = Bi("Settings › Prayer Times", "ترتیبات › نماز کے اوقات"), settings = Bi("Settings", "ترتیبات")
     let quran = Bi("Settings › Qur'an", "ترتیبات › قرآن"), quranTab = Bi("Qur'an", "قرآن"), support = Bi("Settings › Support", "ترتیبات › مدد")
     let info = Bi("Settings › App info", "ترتیبات › ایپ")
     var entries = [
@@ -61,27 +61,28 @@ func appEntries() -> [AppEntry] {
         AppEntry(title: Bi("Eid ul-Adha", "عید الاضحیٰ"), place: namaz, icon: .menuBookRounded, keys: "namaz salah eid ul adha bakra eid qurbani tashreeq نماز عید الاضحی قربانی") { $0.push(.namaz(tab: 3)) },
         AppEntry(title: Bi("Complete Namaz Guide", "مکمل نماز گائیڈ"), place: namaz, icon: .menuBook, keys: "namaz guide how to pray method tashahhud darood sana نماز کا طریقہ") { $0.push(.namazGuide) },
         AppEntry(title: Bi("Wudu", "وضو"), place: namaz, icon: .menuBook, keys: "wudu wuzu ablution وضو") { $0.push(.wudu) },
-        AppEntry(title: Bi("Islamic calendar", "اسلامی کیلنڈر"), place: explore, icon: .islamicCalendar, keys: "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year کیلنڈر ہجری") { $0.push(.hijriCalendar) },
+        AppEntry(title: Bi("Islamic calendar", "اسلامی کیلنڈر"), place: explore, icon: .islamicCalendar, keys: "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year moon phase chand tonight کیلنڈر ہجری چاند") { $0.push(.hijriCalendar) },
         AppEntry(title: Bi("Asma ul Husna", "اسماء الحسنیٰ"), place: Bi("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), icon: .allahSolid, keys: "asma ul husna asmaul allah names 99 beautiful meaning favourite share اسماء الحسنی اللہ نام معنی") { $0.push(.asmaList) },
         AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن story status whatsapp instagram post square wide size شیئر اسٹیٹس") { $0.push(.ayahPicture(surah: nil, ayah: nil)) },
         AppEntry(title: Bi("Ayah picture designs", "آیت کی تصویر کے ڈیزائن"), place: Bi("Explore › Ayah Picture", "دریافت کریں › آیت کی تصویر"), icon: .palette, keys: "share ayah design customize style pattern safha jali mehrab zellige sona gold multani kashi ajrak chandni raat night shamsa saada plain dark light surah name calligraphy translation text size شیئر ڈیزائن نقش صفحہ جالی محراب زلیج سونا ملتانی اجرک چاندنی شمسہ سادہ") { $0.push(.ayahPicture(surah: nil, ayah: nil)) },
         AppEntry(title: Bi("16 Line Quran", "16 سطری قرآن"), place: explore, icon: .quranBookSolid, keys: "16 line quran hafizi mushaf page sixteen continue reading last read سطری پڑھنا جاری") { $0.push(.sixteenLine) },
-        AppEntry(title: Bi("Prayer Times & More", "نماز کے اوقات اور مزید"), place: Bi("Prayer", "نماز"), icon: .accessTime, keys: "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar اوقات") { $0.push(.prayerTimes) },
+        AppEntry(title: Bi("Prayer Times & More", "نماز کے اوقات اور مزید"), place: Bi("Prayer", "نماز"), icon: .accessTime, keys: "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar tomorrow yesterday another day sky sun moon اوقات کل") { $0.push(.prayerTimes) },
         AppEntry(title: Bi("Bottom bar", "نیچے کی پٹی"), place: general, icon: .apps, keys: "bottom bar tab bar tabs icons names labels navigation نیچے ٹیب") { $0.sheet(.tabBar) },
+        AppEntry(title: Bi("App icon", "ایپ کا آئیکن"), place: general, icon: .apps, keys: "app icon logo change home screen light medium dark calligraphy full moon classic آئیکن لوگو بدلیں ہلکا درمیانہ گہرا خطاطی چاند") { $0.sheet(.appIcon) },
         AppEntry(title: Bi("Haptics", "ہیپٹکس"), place: general, icon: .vibration, keys: "haptics haptic vibration vibrate feedback tap buzz ہیپٹکس تھرتھراہٹ وائبریشن") { $0.tab(.settings) },
         // Settings
         AppEntry(title: Bi("Language", "زبان"), place: general, icon: .translate, keys: "language english urdu زبان اردو") { $0.sheet(.language) },
-        AppEntry(title: Bi("Location", "مقام"), place: general, icon: .location, keys: "location city country gps مقام شہر") { _ in LocationSheet.shared.show() },
+        AppEntry(title: Bi("Location", "مقام"), place: settings, icon: .location, keys: "location city country gps مقام شہر") { _ in LocationSheet.shared.show() },
         AppEntry(title: Bi("App theme", "ایپ تھیم"), place: general, icon: .palette, keys: "theme dark light mode night تھیم") { $0.sheet(.theme) },
         AppEntry(title: Bi("Arrange Explore", "دریافت کی ترتیب"), place: Bi("Home › Hold a card, then drag it", "ہوم › کارڈ دبا کر رکھیں، پھر کھینچیں"), icon: .apps, keys: "arrange rearrange reorder swap move explore cards customize home layout order ہوم ترتیب دریافت کارڈ") { $0.tab(.home) },
         AppEntry(title: Bi("Customize Today", "آج کو ترتیب دیں"), place: Bi("Home › Prayer card", "ہوم › نماز کارڈ"), icon: .tune, keys: "customize today times sunrise noon sunset tahajjud suhoor sehri iftar show hide آج طلوع غروب تہجد سحری افطار") { $0.push(.customizeToday) },
-        AppEntry(title: Bi("Advanced options", "ایڈوانس آپشنز"), place: prayer, icon: .tune, keys: "advanced options prayer calculation juristic high latitude ایڈوانس") { $0.push(.prayerAdvanced) },
+        AppEntry(title: Bi("Advanced options", "ایڈوانس آپشنز"), place: settings, icon: .tune, keys: "advanced options prayer calculation juristic high latitude ایڈوانس") { $0.push(.prayerAdvanced) },
         AppEntry(title: Bi("Calculation method", "حساب کا طریقہ"), place: prayer, icon: .clock, keys: "calculation method karachi isna mwl umm al qura حساب") { $0.push(.calculationMethod) },
         AppEntry(title: Bi("Juristic method", "فقہی طریقہ"), place: prayer, icon: .layers, keys: "juristic method hanafi shafi asr fiqh فقہی حنفی") { $0.sheet(.juristic) },
         AppEntry(title: Bi("High latitude rule", "اعلی عرض البلد کا قاعدہ"), place: prayer, icon: .public, keys: "high latitude rule angle seventh night") { $0.sheet(.highLatitude) },
-        AppEntry(title: Bi("Hijri correction", "ہجری کورکشن"), place: prayer, icon: .calendar, keys: "hijri correction date adjust moon ہجری") { $0.sheet(.hijriCorrection) },
-        AppEntry(title: Bi("Time format", "وقت کا فارمیٹ"), place: prayer, icon: .schedule, keys: "time format 12 24 hour clock وقت") { $0.sheet(.timeFormat) },
-        AppEntry(title: Bi("Notifications", "اطلاعات"), place: prayer, icon: .notifications, keys: "notification azan adhan alarm reminder sound اذان اطلاع") { $0.push(.notificationSettings) },
+        AppEntry(title: Bi("Hijri correction", "ہجری کورکشن"), place: general, icon: .calendar, keys: "hijri correction date adjust moon ہجری") { $0.sheet(.hijriCorrection) },
+        AppEntry(title: Bi("Time format", "وقت کا فارمیٹ"), place: general, icon: .schedule, keys: "time format 12 24 hour clock وقت") { $0.sheet(.timeFormat) },
+        AppEntry(title: Bi("Notifications", "اطلاعات"), place: settings, icon: .notifications, keys: "notification azan adhan alarm reminder sound tone silent next reminder اذان اطلاع آواز") { $0.push(.notificationSettings) },
         AppEntry(title: Bi("Name of the Day", "آج کا نام"), place: Bi("Home", "ہوم"), icon: .allahSolid, keys: "name of the day daily allah asma ul husna روزانہ نام اللہ اسماء الحسنی") { go in
             go.tab(.home)
             NameOfDay.shared.request()
@@ -91,9 +92,9 @@ func appEntries() -> [AppEntry] {
             DailyAyah.shared.request()
         },
         AppEntry(title: Bi("Ayah of the Day notification", "آج کی آیت کی اطلاع"), place: Bi("Settings › Notifications", "ترتیبات › اطلاعات"), icon: .notifications, keys: "daily ayah notification 9 am morning reminder verse روزانہ آیت اطلاع صبح") { $0.push(.notificationSettings) },
-        AppEntry(title: Bi("Notification time", "اطلاع کا وقت"), place: prayer, icon: .schedule, keys: "notification time early before minutes reminder timing اطلاع وقت پہلے منٹ") { $0.sheet(.notificationTiming) },
-        AppEntry(title: Bi("Quran view settings", "قرآن کی ترتیبات"), place: quran, icon: .formatSize, keys: "quran settings font size arabic translation transliteration view ayah end mark sign number zoom") { $0.push(.quranSettings) },
-        AppEntry(title: Bi("Insights", "جائزہ"), place: Bi("Home", "ہوم"), icon: .search, keys: "insights stats statistics time spent listening reading azan streak usage جائزہ اعداد") { $0.push(.insights) },
+        AppEntry(title: Bi("Notification time", "اطلاع کا وقت"), place: Bi("Settings › Notifications", "ترتیبات › اطلاعات"), icon: .schedule, keys: "notification time early before minutes reminder timing اطلاع وقت پہلے منٹ") { $0.sheet(.notificationTiming) },
+        AppEntry(title: Bi("Quran view settings", "قرآن کی ترتیبات"), place: quran, icon: .formatSize, keys: "quran settings font size arabic translation transliteration view ayah end mark sign number zoom bismillah bismillah style thuluth nastaleeq kashida calligraphy بسم اللہ") { $0.push(.quranSettings) },
+        AppEntry(title: Bi("Insights", "جائزہ"), place: Bi("Home", "ہوم"), icon: .search, keys: "insights stats statistics time spent listening reading azan streak usage five weeks stars days active جائزہ اعداد") { $0.push(.insights) },
         AppEntry(title: Bi("Transliteration", "تلفظ (رومن)"), place: quran, icon: .translateRounded, keys: "transliteration roman english pronunciation phonetic latin تلفظ") { $0.push(.quranSettings) },
         AppEntry(title: Bi("Quran reader (ayah by ayah)", "قرآن ریڈر (آیت بہ آیت)"), place: quranTab, icon: .quranSolid, keys: "quran read reader ayah by ayah detail view translation tilawat open surah fatiha قرآن پڑھیں آیت ترجمہ") { $0.push(.quranReader(surah: 1, ayah: nil, juz: nil)) },
         AppEntry(title: Bi("Surah list", "سورتوں کی فہرست"), place: quranTab, icon: .quranSolid, keys: "quran surah list surahs index chapters all 114 قرآن سورتیں فہرست") { go in
@@ -127,13 +128,14 @@ func appEntries() -> [AppEntry] {
     ] + otherAppEntries
     // Rate this app opens the App Store, so not before Rafeeq is on it.
     if Links.appStore == nil { entries.removeAll { $0.title.en == "Rate this app" } }
-    // Rafeeq's own GitHub is not the Quran app's, as in Settings.
-    if Brand.quran { return entries.filter { $0.title.en != "Contribute" } }
+    // Rafeeq's own GitHub and its icons are not the Quran app's, as in Settings.
+    if Brand.quran { return entries.filter { !["Contribute", "App icon"].contains($0.title.en) } }
     // The bottom bar's style and haptics are the iPhone's (and the iPad's tabs'): not on the Mac.
     return entries.filter { entry in
         switch entry.title.en {
         case "Bottom bar": !isMac
         case "Haptics": Haptics.available
+        case "App icon": AppIcons.offered
         default: true
         }
     }

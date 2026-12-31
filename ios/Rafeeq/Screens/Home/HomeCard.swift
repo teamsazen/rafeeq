@@ -54,6 +54,7 @@ private struct HomeFont: ViewModifier {
     @ScaledMetric private var trim: CGFloat
     private let style: Font.TextStyle
     @Environment(\.appLanguage) private var language
+    @Environment(\.textZoom) private var zoom
 
     init(size: CGFloat, urdu: CGFloat, weight: Font.Weight, style: Font.TextStyle) {
         _size = ScaledMetric(wrappedValue: size, relativeTo: style)
@@ -65,9 +66,9 @@ private struct HomeFont: ViewModifier {
 
     func body(content: Content) -> some View {
         if language == .urdu {
-            content.font(.custom("Jameel Noori Nastaleeq", size: urdu, relativeTo: style)).fontWeight(weight).padding(.vertical, trim)
+            content.font(.custom("Jameel Noori Nastaleeq", size: urdu * zoom, relativeTo: style)).fontWeight(weight).padding(.vertical, trim * zoom)
         } else {
-            content.font(.system(size: size, weight: weight))
+            content.font(.system(size: size * zoom, weight: weight))
         }
     }
 }

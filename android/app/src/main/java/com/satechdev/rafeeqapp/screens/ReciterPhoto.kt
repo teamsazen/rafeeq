@@ -19,14 +19,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.R
+import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.audio.Reciter
 import com.satechdev.rafeeqapp.ui.AppFonts
 import com.satechdev.rafeeqapp.ui.Txt
@@ -40,17 +45,21 @@ import java.net.URL
 
 /** A reciter's photo, round; their initial until it has loaded, or if there is none. */
 @Composable
-internal fun ReciterPhoto(reciter: Reciter, size: Dp, modifier: Modifier = Modifier) {
+internal fun ReciterPhoto(reciter: Reciter, size: Dp, modifier: Modifier = Modifier) =
+    ReciterPicture(reciter, modifier.size(size).clip(CircleShape), palette.accent, with(LocalDensity.current) { (size * .42f).toSp() })
+
+/** A reciter's photo filling its place, or their [initial] while there is none. */
+@Composable
+internal fun ReciterPicture(reciter: Reciter, modifier: Modifier, accent: Color, initial: TextUnit = 40.sp) {
     val context = LocalContext.current
-    val p = palette
     var image by remember(reciter) { mutableStateOf(ReciterPhotos.memory[reciter]) }
     LaunchedEffect(reciter) { if (image == null) image = ReciterPhotos.get(context, reciter) }
-    Box(modifier.size(size).clip(CircleShape).background(p.accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+    Box(modifier.background(accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
         Crossfade(image, animationSpec = tween(250), label = "photo") { shown ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 // Portraits: keep the face, near the top.
                 if (shown != null) Image(shown, null, Modifier.fillMaxSize(), Alignment.TopCenter, ContentScale.Crop)
-                else Txt(reciter.englishName.take(1), style(with(LocalDensity.current) { (size * .42f).toSp() }, p.accent, FontWeight.SemiBold, family = AppFonts.sans))
+                else Txt((if (Settings.language.rtl) reciter.nativeName else reciter.englishName).take(1), style(initial, accent, FontWeight.SemiBold, family = AppFonts.sans), Modifier.clearAndSetSemantics {})
             }
         }
     }

@@ -49,20 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
@@ -77,12 +69,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.BuildConfig
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.LocalThemeReveal
 import com.satechdev.rafeeqapp.Navigator
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Analytics
-import com.satechdev.rafeeqapp.data.Features
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.ThemeMode
 import com.satechdev.rafeeqapp.data.prayer.PrayerDay
@@ -162,7 +154,7 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("How to use the compass", "کمپاس کیسے استعمال کریں"), Both("Qibla", "قبلہ"), Glyph.KaabaSolid, "compass calibrate calibration figure 8 eight accuracy wrong direction qibla guide help info کمپاس درست سمت قبلہ رہنمائی") { tab(2); showQiblaGuide() },
     AppEntry(Both("Compass style", "کمپاس کا انداز"), Both("Qibla", "قبلہ"), Glyph.KaabaSolid, "compass style look design view saf rows horizon halo dial theme کمپاس انداز منظر صف افق ہالہ") { tab(2); showQiblaStyleSheet() },
     AppEntry(Both("Settings", "ترتیبات"), Both("Tab", "ٹیب"), Glyph.Settings, "settings options preferences ترتیبات") { tab(3) },
-    AppEntry(Both("Insights", "جائزہ"), Both("Home", "ہوم"), Glyph.Insights, "insights stats statistics time spent listening reading azan streak usage pictures shared جائزہ اعداد") { push(Route.Insights) },
+    AppEntry(Both("Insights", "جائزہ"), Both("Home", "ہوم"), Glyph.Insights, "insights stats statistics time spent listening reading azan streak usage pictures shared five weeks stars days active جائزہ اعداد") { push(Route.Insights) },
     // Explore
     AppEntry(Both("Namaz", "نماز"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah salat prayer rakat rakaat نماز") { push(Route.Namaz(0)) },
     AppEntry(Both("Janaza", "جنازہ"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah janaza janazah funeral dua mayyit نماز جنازہ میت") { push(Route.Namaz(1)) },
@@ -170,32 +162,33 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Eid ul-Adha", "عید الاضحیٰ"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah eid ul adha bakra eid qurbani tashreeq نماز عید الاضحی قربانی") { push(Route.Namaz(3)) },
     AppEntry(Both("Complete Namaz Guide", "مکمل نماز گائیڈ"), Both("Namaz", "نماز"), Glyph.MenuBook, "namaz guide how to pray method tashahhud darood sana نماز کا طریقہ") { push(Route.NamazGuide) },
     AppEntry(Both("Wudu", "وضو"), Both("Namaz", "نماز"), Glyph.MenuBook, "wudu wuzu ablution وضو") { push(Route.Wudu) },
-    AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year کیلنڈر ہجری") { push(Route.HijriCalendar) },
+    AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year moon phase chand tonight کیلنڈر ہجری چاند") { push(Route.HijriCalendar) },
     AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 favourite favorite references hadith tirmidhi اسماء الحسنی اللہ پسندیدہ حوالہ") { push(Route.AsmaList) },
     AppEntry(Both("Ayah picture", "آیت کی تصویر"), Both("Explore", "دریافت کریں"), Glyph.PhotoOnRectangle, "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن story status whatsapp instagram post square wide size شیئر اسٹیٹس") { push(Route.AyahPicture()) },
     AppEntry(Both("Ayah picture designs", "آیت کی تصویر کے ڈیزائن"), Both("Explore › Ayah Picture", "دریافت کریں › آیت کی تصویر"), Glyph.Palette, "share ayah design customize style pattern safha jali mehrab zellige sona gold multani kashi ajrak chandni raat night shamsa saada plain dark light surah name calligraphy translation text size شیئر ڈیزائن نقش صفحہ جالی محراب زلیج سونا ملتانی اجرک چاندنی شمسہ سادہ") { push(Route.AyahPicture()) },
     AppEntry(Both("16 Line Quran", "16 سطری قرآن"), Both("Explore", "دریافت کریں"), Glyph.QuranBookSolid, "16 line quran hafizi mushaf page sixteen continue reading last read سطری پڑھنا جاری") { push(Route.SixteenLine) },
-    AppEntry(Both("Prayer Times & More", "نماز کے اوقات اور مزید"), Both("Prayer", "نماز"), Glyph.AccessTime, "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar اوقات") { push(Route.PrayerTimes) },
+    AppEntry(Both("Prayer Times & More", "نماز کے اوقات اور مزید"), Both("Prayer", "نماز"), Glyph.AccessTime, "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar tomorrow yesterday another day sky sun moon اوقات کل") { push(Route.PrayerTimes) },
     // Settings
     AppEntry(Both("Language", "زبان"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Translate, "language english urdu زبان اردو") { showLanguageSheet(scope) },
-    AppEntry(Both("Location", "مقام"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Location, "location city country gps مقام شہر") { showLocationSheet(nav) },
+    AppEntry(Both("Location", "مقام"), Both("Settings", "ترتیبات"), Glyph.Location, "location city country gps مقام شہر") { showLocationSheet(nav) },
     AppEntry(Both("App theme", "ایپ تھیم"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Palette, "theme dark light mode night تھیم") { showThemeSheet(scope, switchTheme) },
     AppEntry(Both("Bottom bar", "نیچے کی پٹی"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Apps, "bottom bar tab bar tabs icons names labels navigation نیچے ٹیب") { showTabBarSheet(scope) },
+    if (!LauncherIcon.OFFERED) null else AppEntry(Both("App icon", "ایپ کا آئیکن"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Apps, "app icon logo launcher change home screen light medium dark calligraphy full moon classic آئیکن لوگو بدلیں ہلکا درمیانہ گہرا خطاطی چاند") { showAppIconSheet(scope) },
     AppEntry(Both("Haptics", "ہیپٹکس"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Vibration, "haptics haptic vibration vibrate feedback tap buzz ہیپٹکس تھرتھراہٹ وائبریشن") { tab(3) },
     AppEntry(Both("Arrange Explore", "دریافت کی ترتیب"), Both("Home › Hold a card, then drag it", "ہوم › کارڈ دبا کر رکھیں، پھر کھینچیں"), Glyph.Apps, "arrange rearrange reorder swap move explore cards customize home layout order ہوم ترتیب دریافت کارڈ") { tab(0) },
     AppEntry(Both("Customize Today", "آج کو ترتیب دیں"), Both("Home › Prayer card", "ہوم › نماز کارڈ"), Glyph.Tune, "customize today times sunrise noon sunset tahajjud suhoor sehri iftar show hide آج طلوع غروب تہجد سحری افطار") { push(Route.CustomizeToday) },
-    AppEntry(Both("Calculation method", "حساب کا طریقہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Clock, "calculation method karachi isna mwl umm al qura حساب") { push(Route.CalculationMethod) },
-    AppEntry(Both("Juristic method", "فقہی طریقہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Layers, "juristic method hanafi shafi asr fiqh فقہی حنفی") { showJuristicSheet(scope) },
-    AppEntry(Both("High latitude rule", "اعلی عرض البلد کا قاعدہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Public, "high latitude rule angle seventh night") { showHighLatitudeSheet(scope) },
-    AppEntry(Both("Hijri correction", "ہجری کورکشن"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Calendar, "hijri correction date adjust moon ہجری") { showHijriCorrectionSheet(scope) },
+    AppEntry(Both("Calculation method", "حساب کا طریقہ"), Both("Settings › Prayer Times", "ترتیبات › نماز کے اوقات"), Glyph.Clock, "calculation method karachi isna mwl umm al qura حساب") { push(Route.CalculationMethod) },
+    AppEntry(Both("Juristic method", "فقہی طریقہ"), Both("Settings › Prayer Times", "ترتیبات › نماز کے اوقات"), Glyph.Layers, "juristic method hanafi shafi asr fiqh فقہی حنفی") { showJuristicSheet(scope) },
+    AppEntry(Both("High latitude rule", "اعلی عرض البلد کا قاعدہ"), Both("Settings › Prayer Times", "ترتیبات › نماز کے اوقات"), Glyph.Public, "high latitude rule angle seventh night") { showHighLatitudeSheet(scope) },
+    AppEntry(Both("Hijri correction", "ہجری کورکشن"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Calendar, "hijri correction date adjust moon ہجری") { showHijriCorrectionSheet(scope) },
     AppEntry(Both("Notification time", "اطلاع کا وقت"), Both("Settings › Notifications", "ترتیبات › اطلاعات"), Glyph.Schedule, "notification time early before minutes reminder timing اطلاع وقت پہلے منٹ") { showNotificationTimingSheet(scope) },
-    AppEntry(Both("Time format", "وقت کا فارمیٹ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Schedule, "time format 12 24 hour clock وقت") { showTimeFormatSheet(scope) },
-    AppEntry(Both("Advanced options", "ایڈوانس آپشنز"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Tune, "advanced options prayer calculation juristic high latitude ایڈوانس") { push(Route.PrayerAdvanced) },
-    AppEntry(Both("Notifications", "اطلاعات"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Notifications, "notification azan adhan alarm reminder sound اذان اطلاع") { push(Route.NotificationSettings) },
+    AppEntry(Both("Time format", "وقت کا فارمیٹ"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Schedule, "time format 12 24 hour clock وقت") { showTimeFormatSheet(scope) },
+    AppEntry(Both("Advanced options", "ایڈوانس آپشنز"), Both("Settings", "ترتیبات"), Glyph.Tune, "advanced options prayer calculation juristic high latitude ایڈوانس") { push(Route.PrayerAdvanced) },
+    AppEntry(Both("Notifications", "اطلاعات"), Both("Settings", "ترتیبات"), Glyph.Notifications, "notification azan adhan alarm reminder sound tone silent next reminder اذان اطلاع آواز") { push(Route.NotificationSettings) },
     AppEntry(Both("Name of the Day", "آج کا نام"), Both("Home", "ہوم"), Glyph.AllahSolid, "name of the day daily allah asma ul husna today روزانہ نام اللہ اسماء الحسنی") { tab(0); NameOfDay.request() },
     AppEntry(Both("Ayah of the Day", "آج کی آیت"), Both("Home", "ہوم"), Glyph.QuranSolid, "daily ayah verse of the day random quote translation روزانہ آیت ترجمہ") { tab(0); DailyAyah.request() },
     AppEntry(Both("Ayah of the Day notification", "آج کی آیت کی اطلاع"), Both("Settings › Notifications", "ترتیبات › اطلاعات"), Glyph.Notifications, "daily ayah notification 9 am morning reminder verse روزانہ آیت اطلاع صبح") { push(Route.NotificationSettings) },
-    AppEntry(Both("Quran view settings", "قرآن کی ترتیبات"), Both("Settings › Qur'an", "ترتیبات › قرآن"), Glyph.FormatSize, "quran settings font size arabic translation transliteration view ayah end mark sign number zoom") { push(Route.QuranSettings) },
+    AppEntry(Both("Quran view settings", "قرآن کی ترتیبات"), Both("Settings › Qur'an", "ترتیبات › قرآن"), Glyph.FormatSize, "quran settings font size arabic translation transliteration view ayah end mark sign number zoom bismillah bismillah style thuluth nastaleeq kashida calligraphy بسم اللہ") { push(Route.QuranSettings) },
     AppEntry(Both("Quran reader (ayah by ayah)", "قرآن ریڈر (آیت بہ آیت)"), Both("Qur'an", "قرآن"), Glyph.QuranSolid, "quran read reader ayah by ayah detail view translation tilawat open surah fatiha قرآن پڑھیں آیت ترجمہ") { push(Route.QuranReader(surah = 1)) },
     AppEntry(Both("Surah list", "سورتوں کی فہرست"), Both("Qur'an", "قرآن"), Glyph.QuranSolid, "quran surah list surahs index chapters all 114 قرآن سورتیں فہرست") { tab(1); QuranTabPage.requested = 0 },
     AppEntry(Both("Open quickly", "جلدی کھولیں"), Both("Qur'an", "قرآن"), Glyph.QuranSolid, "open quickly quick surahs yaseen yasin kahf mulk rahman friday jumma قرآن جلدی یٰس کہف ملک رحمن") { tab(1); QuranTabPage.requested = 0 },
@@ -403,25 +396,24 @@ private fun SearchContent(onClose: () -> Unit) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         // The field.
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).pressable(back, scale = .9f), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.ArrowBack, p.title, 24.dp, Modifier.graphicsLayer { scaleX = if (urdu) -1f else 1f })
-            }
+        Row(Modifier.fillMaxWidth().padding(horizontal = HomeSide, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            HomeButton(Glyph.ArrowBack, tr(R.string.back), mirrored = true, onClick = back)
+            Spacer(Modifier.width(8.dp))
             Row(
-                Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(p.card).padding(start = 16.dp, end = 6.dp),
+                Modifier.weight(1f).height(46.dp).background(homeCardColor, CircleShape).padding(start = 14.dp, end = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AppIcon(Glyph.Search, p.subtitle, 20.dp)
+                AppIcon(Glyph.Search, homeSoft, 20.dp)
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f), contentAlignment = if (urdu) Alignment.CenterEnd else Alignment.CenterStart) {
                     if (query.isEmpty()) {
-                        Txt(if (urdu) "قرآن، سورت، نماز، ترتیبات…" else "Quran, surah, prayer, settings…", style(15.sp, p.subtitle), maxLines = 1)
+                        Txt(if (urdu) "قرآن، سورت، نماز، ترتیبات…" else "Quran, surah, prayer, settings…", homeStyle(17, 19, homeSoft), maxLines = 1)
                     }
                     BasicTextField(
                         query,
                         { query = it },
                         Modifier.fillMaxWidth().focusRequester(focus),
-                        textStyle = style(16.sp, p.title).copy(textDirection = TextDirection.Content),
+                        textStyle = homeStyle(17, 19, homeInk).copy(textDirection = TextDirection.Content),
                         singleLine = true,
                         cursorBrush = SolidColor(p.accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -439,8 +431,8 @@ private fun SearchContent(onClose: () -> Unit) {
         LazyColumn(
             Modifier.fillMaxSize().widthIn(max = 760.dp).align(Alignment.CenterHorizontally),
             state = list,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(start = HomeSide, end = HomeSide, top = 4.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (query.isBlank()) {
                 item(key = "try") {
@@ -635,7 +627,7 @@ private fun quranNumberSections(query: QuranNumberQuery, quran: QuranText): List
 
 @Composable
 private fun Card(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth().pressable(onClick, scale = .98f).clip(RoundedCornerShape(14.dp)).background(palette.card).padding(14.dp)) { content() }
+    Box(Modifier.fillMaxWidth().pressable(onClick, scale = .98f).background(homeCardColor, RoundedCornerShape(HomeCorner)).padding(horizontal = 16.dp, vertical = 11.dp)) { content() }
 }
 
 @Composable
@@ -643,11 +635,11 @@ private fun IconRow(icon: Glyph, title: String, subtitle: String?, trailing: Str
     val p = palette
     Card(onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(p.accent.copy(alpha = .1f)), contentAlignment = Alignment.Center) { AppIcon(icon, p.accent, 22.dp) }
-            Spacer(Modifier.width(12.dp))
+            Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) { AppIcon(icon, p.accent, 22.dp) }
+            Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
-                Txt(title, style(15.sp, p.title, FontWeight.SemiBold), maxLines = 1)
-                if (!subtitle.isNullOrEmpty()) Txt(subtitle, style(13.sp, p.subtitle), maxLines = 1)
+                Txt(title, homeStyle(17, 19, homeInk, FontWeight.Medium), maxLines = 1)
+                if (!subtitle.isNullOrEmpty()) Txt(subtitle, homeStyle(14, 15, homeSoft), maxLines = 1)
             }
             if (trailing != null) {
                 Spacer(Modifier.width(8.dp))

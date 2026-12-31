@@ -83,7 +83,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.tr
@@ -98,9 +100,12 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.satechdev.rafeeqapp.ui.CalligraphyMark
 
-/** The welcome page's three designs. People see the marquee; the Developer screen can show the other two at any time. */
+/** The welcome page's designs. People see the jali; the Developer screen can show the others at any time. */
 enum class WelcomeDesign(val title: String) {
+    /** The app's name in calligraphy on a dark green wall, under the light of a carved screen. */
+    Jali("Jali"),
     /** The icon and title, then a card at a time of what the app does, moving on by itself. */
     Carousel("Carousel"),
     /** The icon in the middle of a slow ring of what the app does, one picked out at a time. */
@@ -115,7 +120,7 @@ enum class WelcomeDesign(val title: String) {
         var chosen by mutableStateOf<WelcomeDesign?>(null)
             private set
 
-        val current: WelcomeDesign get() = chosen ?: entries.firstOrNull { it.stored == Settings.string(KEY) } ?: Marquee
+        val current: WelcomeDesign get() = chosen ?: entries.firstOrNull { it.stored == Settings.string(KEY) } ?: Jali
 
         fun choose(design: WelcomeDesign) {
             chosen = design
@@ -165,12 +170,14 @@ internal fun OnboardingWelcome(current: Boolean) {
         }
     }
     val design = WelcomeDesign.current
+    if (design == WelcomeDesign.Jali) return JaliWelcome(shown)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when (design) {
+                WelcomeDesign.Jali -> {}
                 WelcomeDesign.Carousel -> {
                     Spacer(Modifier.height(48.dp))
                     WelcomeIcon(shown)
@@ -198,6 +205,25 @@ internal fun OnboardingWelcome(current: Boolean) {
     }
 }
 
+/** The name in gold and a line on the app, over the wall that the screen draws behind its steps. */
+@Composable
+private fun JaliWelcome(shown: Boolean) {
+    val cream = Color(0xFFFFF3D6)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(96.dp))
+        CalligraphyMark(Color(0xFFF1D9A2), Modifier.rise(shown, 0).size(230.dp, 170.dp))
+        Spacer(Modifier.height(64.dp))
+        Txt(tr(R.string.onboardingWelcomeShort), homeStyle(17, 20, cream.copy(alpha = .8f), FontWeight.Medium), Modifier.rise(shown, 250))
+        Spacer(Modifier.height(6.dp))
+        Txt(tr(R.string.onboardingStoreName), homeStyle(30, 32, cream, FontWeight.Bold).copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth().rise(shown, 330))
+        Spacer(Modifier.height(10.dp))
+        Txt(
+            tr(R.string.onboardingWelcomeDescription), homeStyle(17, 19, cream.copy(alpha = .8f)).copy(lineHeight = 1.5.em, textAlign = TextAlign.Center),
+            Modifier.fillMaxWidth().widthIn(max = 460.dp).rise(shown, 410),
+        )
+    }
+}
+
 /** The app icon as the welcome's centrepiece: it springs up, with a soft glow of the accent breathing slowly behind it. */
 @Composable
 private fun WelcomeIcon(shown: Boolean, size: Dp = 108.dp) {
@@ -215,7 +241,7 @@ private fun WelcomeIcon(shown: Boolean, size: Dp = 108.dp) {
             drawCircle(Brush.radialGradient(listOf(p.accent.copy(alpha = .4f), p.accent.copy(alpha = 0f)), center, this.size.minDimension / 2))
         }
         Image(
-            painterResource(appLogo(p.dark)), null,
+            painterResource(LauncherIcon.current.picture), null,
             Modifier.size(size)
                 .graphicsLayer { val k = if (still) 1f else .6f + .4f * pop; scaleX = k; scaleY = k; alpha = pop.coerceIn(0f, 1f) }
                 .shadow(14.dp, RoundedCornerShape(corner))

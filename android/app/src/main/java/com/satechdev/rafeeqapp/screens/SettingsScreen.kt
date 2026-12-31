@@ -6,11 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.animation.togetherWith
-import androidx.compose.ui.focus.focusRequester
 import com.satechdev.rafeeqapp.data.prayer.DayTime
 
-import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.HomeLayout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.ui.AppFonts
@@ -62,6 +58,34 @@ import com.satechdev.rafeeqapp.data.ThemeMode
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.palette
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import com.satechdev.rafeeqapp.data.Haptics
+import com.satechdev.rafeeqapp.data.LauncherIcon
+import com.satechdev.rafeeqapp.data.prayer.NotifKey
+import java.time.LocalDate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.satechdev.rafeeqapp.ui.hijriShort
+import com.satechdev.rafeeqapp.ui.localNumber
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.layout.ContentScale
 
 /** Where Settings and search send people. */
 object Links {
@@ -81,125 +105,150 @@ object Links {
     val FEEDBACK_EMAILS = if (BuildConfig.QURAN) listOf("infoBvoir@gmail.com", SUPPORT_EMAIL) else listOf(SUPPORT_EMAIL)
 }
 
-private class Row(val icon: Glyph, val title: String, val subtitle: String?, @DrawableRes val mark: Int? = null, val markColors: Boolean = false, val markTint: Color? = null, val switch: Boolean? = null, val onClick: () -> Unit)
+private class Row(val key: String, val icon: Glyph, val title: String, val value: String? = null, @DrawableRes val mark: Int? = null, val markColors: Boolean = false, val markTint: Color? = null, val switch: Boolean? = null, val onClick: () -> Unit)
 
-/** The Settings tab, laid out as lib/ui/app_home/home/settings_screen.dart. */
+/**
+ * The Settings tab: the four things changed most as coloured cards (the prayer times, their
+ * notifications, reading the Qur'an and the location), then the rest in white lists, each row
+ * with what is chosen now.
+ */
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val switchTheme = LocalThemeReveal.current
+    val today = LocalDate.now()
 
-    val sections = listOf(
-        tr(R.string.general) to listOf(
-            Row(Glyph.Translate, tr(R.string.language), languageLabel(Settings.language)) { Analytics.event("settings_language_screen_opened"); showLanguageSheet(scope) },
-            Row(Glyph.Explore, tr(R.string.location), locationLabel()) { Analytics.event("settings_location_screen_opened"); showLocationSheet(nav) },
-            Row(Glyph.Palette, tr(R.string.appTheme), themeLabel(Settings.themeMode)) { Analytics.event("settings_theme_screen_opened"); showThemeSheet(scope, switchTheme) },
-            Row(Glyph.Apps, tr(R.string.tabBarStyle), tr(if (HomeLayout.tabIconsOnly) R.string.tabBarIconsOnly else R.string.tabBarLabels)) { showTabBarSheet(scope) },
-            Row(Glyph.Vibration, tr(R.string.haptics), tr(R.string.hapticsSubtitle), switch = com.satechdev.rafeeqapp.data.Haptics.on) {
-                com.satechdev.rafeeqapp.data.Haptics.set(!com.satechdev.rafeeqapp.data.Haptics.on)
-            },
-        ),
-        tr(R.string.settingsSectionPrayer) to listOf(
-            Row(Glyph.Calendar, tr(R.string.hijriCorrection), tr(Settings.hijriCorrection.label)) { Analytics.event("settings_hijri_correction_screen_opened"); showHijriCorrectionSheet(scope) },
-            Row(Glyph.Schedule, tr(R.string.timeFormat), tr(Settings.timeFormat.label)) { showTimeFormatSheet(scope) },
-            Row(Glyph.Notifications, tr(R.string.notification), tr(R.string.settingsNotificationSubtitle)) { nav.push(Route.NotificationSettings) },
-            Row(Glyph.Tune, tr(R.string.advancedOptions), tr(R.string.advancedOptionsSubtitle)) { nav.push(Route.PrayerAdvanced) },
-        ),
-        tr(R.string.settingsSectionSupport) to listOf(
-            Row(Glyph.ChatBubble, tr(R.string.feedback), tr(R.string.feedbackRowSubtitle)) { Analytics.event("settings_feedback_tapped"); nav.push(Route.Feedback) },
-            Row(Glyph.StarBorder, tr(R.string.rateThisApp), tr(R.string.rateThisAppSubtitle)) { Analytics.event("settings_rate_app_tapped"); context.open(Links.PLAY_STORE) },
-            Row(Glyph.Share, tr(R.string.shareThisApp), tr(R.string.shareThisAppSubtitle)) { Analytics.event("settings_share_app_tapped"); context.shareText(Links.DOWNLOAD) },
-            Row(Glyph.Code, tr(R.string.contribute), tr(R.string.contributeSubtitle), mark = R.drawable.brand_github) { context.open(Links.REPOSITORY) },
-        ).filter { !BuildConfig.QURAN || it.mark != R.drawable.brand_github },
-        tr(R.string.settingsSectionAppInfo) to listOf(
-            Row(Glyph.PrivacyTip, tr(R.string.privacyPolicy), tr(R.string.privacyPolicySubtitle)) { Analytics.event("settings_privacy_opened"); context.open(Links.PRIVACY) },
-            Row(Glyph.Gavel, tr(R.string.termsAndConditions), tr(R.string.termsAndConditionsSubtitle)) { Analytics.event("settings_terms_opened"); context.open(Links.TERMS) },
-            Row(Glyph.Description, tr(R.string.licenses), tr(R.string.licensesSubtitle)) { nav.push(Route.Licences) },
-            // The maker's website: Sazen's for Rafeeq, bVoir's (its V in its own blues) for the Quran app.
-            Row(Glyph.Public, tr(R.string.website), tr(R.string.websiteSubtitle), mark = if (BuildConfig.QURAN) R.drawable.brand_bvoir else R.drawable.brand_sazen, markColors = BuildConfig.QURAN, markTint = if (palette.dark) Color.White else Color.Black) { Analytics.event("settings_website_opened"); context.open(MAKER_WEBSITE) },
-            Row(Glyph.Tag, tr(R.string.version), "${tr(R.string.versionSubtitle)}  •  ${BuildConfig.VERSION_NAME}") { nav.push(Route.Version) },
-        ),
+    val general = listOf(
+        Row("language", Glyph.Translate, tr(R.string.language), languageLabel(Settings.language)) { Analytics.event("settings_language_screen_opened"); showLanguageSheet(scope) },
+        Row("theme", Glyph.Palette, tr(R.string.appTheme), themeLabel(Settings.themeMode)) { Analytics.event("settings_theme_screen_opened"); showThemeSheet(scope, switchTheme) },
+        Row("time", Glyph.Schedule, tr(R.string.timeFormat), tr(Settings.timeFormat.label)) { showTimeFormatSheet(scope) },
+        Row("hijri", Glyph.Calendar, tr(R.string.hijriCorrection), hijriShort(Settings.hijriCorrection.hijri(today))) { Analytics.event("settings_hijri_correction_screen_opened"); showHijriCorrectionSheet(scope) },
+        Row("bar", Glyph.Apps, tr(R.string.tabBarStyle), tr(if (HomeLayout.tabIconsOnly) R.string.tabBarIconsOnly else R.string.tabBarLabels)) { showTabBarSheet(scope) },
+        Row("icon", Glyph.Apps, tr(R.string.appIcon), tr(LauncherIcon.current.title), mark = LauncherIcon.current.picture, markColors = true) { Analytics.event("settings_app_icon_opened"); showAppIconSheet(scope) },
+        Row("haptics", Glyph.Vibration, tr(R.string.haptics), switch = Haptics.on) { Haptics.set(!Haptics.on) },
+    ).filter { LauncherIcon.OFFERED || it.key != "icon" }
+    val support = listOf(
+        Row("feedback", Glyph.ChatBubble, tr(R.string.feedback)) { Analytics.event("settings_feedback_tapped"); nav.push(Route.Feedback) },
+        Row("rate", Glyph.StarBorder, tr(R.string.rateThisApp)) { Analytics.event("settings_rate_app_tapped"); context.open(Links.PLAY_STORE) },
+        Row("share", Glyph.Share, tr(R.string.shareThisApp)) { Analytics.event("settings_share_app_tapped"); context.shareText(Links.DOWNLOAD) },
+        Row("contribute", Glyph.Code, tr(R.string.contribute), mark = R.drawable.brand_github) { context.open(Links.REPOSITORY) },
+    ).filter { !BuildConfig.QURAN || it.key != "contribute" }
+    val about = listOf(
+        Row("privacy", Glyph.PrivacyTip, tr(R.string.privacyPolicy)) { Analytics.event("settings_privacy_opened"); context.open(Links.PRIVACY) },
+        Row("terms", Glyph.Gavel, tr(R.string.termsAndConditions)) { Analytics.event("settings_terms_opened"); context.open(Links.TERMS) },
+        Row("licences", Glyph.Description, tr(R.string.licenses)) { nav.push(Route.Licences) },
+        // The maker's website: Sazen's for Rafeeq, bVoir's (its V in its own blues) for the Quran app.
+        Row("website", Glyph.Public, tr(R.string.website), mark = if (BuildConfig.QURAN) R.drawable.brand_bvoir else R.drawable.brand_sazen, markColors = BuildConfig.QURAN, markTint = if (palette.dark) Color.White else Color.Black) { Analytics.event("settings_website_opened"); context.open(MAKER_WEBSITE) },
+        Row("version", Glyph.Tag, tr(R.string.version), BuildConfig.VERSION_NAME) { nav.push(Route.Version) },
     )
 
     // The tab's own search, over the settings only, as the Qur'an tab's.
-    var searching by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    val search = androidx.compose.foundation.text.input.rememberTextFieldState()
-    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val search = rememberTextFieldState()
+    val keyboard = LocalSoftwareKeyboardController.current
     fun closeSearch() { keyboard?.hide(); searching = false; search.clearText() }
-    androidx.activity.compose.BackHandler(searching) { closeSearch() }
-    val p = palette
-    Column(Modifier.fillMaxSize().background(palette.background)) {
-        Column(Modifier.fillMaxWidth().background(p.background).statusBarsPadding()) {
-            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                BackArrow { if (searching) closeSearch() else onBack() }
-                androidx.compose.animation.AnimatedContent(
-                    searching,
-                    Modifier.weight(1f),
-                    transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(150)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(150)) },
-                    label = "title",
-                ) { on ->
-                    if (on) {
-                        val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-                        androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
-                        androidx.compose.foundation.text.BasicTextField(
-                            search,
-                            Modifier.fillMaxWidth().focusRequester(focus),
-                            textStyle = style(16.sp, p.title, FontWeight.Medium),
-                            lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
-                            cursorBrush = androidx.compose.ui.graphics.SolidColor(p.accent),
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
-                            decorator = { field ->
-                                Box(Modifier.padding(vertical = 10.dp)) {
-                                    if (search.text.isEmpty()) Txt(tr(R.string.settingsSearchHint), style(15.sp, p.subtitle), maxLines = 1)
-                                    field()
-                                }
-                            },
-                        )
-                    } else {
-                        Txt(tr(R.string.settings), style(18.sp, p.title, FontWeight.SemiBold), maxLines = 1)
-                    }
-                }
-                // Debug builds only, as Flutter's kDebugMode action.
-                if (BuildConfig.DEBUG && !searching) {
-                    Box(Modifier.size(48.dp).pressable({ nav.push(Route.DeveloperPanel) }, scale = .85f), contentAlignment = Alignment.Center) {
-                        AppIcon(Glyph.DeveloperMode, palette.title, 24.dp)
-                    }
-                }
-                Box(Modifier.size(48.dp).pressable({ if (searching) closeSearch() else searching = true }, scale = .9f), contentAlignment = Alignment.Center) {
-                    AppIcon(if (searching) Glyph.Close else Glyph.Search, p.title, 23.dp)
-                }
-                Spacer(Modifier.width(2.dp))
-            }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
-        }
+    BackHandler { if (searching) closeSearch() else onBack() }
+
+    Column(Modifier.fillMaxSize().background(homePage).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        TabHeader(
+            tr(R.string.settings), tr(R.string.settingsSearchHint), searching, search,
+            // Debug builds only, as Flutter's kDebugMode action.
+            actions = { if (BuildConfig.DEBUG) HomeButton(Glyph.DeveloperMode, "Developer") { nav.push(Route.DeveloperPanel) } },
+        ) { if (searching) closeSearch() else searching = true }
         if (searching && search.text.isNotBlank()) {
             SettingsSearchResults(search.text.toString()) { keyboard?.hide() }
             return@Column
         }
         CenteredList(bottom = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp) {
-            sections.forEachIndexed { index, (title, rows) ->
-                item(key = "title-$index") {
-                    if (index > 0) Spacer(Modifier.height(24.dp))
-                    SectionTitle(title)
-                    Spacer(Modifier.height(12.dp))
-                }
-                rows.forEachIndexed { rowIndex, row ->
-                    item(key = "$index-$rowIndex") {
-                        if (rowIndex > 0) Spacer(Modifier.height(8.dp))
-                        SettingsCard(row.icon, row.title, row.subtitle, switch = row.switch, mark = row.mark, markColors = row.markColors, markTint = row.markTint, onClick = row.onClick)
-                    }
+            item(key = "cards") { SettingCards() }
+            fun list(key: String, rows: List<Row>) = whiteList(key) {
+                rows.forEach { r ->
+                    row(r.key) { SettingsCard(r.icon, r.title, value = r.value, switch = r.switch, mark = r.mark, markColors = r.markColors, markTint = r.markTint, onClick = r.onClick) }
                 }
             }
-            if (!BuildConfig.QURAN) item(key = "more-apps") {
-                Spacer(Modifier.height(24.dp))
-                SectionTitle(tr(R.string.moreFromSazen))
-                Spacer(Modifier.height(12.dp))
-                MoreApps()
+            listTitle("general-title") { tr(R.string.general) }
+            list("general", general)
+            listTitle("support-title") { tr(R.string.settingsSectionSupport) }
+            list("support", support)
+            listTitle("about-title") { tr(R.string.settingsSectionAppInfo) }
+            list("about", about)
+            if (!BuildConfig.QURAN) {
+                listTitle("more-title") { tr(R.string.moreFromSazen) }
+                item(key = "more-apps") { MoreApps() }
             }
         }
     }
+}
+
+/** The four cards at the top of Settings, each in its own colour with its picture, and what is chosen now under its name. */
+@Composable
+private fun SettingCards() {
+    val nav = LocalNavigator.current
+    val on = NotifKey.entries.count(Settings.notifications::isEnabled)
+    val reciter = QuranAudio.selectedReciter
+    // The method's own place, without its university: "Karachi · Hanafi".
+    val method = tr(Settings.calcMethod.label).substringAfterLast(", ").substringAfterLast("، ")
+    Column(verticalArrangement = Arrangement.spacedBy(HomeGap)) {
+        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
+            PictureCard(tr(R.string.prayerTimes), "$method · ${tr(Settings.asrMethod.label)}", PictureCardArt.Mosque, Modifier.weight(1f)) { nav.push(Route.PrayerAdvanced) }
+            PictureCard(tr(R.string.notification), tr(R.string.settingsNotificationsOn, localNumber(on)), PictureCardArt.Bell, Modifier.weight(1f)) { nav.push(Route.NotificationSettings) }
+        }
+        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
+            PictureCard(tr(R.string.settingsQuranReading), if (Settings.language.rtl) reciter.nativeName else reciter.englishName, PictureCardArt.Quran, Modifier.weight(1f)) { nav.push(Route.QuranSettings) }
+            PictureCard(tr(R.string.location), locationLabel(), PictureCardArt.Place, Modifier.weight(1f)) { Analytics.event("settings_location_screen_opened"); showLocationSheet(nav) }
+        }
+    }
+}
+
+/** What stands in a [PictureCard]'s corner, one of Explore's pictures (placed as it is there) or a large glyph, and the card's colour. */
+internal enum class PictureCardArt(@DrawableRes val image: Int?, val glyph: Glyph?, val light: Color, val deep: Color, val end: Int = 0, val mirrored: Int = 0, val bottom: Int = 0) {
+    Mosque(R.drawable.explore_mosque, null, Color(0xFFFDE3CC), Color(0xFFE0823A), -16, -50, -16),
+    Bell(null, Glyph.BellFill, Color(0xFFF9DEDB), Color(0xFFB5433C)),
+    Quran(R.drawable.explore_quran, null, Color(0xFFFFEFC9), Color(0xFFC8952B), -24, -29, -36),
+    Place(null, Glyph.LocationOn, Color(0xFFD8EFF3), Color(0xFF1D7F93)),
+    Rug(R.drawable.explore_rug, null, Color(0xFFF9DEDB), Color(0xFFB5433C), -10, -10, -34),
+    Water(null, null, Color(0xFFD8EFF3), Color(0xFF1D7F93)),
+}
+
+/** A card in its own colour, white fading into it as Explore's do, with a name, a line under it and a picture leaving its corner. */
+@Composable
+internal fun PictureCard(title: String, subtitle: String, art: PictureCardArt, modifier: Modifier = Modifier, height: Dp = 116.dp, onClick: () -> Unit) {
+    val rtl = Settings.language.rtl
+    val tint = if (palette.dark) lerp(art.deep, Color.Black, .45f) else art.light
+    val grown = height * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+    Box(
+        modifier.height(grown).pressable(onClick, scale = .96f).clip(RoundedCornerShape(HomeCorner)).background(homeCardColor)
+            .drawBehind { drawRect(Brush.verticalGradient(.3f to tint.copy(alpha = 0f), 1f to tint)) },
+    ) {
+        Box(Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true)) {
+            when {
+                art.image != null -> androidx.compose.foundation.Image(painterResource(art.image), null, Modifier.offset(x = -(if (rtl) art.mirrored else art.end).dp, y = -art.bottom.dp))
+                art.glyph != null -> AppIcon(art.glyph, art.deep, 74.dp, Modifier.offset(x = (-6).dp, y = 14.dp).rotate(if (art == PictureCardArt.Bell) (if (rtl) 10f else -10f) else 0f))
+                else -> Drops(Modifier.offset(y = 8.dp).size(92.dp, 78.dp))
+            }
+        }
+        Column(Modifier.padding(start = 16.dp, top = 13.dp, end = 12.dp)) {
+            Txt(title, homeStyle(16, 19, homeInk, FontWeight.SemiBold), maxLines = 1, autoSize = true)
+            Spacer(Modifier.height(1.dp))
+            Txt(subtitle, homeStyle(14, 15, homeSoft).forWords(subtitle), Modifier.fillMaxWidth(), maxLines = 1, autoSize = true)
+        }
+    }
+}
+
+/** Three drops of water, for wudu. */
+@Composable
+private fun Drops(modifier: Modifier) = Canvas(modifier) {
+    val u = 1.dp.toPx()
+    drop(center + Offset(-4f, 4f) * u, 1.5f * u, Color(0xFF1D7F93))
+    drop(center + Offset(26f, 14f) * u, .8f * u, Color(0xFF5DB4C6))
+    drop(center + Offset(-32f, 18f) * u, .6f * u, Color(0xFF8FD0DD))
+}
+
+/** A drop of water about [at], 46 high at a [scale] of 1. */
+internal fun DrawScope.drop(at: Offset, scale: Float, color: Color) = withTransform({ translate(at.x, at.y); scale(scale, scale, Offset.Zero) }) {
+    drawPath(Path().apply { moveTo(0f, -22f); cubicTo(9f, -8f, 15f, 0f, 15f, 9f); cubicTo(15f, 17.3f, 8.3f, 24f, 0f, 24f); cubicTo(-8.3f, 24f, -15f, 17.3f, -15f, 9f); cubicTo(-15f, 0f, -9f, -8f, 0f, -22f); close() }, color)
 }
 
 /**
@@ -212,12 +261,12 @@ private fun MoreApps() {
     val p = palette
     val rtl = Settings.language.rtl
     val error = tr(R.string.aboutLinkOpenError)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card)) {
+    Column(Modifier.homeCard()) {
         otherApps.forEachIndexed { i, app ->
-            if (i > 0) Box(Modifier.padding(start = 76.dp, end = 12.dp).fillMaxWidth().height(1.dp).background(p.divider))
+            if (i > 0) Box(Modifier.padding(start = 78.dp).fillMaxWidth().height(1.dp).background(homeLine))
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxWidth().pressable({ Analytics.event("other_app_opened", "app" to app.pkg); context.openLink(app.playUrl, error) })
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 androidx.compose.foundation.Image(
@@ -226,12 +275,12 @@ private fun MoreApps() {
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Txt(app.name, style(15.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), maxLines = 1)
-                    Spacer(Modifier.height(3.dp))
-                    Txt(if (rtl) app.taglineUr else app.tagline, style(13.sp, p.subtitle, lineHeight = if (rtl) 1.6f else 1.3f), maxLines = 2)
+                    Txt(app.name, style(16.sp, homeInk, FontWeight.Medium, family = AppFonts.sans), maxLines = 1)
+                    Spacer(Modifier.height(2.dp))
+                    Txt(if (rtl) app.taglineUr else app.tagline, homeStyle(14, 15, homeSoft), maxLines = 2)
                 }
                 Spacer(Modifier.width(8.dp))
-                AppIcon(Glyph.ChevronRight, p.subtitle, 20.dp, Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
+                RowChevron()
             }
         }
     }
@@ -243,23 +292,21 @@ fun PrayerAdvancedScreen() {
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
     PushedScreen(tr(R.string.advancedOptions)) {
-        item { SettingsCard(Glyph.Clock, tr(R.string.calculationMethod), tr(Settings.calcMethod.label)) { Analytics.event("settings_calculation_screen_opened"); nav.push(Route.CalculationMethod) } }
-        item { SettingsCard(Glyph.Layers, tr(R.string.juristicMethod), tr(Settings.asrMethod.label)) { Analytics.event("settings_juristic_screen_opened"); showJuristicSheet(scope) } }
-        item { SettingsCard(Glyph.Public, tr(R.string.highLatitudeRule), tr(Settings.highLatitude.label)) { Analytics.event("settings_high_latitude_screen_opened"); showHighLatitudeSheet(scope) } }
+        whiteList("methods") {
+            row("calculation") { SettingsCard(Glyph.Clock, tr(R.string.calculationMethod), tr(Settings.calcMethod.label)) { Analytics.event("settings_calculation_screen_opened"); nav.push(Route.CalculationMethod) } }
+            row("juristic") { SettingsCard(Glyph.Layers, tr(R.string.juristicMethod), tr(Settings.asrMethod.label)) { Analytics.event("settings_juristic_screen_opened"); showJuristicSheet(scope) } }
+            row("latitude") { SettingsCard(Glyph.Public, tr(R.string.highLatitudeRule), tr(Settings.highLatitude.label)) { Analytics.event("settings_high_latitude_screen_opened"); showHighLatitudeSheet(scope) } }
+        }
     }
 }
 
 /** A note on why a choice can't be changed, an info mark beside it. */
 @Composable
 fun LockedNote(text: String) {
-    val p = palette
-    androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.accent.copy(alpha = .08f)).padding(12.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        AppIcon(Glyph.InfoCircle, p.accent, 18.dp)
-        Spacer(Modifier.width(10.dp))
-        Txt(text, style(13.sp, p.subtitle, lineHeight = 1.4f), Modifier.weight(1f))
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 9.dp, end = 16.dp), verticalAlignment = Alignment.Top) {
+        AppIcon(Glyph.InfoCircle, palette.accent, 17.dp, Modifier.padding(top = 1.dp))
+        Spacer(Modifier.width(8.dp))
+        Txt(text, homeStyle(14, 16, homeSoft), Modifier.weight(1f))
     }
 }
 
@@ -271,24 +318,20 @@ fun LockedNote(text: String) {
 @Composable
 fun CustomizeTodayScreen() {
     PushedScreen(tr(R.string.customizeToday)) {
+        listTitle("prayers-title") { tr(R.string.customizeTodayPrayers) }
+        whiteList("prayer") {
+            DayTime.entries.filter { it.isPrayer }.forEach { time ->
+                row(time.id) { SettingsCard(time.icon, tr(time.label()), switch = true, locked = true) }
+            }
+        }
         item(key = "note") { LockedNote(tr(R.string.customizeTodayPrayersNote)) }
-        item(key = "prayers-title") {
-            Spacer(Modifier.height(16.dp))
-            SectionTitle(tr(R.string.customizeTodayPrayers))
-            Spacer(Modifier.height(4.dp))
-        }
-        DayTime.entries.filter { it.isPrayer }.forEach { time ->
-            item(key = "prayer-${time.id}") { SettingsCard(time.icon, tr(time.label()), switch = true, locked = true) }
-        }
-        item(key = "more-title") {
-            Spacer(Modifier.height(16.dp))
-            SectionTitle(tr(R.string.customizeTodayMore))
-            Spacer(Modifier.height(4.dp))
-        }
-        DayTime.entries.filter { !it.isPrayer }.forEach { time ->
-            item(key = "more-${time.id}") {
-                val on = HomeLayout.showsOnToday(time)
-                SettingsCard(time.icon, tr(time.label()), time.subtitle?.let { tr(it) }, switch = on) { HomeLayout.setOnToday(time, !on) }
+        listTitle("more-title") { tr(R.string.customizeTodayMore) }
+        whiteList("more") {
+            DayTime.entries.filter { !it.isPrayer }.forEach { time ->
+                row(time.id) {
+                    val on = HomeLayout.showsOnToday(time)
+                    SettingsCard(time.icon, tr(time.label()), time.subtitle?.let { tr(it) }, switch = on) { HomeLayout.setOnToday(time, !on) }
+                }
             }
         }
     }

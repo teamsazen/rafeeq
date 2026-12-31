@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
-import com.satechdev.rafeeqapp.screens.HomeIntro
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -45,7 +44,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.runtime.saveable.rememberSaveable
 import com.satechdev.rafeeqapp.screens.SearchOverlay
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -80,7 +78,6 @@ import com.satechdev.rafeeqapp.data.prayer.NotifKey
 import com.satechdev.rafeeqapp.screens.AppShell
 import com.satechdev.rafeeqapp.screens.NotificationEditorScreen
 import com.satechdev.rafeeqapp.screens.NotificationSettingsScreen
-import com.satechdev.rafeeqapp.screens.NotificationSoundScreen
 import com.satechdev.rafeeqapp.screens.PrayerTimesScreen
 import com.satechdev.rafeeqapp.screens.QuranAyahPickerScreen
 import com.satechdev.rafeeqapp.screens.QuranSettingsScreen
@@ -131,6 +128,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.hypot
 import kotlin.math.max
+import androidx.compose.runtime.DisposableEffect
 
 // ---------- Routes ----------
 
@@ -181,7 +179,6 @@ sealed interface Route {
     data object PrayerTimes : Route { override val key = "prayer-times" }
     data object NotificationSettings : Route { override val key = "notification-settings" }
     data class NotificationEditor(val notifKey: NotifKey) : Route { override val key = "notification-${notifKey.stored}" }
-    data class NotificationSound(val notifKey: NotifKey) : Route { override val key = "notification-sound-${notifKey.stored}" }
 
     /** A screen that is still Flutter only; it arrives in a later phase. */
 }
@@ -269,9 +266,21 @@ object Toast {
     fun clear() { message = null }
 }
 
+/** Set while a screen that is dark in both themes, such as the welcome, is under the bars. */
+private var darkUnderBars by mutableStateOf(false)
+
+@Composable
+fun StatusBarOnDark(on: Boolean) {
+    DisposableEffect(on) {
+        darkUnderBars = on
+        onDispose { darkUnderBars = false }
+    }
+}
+
 /** Status and navigation bar icons that read on the current theme. */
 @Composable
-private fun SystemBarIcons(dark: Boolean) {
+private fun SystemBarIcons(theme: Boolean) {
+    val dark = theme || darkUnderBars
     val view = LocalView.current
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
@@ -422,7 +431,6 @@ fun AppRoot() {
                                         Route.PrayerTimes -> PrayerTimesScreen()
                                         Route.NotificationSettings -> NotificationSettingsScreen()
                                         is Route.NotificationEditor -> NotificationEditorScreen(route.notifKey)
-                                        is Route.NotificationSound -> NotificationSoundScreen(route.notifKey)
                                     }
                                 }
                             }

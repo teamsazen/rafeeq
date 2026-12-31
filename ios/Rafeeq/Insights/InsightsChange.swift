@@ -4,11 +4,15 @@ import SwiftUI
 struct InsightsChange: View {
     let now: Int
     let before: Int
+    /// On the lattice's dark green.
+    var onDark = false
+    @Environment(\.palette) private var p
 
     var body: some View {
         let difference = now - before
         let symbol = difference > 0 ? "arrow.up.right" : difference < 0 ? "arrow.down.right" : "equal"
-        let tint: Color = difference > 0 ? .green : difference < 0 ? .orange : .secondary
+        let dark = onDark || p.dark
+        let tint: Color = difference > 0 ? Color(hex: dark ? 0x7ED99A : 0x1F8A4C) : difference < 0 ? Color(hex: dark ? 0xFFB36B : 0xC25E00) : onDark ? HomeStyle.cream : .secondary
         Label {
             Text(difference == 0 ? tr("insightsSame") : durationText(abs(difference)))
                 .monospacedDigit()

@@ -1,7 +1,7 @@
 import RafeeqCore
 import SwiftUI
 
-/// A coming day: its icon and name, its Hijri and Gregorian dates, and how soon (the soonest
+/// A coming day: its icon on its colour and its name, its Hijri and Gregorian dates, and how soon (the soonest
 /// in the app's colour). A tap turns the calendar to it.
 struct CalendarUpcomingRow: View {
     let day: UpcomingDay
@@ -18,32 +18,38 @@ struct CalendarUpcomingRow: View {
         }
         let calendar = Calendar(identifier: .gregorian)
         let date = calendar.date(from: DateComponents(year: day.date.year, month: day.date.month, day: day.date.day)) ?? Date()
-        let gregorian = date.formatted(Date.FormatStyle(locale: Locale(identifier: language.code), calendar: calendar).weekday(.abbreviated).day().month(.abbreviated).year())
+        let gregorian = date.formatted(Date.FormatStyle(locale: Locale(identifier: language.code), calendar: calendar).weekday(.abbreviated).day().month(.wide))
         Button(action: action) {
-            HStack(spacing: 12) {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(tr(day.kind.title))
-                            .settingsFont(.body)
-                            .foregroundStyle(Color.primary)
-                        Text("\(localNumber(day.day)) \(hijriMonth(day.month.month)) \(localNumber(day.month.year)) · \(gregorian)")
-                            .settingsFont(.footnote)
-                            .foregroundStyle(Color.secondary)
-                    }
-                } icon: {
-                    Icon(day.kind.icon, p.accent, 20)
+            HStack(spacing: 14) {
+                Icon(day.kind.icon, day.kind.art.ink(p.dark), 22)
+                    .frame(width: 42, height: 42)
+                    .background(p.dark ? Color(hex: day.kind.art.deep).mix(.black, 0.5) : Color(hex: day.kind.art.light), in: .rect(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(tr(day.kind.title))
+                        .homeFont(17, urdu: 19, .semibold, relativeTo: .body)
+                        .foregroundStyle(Color.primary)
+                    Text(verbatim: "\(localNumber(day.day)) \(hijriMonth(day.month.month)) · \(gregorian)")
+                        .homeFont(14, urdu: 15, relativeTo: .footnote)
+                        .foregroundStyle(Color.secondary)
                 }
                 Spacer(minLength: 8)
                 Text(soon)
-                    .settingsFont(.caption)
-                    .bold()
-                    .foregroundStyle(soonest ? Color.white : p.accent)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(soonest ? p.accent : p.accent.opacity(0.12), in: Capsule())
+                    .homeFont(14, urdu: 15, .medium, relativeTo: .footnote)
+                    .foregroundStyle(soonest ? p.accent : Color.secondary)
             }
             .lineLimit(1)
             .contentShape(.rect)
+        }
+    }
+}
+
+private extension IslamicDay {
+    var art: PictureCardArt {
+        switch self {
+        case .newYear, .rabiulAwwal: .place
+        case .ashura, .ramadan: .quran
+        case .shabeBarat, .eidUlFitr: .mosque
+        case .arafah, .eidUlAdha: .bell
         }
     }
 }

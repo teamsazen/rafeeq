@@ -10,6 +10,8 @@ struct RootView: View {
     var body: some View {
         let settings = RafeeqCore.Settings.shared
         let mode = settings.themeMode
+        // The welcome's wall is dark in both themes, and the status bar on it light.
+        let onWall = !nav.onboarded && OnboardingFlow.shared.onWall
         let dark = mode == .system ? scheme == .dark : mode == .dark
         let palette = dark ? Palette.dark : Palette.light
         let language = settings.language
@@ -51,7 +53,7 @@ struct RootView: View {
         .environment(\.appLanguage, language)
         .environment(\.layoutDirection, language.rtl ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: language.code))
-        .preferredColorScheme(mode == .system ? nil : (mode == .dark ? .dark : .light))
+        .preferredColorScheme(onWall ? .dark : mode == .system ? nil : (mode == .dark ? .dark : .light))
         .onChange(of: mode, initial: true) {
             WindowTheme.apply(mode == .system ? .unspecified : (mode == .dark ? .dark : .light))
         }
@@ -99,7 +101,7 @@ struct RootView: View {
     /// every other screen draws its own bar.
     private func systemBar(_ route: Route) -> Bool {
         switch route {
-        case .customizeToday, .notificationSettings, .notificationEditor, .notificationSound,
+        case .customizeToday, .notificationSettings, .notificationEditor,
              .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLine, .sixteenLineIndex,
              .quranReader, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
@@ -132,8 +134,6 @@ struct RootView: View {
         case .sixteenLineIndex(let page): SixteenLineIndexScreen(currentPage: page)
         case .notificationEditor(let id):
             if let key = NotifKey.of(id) { NotificationEditorScreen(key: key) }
-        case .notificationSound(let id):
-            if let key = NotifKey.of(id) { NotificationSoundScreen(key: key) }
         case .insights: InsightsScreen()
         case .calculationMethod: CalculationMethodScreen()
         case .notificationSettings: NotificationSettingsScreen()

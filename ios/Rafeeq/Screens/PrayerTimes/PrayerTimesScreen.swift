@@ -1,10 +1,11 @@
 import RafeeqCore
 import SwiftUI
 
-/// The day's times as a native iOS list under the system bar: the dates and the place, then
-/// the five prayers with sunrise, noon and sunset (each a span) between them, Tahajjud, and
-/// Suhoor and Iftar in Ramadan, each with its reminder's bell, the time in now lit; a tap opens
-/// a time's reminder. The prayer settings open from the menu at the top, as the reader's.
+/// The day's times: the sky with the sun or the moon where it is now over them, what is on and
+/// what is next, then the five prayers with sunrise, noon and sunset (each a span) between them,
+/// Tahajjud, and Suhoor and Iftar in Ramadan, each with its reminder's bell, the time in now lit;
+/// a tap opens a time's reminder. The arrows, or a swipe on the sky, turn to other days. The
+/// location, the reminders and the prayer settings open from the bar.
 struct PrayerTimesScreen: View {
     @Environment(Navigator.self) private var nav
 
@@ -25,7 +26,21 @@ struct PrayerTimesScreen: View {
         }
         .settingsPageTitle(tr("prayerTimes"))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { menu }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let location = RafeeqCore.Settings.shared.location {
+                    Button(action: LocationSheet.shared.show) {
+                        HStack(spacing: 5) {
+                            Image(systemName: "location.fill").font(.system(size: 12))
+                            Text(location.city.flatMap { $0.isEmpty ? nil : $0 } ?? location.country ?? tr("location"))
+                                .homeFont(15, urdu: 16, .medium, relativeTo: .subheadline)
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: 130)
+                    }
+                    .accessibilityLabel(tr("location"))
+                }
+                menu
+            }
         }
     }
 

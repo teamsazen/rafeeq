@@ -6,21 +6,17 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
@@ -36,22 +32,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
-import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
-import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
-import com.satechdev.rafeeqapp.ui.quranStyle
-import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import com.satechdev.rafeeqapp.ui.AppIcon
+import com.satechdev.rafeeqapp.ui.Glyph
 
 /*
  * The Namaz section in four tabs: the daily prayers, Janaza, and the two Eid
@@ -90,51 +83,32 @@ fun NamazScreen(tab: Int = 0) {
     val urdu = Settings.language.rtl
     val pager = rememberPagerState(initialPage = tab.coerceIn(0, 3)) { 4 }
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().background(p.background)) {
+    Column(Modifier.fillMaxSize().background(homePage)) {
         AppBar(if (urdu) "نماز" else "Namaz", onBack = nav::pop)
         if (!rememberNamaz()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(p.accent, 36.dp, 3.dp) }
             return@Column
         }
-        Tabs(
+        PillTabs(
             if (urdu) listOf("نماز", "جنازہ", "عید الفطر", "عید الاضحیٰ") else listOf("Namaz", "Janaza", "Eid ul-Fitr", "Eid ul-Adha"),
             pager.currentPage,
         ) { scope.launch { pager.animateScrollToPage(it) } }
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
             when (page) {
-                0 -> Page { dailyPrayers(nav::push) }
-                1 -> Page { janaza() }
-                else -> Page { eid(adha = page == 3) }
+                0 -> GuidePage { dailyPrayers() }
+                1 -> GuidePage { janaza() }
+                else -> GuidePage { eid(adha = page == 3) }
             }
         }
     }
 }
 
-@Composable
-private fun Page(content: LazyListScope.() -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        LazyColumn(
-            Modifier.widthIn(max = 760.dp).fillMaxSize(),
-            contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = playerAwareBottom),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            content = content,
-        )
-    }
-}
-
 // ---------- Namaz ----------
 
-private fun LazyListScope.dailyPrayers(push: (Route) -> Unit) {
-    item(key = "guide") {
-        val urdu = Settings.language.rtl
-        LinkCard(
-            if (urdu) "مکمل نماز گائیڈ" else "Complete Namaz Guide",
-            if (urdu) "وضو، اذکار، دعائیں اور نماز کا طریقہ" else "Wudu, recitations, duas and prayer method",
-            Modifier.riseIn(0),
-        ) { push(Route.NamazGuide) }
-    }
-    val prayers = NamazStore.prayers.orEmpty()
-    itemsIndexed(prayers, key = { _, it -> it.id }) { i, prayer -> PrayerTile(prayer, Modifier.riseIn(i + 1)) }
+private fun LazyListScope.dailyPrayers() {
+    item(key = "guide") { GuideCards() }
+    whiteList("prayer", inset = TextInset) { NamazStore.prayers.orEmpty().forEach { prayer -> row(prayer.id) { PrayerTile(prayer) } } }
+    item(key = "key") { MihrabKey() }
 }
 
 // ---------- Janaza ----------
@@ -216,53 +190,43 @@ private val childNote = Bi(
 )
 
 private fun LazyListScope.janaza() {
-    item(key = "about") { Note(janazaAbout.get(), Modifier.riseIn(0)) }
+    item(key = "about") { Note(janazaAbout.get()) }
     val darood = NamazStore.prayers?.firstOrNull()?.steps?.firstOrNull { it.id == "darood" }?.arabic
     itemsIndexed(janazaSteps) { i, step ->
-        StepCard(
-            "${localNumber(i + 1)}- ${step.title.get()}", step.repeat,
-            arabic = step.arabic ?: darood.takeIf { i == 2 }, arabicSize = 26.sp,
-            explanation = step.text.get(), modifier = Modifier.riseIn(i + 1), arabicFirst = false,
-        )
+        StepCard(i + 1, step.title.get(), step.repeat, step.arabic ?: darood.takeIf { i == 2 }, step.text.get(), first = i == 0, last = false, arabicFirst = false)
     }
-    item(key = "dua") { DuaCard(janazaSteps.size + 1, Modifier.riseIn(janazaSteps.size + 1)) }
+    item(key = "dua") { DuaCard(janazaSteps.size + 1) }
     itemsIndexed(janazaEnd) { i, step ->
-        val n = janazaSteps.size + 2 + i
-        StepCard("${localNumber(n)}- ${step.title.get()}", step.repeat, step.arabic, 26.sp, step.text.get(), Modifier.riseIn(n), arabicFirst = false)
+        StepCard(janazaSteps.size + 2 + i, step.title.get(), step.repeat, step.arabic, step.text.get(), first = false, last = i == janazaEnd.lastIndex, arabicFirst = false)
     }
 }
 
 /** The third takbeer's dua, with a switch for who the prayer is for. */
 @Composable
-private fun DuaCard(number: Int, modifier: Modifier) {
+private fun DuaCard(number: Int) {
     val p = palette
-    val urdu = Settings.language.rtl
+    val tone = nameTone
     var who by rememberSaveable { mutableIntStateOf(0) }
     val deceased = Deceased.entries[who]
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(12.dp)) {
-        Txt(
-            "${localNumber(number)}- ${Bi("3rd takbeer, then the dua for the deceased", "تیسری تکبیر، پھر میت کے لیے دعا").get()}",
-            local(15.sp, p.title, FontWeight.Bold, 1.5f, 1.25f),
-        )
-        Spacer(Modifier.height(6.dp))
-        Txt(
-            Bi("Say Allahu Akbar without raising the hands, then read the dua:", "ہاتھ اٹھائے بغیر اللہ اکبر کہیں، پھر یہ دعا پڑھیں:").get(),
-            local(if (urdu) 18.sp else 15.sp, p.subtitle, urduHeight = 1.55f, englishHeight = 1.4f),
-        )
+    PagePart(first = false, last = false) {
+        StepTitle(number, Bi("3rd takbeer, then the dua for the deceased", "تیسری تکبیر، پھر میت کے لیے دعا").get())
+        StepWords(Bi("Say Allahu Akbar without raising the hands, then read the dua:", "ہاتھ اٹھائے بغیر اللہ اکبر کہیں، پھر یہ دعا پڑھیں:").get())
         Spacer(Modifier.height(12.dp))
         // Who the prayer is for.
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(p.background).padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Deceased.entries.forEachIndexed { i, d ->
-                val on = i == who
-                val fill by animateColorAsState(if (on) p.accent else p.background, tween(220), label = "who-fill")
-                val ink by animateColorAsState(if (on) p.checkForeground else p.title, tween(220), label = "who-ink")
-                Box(
-                    Modifier.weight(1f).pressable({ who = i }, scale = .95f).clip(RoundedCornerShape(50)).background(fill).padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Txt(d.label.get(), local(14.sp, ink, FontWeight.SemiBold, 1.4f, 1.2f), maxLines = 1) }
+        Unzoomed {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(NameTone.Gold.copy(alpha = .16f)).padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Deceased.entries.forEachIndexed { i, d ->
+                    val on = i == who
+                    val fill by animateColorAsState(if (on) p.accent else p.accent.copy(alpha = 0f), tween(220), label = "who-fill")
+                    val ink by animateColorAsState(if (on) p.checkForeground else tone.text, tween(220), label = "who-ink")
+                    Box(
+                        Modifier.weight(1f).pressable({ who = i }, scale = .95f).clip(RoundedCornerShape(50)).background(fill).heightIn(min = 38.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Txt(d.label.get(), homeStyle(15, 17, ink, FontWeight.SemiBold), maxLines = 1) }
+                }
             }
         }
         // The dua rolls over when the choice changes; man and woman share it, so it stays.
@@ -279,16 +243,10 @@ private fun DuaCard(number: Int, modifier: Modifier) {
                 else -> Triple(DUA_ADULT, adultMeaning, adultNote)
             }
             Column {
-                Spacer(Modifier.height(14.dp))
-                Txt(arabic, quranStyle(26.sp, p.title, TextAlign.Right).copy(lineHeight = 1.9.em, textDirection = TextDirection.Rtl), Modifier.fillMaxWidth())
-                Spacer(Modifier.height(10.dp))
-                Txt(
-                    meaning.get(),
-                    local(if (urdu) 19.sp else 16.sp, p.subtitle, urduHeight = 1.6f, englishHeight = 1.45f).copy(textAlign = if (urdu) TextAlign.Right else TextAlign.Left),
-                    Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(10.dp))
-                Txt(note.get(), local(13.sp, p.accent, FontWeight.SemiBold, 1.5f, 1.3f), Modifier.fillMaxWidth())
+                StepArabic(arabic)
+                StepWords(meaning.get())
+                Spacer(Modifier.height(8.dp))
+                Txt(note.get(), homeStyle(15, 17, p.accent, FontWeight.Medium), Modifier.fillMaxWidth())
             }
         }
     }
@@ -372,16 +330,17 @@ private fun eidSunnahs(adha: Boolean) = listOf(
 )
 
 private fun LazyListScope.eid(adha: Boolean) {
-    item(key = "about") { Note(eidAbout.get(), Modifier.riseIn(0)) }
+    item(key = "about") { Note(eidAbout.get()) }
     val steps = eidSteps(adha)
     itemsIndexed(steps) { i, step ->
-        StepCard("${localNumber(i + 1)}- ${step.title.get()}", step.repeat, step.arabic, 26.sp, step.text.get(), Modifier.riseIn(i + 1), arabicFirst = false)
+        StepCard(i + 1, step.title.get(), step.repeat, step.arabic, step.text.get(), first = i == 0, last = i == steps.lastIndex, arabicFirst = false)
     }
-    item(key = "sunnahs") { Sunnahs(eidSunnahs(adha), Modifier.riseIn(steps.size + 1)) }
+    item(key = "sunnahs") { Sunnahs(eidSunnahs(adha)) }
     item(key = "takbeer") {
+        Spacer(Modifier.height(HomeGap))
         StepCard(
-            if (adha) Bi("Takbeer-e-Tashreeq", "تکبیرِ تشریق").get() else Bi("Takbeer on the way", "راستے کی تکبیر").get(),
-            null, TASHREEQ, 26.sp,
+            null, if (adha) Bi("Takbeer-e-Tashreeq", "تکبیرِ تشریق").get() else Bi("Takbeer on the way", "راستے کی تکبیر").get(),
+            null, TASHREEQ,
             if (adha) Bi(
                 "Said once after every fard prayer, from Fajr on 9 Dhul Hijjah to Asr on 13 Dhul Hijjah: men aloud, women quietly. Allah is the Greatest, Allah is the Greatest; there is no deity but Allah; Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise.",
                 "9 ذوالحجہ کی فجر سے 13 ذوالحجہ کی عصر تک ہر فرض نماز کے بعد ایک بار کہنا: مرد بلند آواز سے، عورتیں آہستہ۔ اللہ سب سے بڑا ہے، اللہ سب سے بڑا ہے، اللہ کے سوا کوئی معبود نہیں، اللہ سب سے بڑا ہے، اللہ سب سے بڑا ہے، اور تمام تعریفیں اللہ ہی کے لیے ہیں۔",
@@ -389,33 +348,27 @@ private fun LazyListScope.eid(adha: Boolean) {
                 "Said quietly on the way to the Eid prayer: Allah is the Greatest, Allah is the Greatest; there is no deity but Allah; Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise.",
                 "عید گاہ جاتے ہوئے آہستہ آواز سے کہیں: اللہ سب سے بڑا ہے، اللہ سب سے بڑا ہے، اللہ کے سوا کوئی معبود نہیں، اللہ سب سے بڑا ہے، اللہ سب سے بڑا ہے، اور تمام تعریفیں اللہ ہی کے لیے ہیں۔",
             ).get(),
-            Modifier.riseIn(steps.size + 2), arabicFirst = false,
+            first = true, last = true, arabicFirst = false,
         )
     }
 }
 
-/** A highlighted note at the top of a tab. */
+/** What the prayer is, over its steps. */
 @Composable
-private fun Note(text: String, modifier: Modifier) {
-    val p = palette
-    Txt(
-        text,
-        local(if (Settings.language.rtl) 17.sp else 14.sp, p.selectedTitle, urduHeight = 1.65f, englishHeight = 1.45f),
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.selectedCard).padding(16.dp),
-    )
-}
+private fun Note(text: String) =
+    Txt(text, homeStyle(16, 18, homeSoft).copy(lineHeight = if (Settings.language.rtl) 1.65.em else 1.45.em), Modifier.padding(bottom = HomeGap).homeCard().padding(16.dp))
 
 @Composable
-private fun Sunnahs(items: List<Bi>, modifier: Modifier) {
-    val p = palette
-    val urdu = Settings.language.rtl
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(12.dp)) {
-        Txt(Bi("Sunnahs of Eid", "عید کی سنتیں").get(), local(15.sp, p.title, FontWeight.Bold, 1.5f, 1.25f))
+private fun Sunnahs(items: List<Bi>) {
+    HomeSectionTitle(Bi("Sunnahs of Eid", "عید کی سنتیں").get(), top = 24.dp)
+    WhiteList(inset = 49.dp) {
         items.forEach {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.Top) {
-                Txt("•", style(16.sp, p.accent, FontWeight.Bold), Modifier.padding(end = 8.dp))
-                Txt(it.get(), local(if (urdu) 18.sp else 15.sp, p.subtitle, urduHeight = 1.55f, englishHeight = 1.4f), Modifier.weight(1f))
+            row(it.en) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(start = 16.dp, top = 9.dp, end = 16.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AppIcon(Glyph.Check, palette.accent, 20.dp)
+                    Spacer(Modifier.width(13.dp))
+                    Txt(it.get(), homeStyle(16, 18, homeInk), Modifier.weight(1f))
+                }
             }
         }
     }

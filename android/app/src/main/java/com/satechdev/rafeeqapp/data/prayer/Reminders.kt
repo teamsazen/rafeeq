@@ -13,7 +13,8 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.satechdev.rafeeqapp.MainActivity
+import com.satechdev.rafeeqapp.AppActivity
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
@@ -334,13 +335,16 @@ object Reminders {
         val body = intent.getStringExtra(EXTRA_BODY).orEmpty()
         val channel = intent.getStringExtra(EXTRA_CHANNEL) ?: "prayer_default"
         createChannels(context)
+        LauncherIcon.load(context)
         // The ayah of the day opens the app at Home's ayah.
-        val target = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val target = Intent(context, AppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         intent.getStringExtra(EXTRA_OPEN)?.let { target.putExtra(DailyAyah.OPEN_EXTRA, it) }
         val open = PendingIntent.getActivity(context, id, target, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val ayah = channel == AYAH_CHANNEL
         val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.mipmap.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_rafeeq)
+            .setColor(LivePrayer.ACCENT_LIGHT)
+            .setLargeIcon(LauncherIcon.rounded(context, 192))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

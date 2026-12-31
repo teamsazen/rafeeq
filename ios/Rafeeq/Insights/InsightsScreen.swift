@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Insights: time in the app, listening and reading, chosen with a tap at the top; each
-/// with today against yesterday and the last seven days as a chart, the last week
+/// with the last five weeks as a lattice of stars and today against yesterday, the last week
 /// and month against the ones before, the daily, weekly and monthly averages and the total;
 /// then the azans that played, shares, bookmarks, the day streak and when the person joined.
 /// All of it is kept on the device.

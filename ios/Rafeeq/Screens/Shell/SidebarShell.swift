@@ -12,7 +12,7 @@ struct SidebarPage: Identifiable {
             let icon: TabIcon = switch item.icon {
             case .symbol(let name): .symbol(name)
             case .glyph(let glyph): .glyph(glyph)
-            case .mark: .symbol("square")
+            case .mark, .picture: .symbol("square")
             }
             return SidebarPage(id: item.id, route: route, icon: icon)
         }

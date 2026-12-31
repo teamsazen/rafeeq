@@ -1,9 +1,10 @@
 import RafeeqCore
 import SwiftUI
 
-/// The Settings tab, drawn as a native iOS settings list: an inset grouped list with tinted
-/// icons, values on the trailing side, iOS sheets for the choices, and a large title
-/// that hands over to an inline bar as it scrolls away. Search finds any setting. The Ramadan
+/// The Settings tab: the four things changed most as coloured cards (the prayer times, their
+/// notifications, reading the Qur'an and the location), then the rest as a native iOS settings
+/// list, values on the trailing side, iOS sheets for the choices, and a large title that hands
+/// over to an inline bar as it scrolls away. Search finds any setting. The Ramadan
 /// countdown shows on Home only.
 struct SettingsScreen: View {
     @Environment(Navigator.self) private var nav
@@ -29,8 +30,8 @@ struct SettingsScreen: View {
             .listSectionSpacing(4)
 
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                Section { cards.cardRow() }
                 generalSection
-                prayerSection
                 supportSection
                 appInfoSection
                 MoreFromSazenSection()
@@ -70,6 +71,25 @@ struct SettingsScreen: View {
         SearchGo(nav: nav, sheet: { searching = false; sheet = $0 }, open: open)
     }
 
+    /// The four cards, each in its own colour with its picture, and what is chosen now under its name.
+    private var cards: some View {
+        let s = RafeeqCore.Settings.shared
+        let on = NotifKey.allCases.count(where: s.notifications.isEnabled)
+        let reciter = QuranAudio.shared.selectedReciter
+        // The method's own place, without its university: "Karachi · Hanafi".
+        let method = tr(s.calcMethod.labelKey).components(separatedBy: s.language.rtl ? "، " : ", ").last ?? ""
+        return VStack(spacing: HomeStyle.gap) {
+            HStack(spacing: HomeStyle.gap) {
+                PictureCard(title: tr("prayerTimes"), subtitle: "\(method) · \(tr(s.asrMethod.labelKey))", art: .mosque) { nav.push(.prayerAdvanced) }
+                PictureCard(title: tr("notification"), subtitle: tr("settingsNotificationsOn", localNumber(on)), art: .bell) { nav.push(.notificationSettings) }
+            }
+            HStack(spacing: HomeStyle.gap) {
+                PictureCard(title: tr("settingsQuranReading"), subtitle: s.language.rtl ? reciter.nativeName : reciter.englishName, art: .quran) { nav.push(.quranSettings) }
+                PictureCard(title: tr("location"), subtitle: locationLabel(), art: .place) { showingLocation = true }
+            }
+        }
+    }
+
     private var generalSection: some View {
         let s = RafeeqCore.Settings.shared
         let layout = HomeLayout.shared
@@ -77,16 +97,24 @@ struct SettingsScreen: View {
             Button { sheet = .language } label: {
                 SettingsRowLabel(title: tr("language"), icon: .symbol("globe"), value: languageLabel(s.language))
             }
-            Button { showingLocation = true } label: {
-                SettingsRowLabel(title: tr("location"), icon: .symbol("location"), value: locationLabel())
-            }
             Button { sheet = .theme } label: {
                 SettingsRowLabel(title: tr("appTheme"), icon: .symbol("circle.lefthalf.filled"), value: themeLabel(s.themeMode))
+            }
+            Button { sheet = .timeFormat } label: {
+                SettingsRowLabel(title: tr("timeFormat"), icon: .symbol("clock"), value: tr(s.timeFormat.labelKey))
+            }
+            Button { sheet = .hijriCorrection } label: {
+                SettingsRowLabel(title: tr("hijriCorrection"), icon: .symbol("calendar"), value: hijriShort(s.hijriCorrection.hijri(LocalDate.today())))
             }
             // The Mac has the sidebar only, never the tab bar.
             if !isMac {
                 Button { sheet = .tabBar } label: {
                     SettingsRowLabel(title: tr("tabBarStyle"), icon: .symbol("dock.rectangle"), value: tr(layout.tabIconsOnly ? "tabBarIconsOnly" : "tabBarLabels"))
+                }
+            }
+            if AppIcons.offered {
+                Button { sheet = .appIcon } label: {
+                    SettingsRowLabel(title: tr("appIcon"), icon: .picture(AppIcons.picture), value: tr(AppIcons.shared.current.titleKey))
                 }
             }
             if Haptics.available {
@@ -95,26 +123,6 @@ struct SettingsScreen: View {
             }
         } header: {
             SettingsSectionHeader(title: tr("general"))
-        }
-    }
-
-    private var prayerSection: some View {
-        let s = RafeeqCore.Settings.shared
-        return Section {
-            Button { sheet = .hijriCorrection } label: {
-                SettingsRowLabel(title: tr("hijriCorrection"), icon: .symbol("calendar"), value: tr(s.hijriCorrection.labelKey))
-            }
-            Button { sheet = .timeFormat } label: {
-                SettingsRowLabel(title: tr("timeFormat"), icon: .symbol("clock"), value: tr(s.timeFormat.labelKey))
-            }
-            NavigationLink(value: Route.notificationSettings) {
-                SettingsRowLabel(title: tr("notification"), icon: .symbol("bell.badge"))
-            }
-            NavigationLink(value: Route.prayerAdvanced) {
-                SettingsRowLabel(title: tr("advancedOptions"), icon: .symbol("slider.horizontal.3"))
-            }
-        } header: {
-            SettingsSectionHeader(title: tr("settingsSectionPrayer"))
         }
     }
 

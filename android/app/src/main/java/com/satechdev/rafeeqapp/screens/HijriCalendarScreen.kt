@@ -1,15 +1,12 @@
 package com.satechdev.rafeeqapp.screens
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -21,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -73,6 +69,14 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 /** A Hijri month, counted from year 0 so months compare and step simply. */
 private data class HijriMonth(val year: Int, val month: Int) {
@@ -104,30 +108,22 @@ fun HijriCalendarScreen() {
     val scope = rememberCoroutineScope()
     val upcoming = remember(today, correction) { upcomingDays(today, LocalDate.now()) { m, d -> gregorian(m, d) } }
 
-    Column(Modifier.fillMaxSize().background(p.background)) {
+    Column(Modifier.fillMaxSize().background(homePage)) {
         AppBar(tr(R.string.hijriCalendarTitle), onBack = nav::pop) {
             // The Hijri correction, here as well as in Settings: the calendar moves with it.
-            Box(Modifier.size(48.dp).pressable({ showHijriCorrectionSheet(scope) }, scale = .9f), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.Tune, palette.title, 22.dp)
-            }
-            Spacer(Modifier.width(4.dp))
+            HomeButton(Glyph.Tune, tr(R.string.hijriCorrection)) { showHijriCorrectionSheet(scope) }
         }
         Column(
             Modifier.fillMaxSize().widthIn(max = 620.dp).align(Alignment.CenterHorizontally)
                 .verticalScroll(scroll)
-                .padding(start = 12.dp, top = 12.dp, end = 12.dp)
+                .padding(start = HomeSide, top = 6.dp, end = HomeSide)
                 .navigationBarsPadding(),
         ) {
-            MonthHeader(
-                shown, first = gregorian(shown, 1), isCurrent = shown == todayMonth,
-                onPrevious = { shown = shown.plus(-1) },
-                onNext = { shown = shown.plus(1) },
-                onToday = { shown = todayMonth; selected = Triple(today.year, today.month, today.day) },
-            )
-            Spacer(Modifier.height(12.dp))
+            val chosen = HijriMonth(selected.first, selected.second)
+            NightCard(chosen, selected.third, gregorian(chosen, selected.third), isToday = selected == Triple(today.year, today.month, today.day))
+            Spacer(Modifier.height(HomeGap))
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)
-                    .border(1.dp, p.divider, RoundedCornerShape(16.dp))
+                Modifier.homeCard()
                     // Swipe for the next or previous month; the next one lies the way the language reads.
                     .pointerInput(rtl) {
                         var dx = 0f
@@ -141,10 +137,16 @@ fun HijriCalendarScreen() {
                             },
                         ) { _, amount -> dx += amount }
                     }
-                    .padding(start = 8.dp, top = 14.dp, end = 8.dp, bottom = 8.dp),
+                    .padding(start = 8.dp, top = 12.dp, end = 8.dp, bottom = 10.dp),
             ) {
+                MonthHeader(
+                    shown, first = gregorian(shown, 1), last = gregorian(shown, HijriDate.daysInMonth(shown.year, shown.month)), isCurrent = shown == todayMonth,
+                    onPrevious = { shown = shown.plus(-1) },
+                    onNext = { shown = shown.plus(1) },
+                    onToday = { shown = todayMonth; selected = Triple(today.year, today.month, today.day) },
+                )
+                Spacer(Modifier.height(10.dp))
                 WeekDays()
-                Spacer(Modifier.height(8.dp))
                 val still = reducedMotion()
                 AnimatedContent(
                     shown,
@@ -161,7 +163,8 @@ fun HijriCalendarScreen() {
                     DayGrid(
                         firstWeekday = gregorian(month, 1).dayOfWeek,
                         days = HijriDate.daysInMonth(month.year, month.month),
-                        gregorianDay = { gregorian(month, it).dayOfMonth },
+                        gregorian = { gregorian(month, it) },
+                        isIslamicDay = { day -> IslamicDay.entries.any { it.month == month.month && it.day == day } },
                         isToday = { month == todayMonth && it == today.day },
                         isSelected = { selected == Triple(month.year, month.month, it) },
                         onSelect = { selected = Triple(month.year, month.month, it) },
@@ -169,11 +172,9 @@ fun HijriCalendarScreen() {
                 }
             }
             if (upcoming.isNotEmpty()) {
-                Spacer(Modifier.height(24.dp))
-                SectionTitle(tr(R.string.calendarUpcoming))
-                Spacer(Modifier.height(12.dp))
+                HomeSectionTitle(tr(R.string.calendarUpcoming), top = 24.dp)
                 // Tapping one turns the calendar to its month and picks its day.
-                UpcomingGrid(upcoming) { day ->
+                UpcomingList(upcoming) { day ->
                     shown = day.month
                     selected = Triple(day.month.year, day.month.month, day.day)
                     scope.launch { scroll.animateScrollTo(0) }
@@ -211,148 +212,133 @@ private fun upcomingDays(today: HijriDate, now: LocalDate, gregorian: (HijriMont
         }
     }.sortedBy { it.date }.take(IslamicDay.entries.size)
 
+/** The coming days in a white list: each with its Hijri and Gregorian dates and how soon it is. */
 @Composable
-private fun UpcomingGrid(days: List<UpcomingDay>, onOpen: (UpcomingDay) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        days.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { day -> Box(Modifier.weight(1f)) { UpcomingTile(day, first = day === days.first()) { onOpen(day) } } }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-/** A coming day: its name, Hijri and Gregorian dates and how soon. The soonest is filled in the accent. */
-@Composable
-private fun UpcomingTile(day: UpcomingDay, first: Boolean, onClick: () -> Unit) {
-    val p = palette
+private fun UpcomingList(days: List<UpcomingDay>, onOpen: (UpcomingDay) -> Unit) {
     val language = Settings.language
-    val ink = if (first) p.background else p.title
-    val sub = if (first) p.background.copy(alpha = .82f) else p.subtitle
-    val gregorian = day.date.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.forLanguageTag(language.code)))
-    val soon = when (day.daysLeft) {
-        0L -> tr(R.string.homeToday)
-        1L -> tr(R.string.calendarTomorrow)
-        else -> tr(R.string.calendarInDays, localNumber(day.daysLeft.toInt()))
-    }
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (first) p.accent else p.card)
-            .pressable(onClick, scale = .96f).padding(14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIcon(day.kind.icon, if (first) p.background else p.accent, 22.dp)
-            Spacer(Modifier.weight(1f))
-            Box(Modifier.clip(RoundedCornerShape(50)).background(if (first) p.background.copy(alpha = .18f) else p.accent.copy(alpha = .1f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                Txt(soon, style(11.sp, if (first) p.background else p.accent, FontWeight.SemiBold), maxLines = 1)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Txt(tr(day.kind.title), style(15.sp, ink, FontWeight.Bold), maxLines = 1)
-        Spacer(Modifier.height(4.dp))
-        Txt("${localNumber(day.day)} ${hijriMonth(day.month.month)} ${localNumber(day.month.year)}", style(13.sp, sub, FontWeight.Medium), maxLines = 1)
-        Spacer(Modifier.height(2.dp))
-        Txt(gregorian, style(12.sp, sub), maxLines = 1)
-    }
-}
-
-@Composable
-private fun MonthHeader(
-    month: HijriMonth,
-    first: LocalDate,
-    isCurrent: Boolean,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onToday: () -> Unit,
-) {
-    val p = palette
-    val language = Settings.language
-    val urdu = language.rtl
-    val gregorian = first.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.forLanguageTag(language.code)))
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)
-            .border(1.dp, p.divider, RoundedCornerShape(16.dp))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StepButton(if (urdu) Glyph.ChevronRight else Glyph.ChevronLeft, onPrevious)
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            AnimatedContent(
-                "${hijriMonth(month.month)} ${localNumber(month.year)}" to gregorian,
-                transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
-                label = "title",
-            ) { (title, sub) ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Txt(title, style(18.sp, p.title, FontWeight.Bold, align = TextAlign.Center), maxLines = 1)
-                    Spacer(Modifier.height(2.dp))
-                    Txt(sub, style(13.sp, p.subtitle, FontWeight.Medium, align = TextAlign.Center), maxLines = 1)
+    val format = DateTimeFormatter.ofPattern("EEE, d MMMM", Locale.forLanguageTag(language.code))
+    WhiteList(inset = 70.dp) {
+        days.forEach { day ->
+            row("${day.kind}") {
+                val tone = day.kind.tone
+                val soon = when (day.daysLeft) {
+                    0L -> tr(R.string.homeToday)
+                    1L -> tr(R.string.calendarTomorrow)
+                    else -> tr(R.string.calendarInDays, localNumber(day.daysLeft.toInt()))
                 }
-            }
-            // Back to this month, from any other.
-            AnimatedVisibility(
-                !isCurrent,
-                enter = scaleIn(spring(dampingRatio = .6f, stiffness = 500f), .6f) + fadeIn(tween(150)),
-                exit = scaleOut(tween(120), .6f) + fadeOut(tween(120)),
-            ) {
-                Box(
-                    Modifier.padding(top = 8.dp).clip(RoundedCornerShape(50)).background(p.selectedCard)
-                        .pressable(onToday, scale = .92f).padding(horizontal = 14.dp, vertical = 4.dp),
-                ) {
-                    Txt(tr(R.string.homeToday), style(13.sp, p.selectedTitle, FontWeight.SemiBold))
+                Row(Modifier.fillMaxWidth().pressable({ onOpen(day) }).padding(start = 14.dp, top = 10.dp, end = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val dark = palette.dark
+                    Box(Modifier.size(42.dp).background(if (dark) lerp(tone.deep, Color.Black, .5f) else tone.light, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                        AppIcon(day.kind.icon, if (dark) lerp(tone.deep, Color.White, .45f) else tone.deep, 22.dp)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Txt(tr(day.kind.title), homeStyle(17, 19, homeInk, FontWeight.SemiBold), maxLines = 1)
+                        Txt("${localNumber(day.day)} ${hijriMonth(day.month.month)} · ${day.date.format(format)}", homeStyle(14, 15, homeSoft), maxLines = 1)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Txt(soon, homeStyle(14, 15, if (day === days.first()) palette.accent else homeSoft, FontWeight.Medium), maxLines = 1)
                 }
             }
         }
+    }
+}
+
+private val IslamicDay.tone get() = when (this) {
+    IslamicDay.NewYear, IslamicDay.RabiulAwwal -> PictureCardArt.Place
+    IslamicDay.Ashura, IslamicDay.Ramadan -> PictureCardArt.Quran
+    IslamicDay.ShabeBarat, IslamicDay.EidUlFitr -> PictureCardArt.Mosque
+    IslamicDay.Arafah, IslamicDay.EidUlAdha -> PictureCardArt.Bell
+}
+
+/** The chosen day over that night's sky, with the moon as it will stand in it. */
+@Composable
+private fun NightCard(month: HijriMonth, day: Int, date: LocalDate, isToday: Boolean) {
+    val locale = Locale.forLanguageTag(Settings.language.code)
+    val weekday = date.format(DateTimeFormatter.ofPattern("EEEE", locale))
+    val rtl = Settings.language.rtl
+    val phase = moonPhase(date)
+    val shown by animateFloatAsState(phase, tween(if (reducedMotion()) 0 else 500), label = "moon")
+    Box(Modifier.homeCard().height(188.dp)) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(Brush.verticalGradient(0f to Color(0xFF0C1330), .7f to Color(0xFF25346A), 1f to Color(0xFF4C5490)))
+            val r = 54.dp.toPx()
+            stars(90, 1f) { it.y > 34.dp.toPx() && it.y < size.height - 34.dp.toPx() && if (rtl) it.x > 160.dp.toPx() else it.x < size.width - 160.dp.toPx() }
+            val at = Offset(if (rtl) 82.dp.toPx() else size.width - 82.dp.toPx(), size.height * .48f)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFEFC0).copy(alpha = .32f), Color(0xFFFFEFC0).copy(alpha = 0f)), at, r * 2.2f), r * 2.2f, at)
+            moon(at, r, shown)
+        }
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, end = 150.dp)) {
+            Txt(if (isToday) "${tr(R.string.homeToday)}${if (rtl) "، " else ", "}$weekday" else weekday, homeStyle(15, 17, Color.White.copy(alpha = .85f), FontWeight.Medium), maxLines = 1)
+            Spacer(Modifier.height(4.dp))
+            Txt("${localNumber(day)} ${hijriMonth(month.month)}", homeStyle(36, 34, Color.White, FontWeight.Bold), maxLines = 1, autoSize = true)
+            Spacer(Modifier.height(4.dp))
+            Txt("${localNumber(month.year)} · ${date.dayOfMonth} ${date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))}", homeStyle(15, 16, Color.White.copy(alpha = .85f)), maxLines = 1, autoSize = true)
+            // The main day of the year it is, if one.
+            IslamicDay.entries.firstOrNull { it.month == month.month && it.day == day }?.let {
+                Spacer(Modifier.height(4.dp))
+                Txt(tr(it.title), homeStyle(15, 17, Color(0xFFF4CC7A), FontWeight.SemiBold), maxLines = 1, autoSize = true)
+            }
+        }
+    }
+}
+
+/** The month shown, the Gregorian months it falls in, and arrows to the months beside it; a tap on it comes back to this month. */
+@Composable
+private fun MonthHeader(month: HijriMonth, first: LocalDate, last: LocalDate, isCurrent: Boolean, onPrevious: () -> Unit, onNext: () -> Unit, onToday: () -> Unit) {
+    val locale = Locale.forLanguageTag(Settings.language.code)
+    val name = DateTimeFormatter.ofPattern("LLLL", locale)
+    val months = listOf(first, last).map { it.format(name) }.distinct().joinToString(" – ")
+    Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).pressable(if (isCurrent) null else onToday, scale = .98f)) {
+            Txt("${hijriMonth(month.month)} ${localNumber(month.year)}", homeStyle(20, 22, homeInk, FontWeight.Bold), maxLines = 1, autoSize = true)
+            Txt(if (isCurrent) months else tr(R.string.backToToday), if (isCurrent) homeStyle(14, 15, homeSoft) else homeStyle(14, 15, palette.accent, FontWeight.Medium), maxLines = 1)
+        }
+        StepButton(Glyph.ChevronLeft, tr(R.string.monthBefore), onPrevious)
         Spacer(Modifier.width(8.dp))
-        StepButton(if (urdu) Glyph.ChevronLeft else Glyph.ChevronRight, onNext)
+        StepButton(Glyph.ChevronRight, tr(R.string.monthAfter), onNext)
     }
 }
 
 @Composable
-private fun StepButton(icon: Glyph, onClick: () -> Unit) {
-    val p = palette
-    Box(Modifier.size(40.dp).clip(CircleShape).background(p.background).pressable(onClick, scale = .88f), contentAlignment = Alignment.Center) {
-        AppIcon(icon, p.title, 24.dp)
+private fun StepButton(icon: Glyph, label: String, onClick: () -> Unit) {
+    val rtl = Settings.language.rtl
+    Box(Modifier.size(40.dp).pressable(onClick, scale = .88f).background(palette.fill, CircleShape).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        AppIcon(icon, homeInk, 23.dp, Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
     }
 }
 
-/** MON to SUN, in the app's language. */
+/** Mon to Sun, in the app's language. */
 @Composable
 private fun WeekDays() {
-    val p = palette
     val locale = Locale.forLanguageTag(Settings.language.code)
     Row(Modifier.fillMaxWidth()) {
         DayOfWeek.entries.forEach { day ->
-            Txt(
-                day.getDisplayName(TextStyle.SHORT, locale).uppercase(locale),
-                style(12.sp, p.subtitle, FontWeight.Bold, align = TextAlign.Center),
-                Modifier.weight(1f),
-                maxLines = 1,
-            )
+            Txt(day.getDisplayName(TextStyle.SHORT, locale), homeStyle(13, 13, homeSoft).copy(textAlign = TextAlign.Center), Modifier.weight(1f), maxLines = 1)
         }
     }
+    Spacer(Modifier.height(4.dp))
 }
 
 @Composable
 private fun DayGrid(
     firstWeekday: DayOfWeek,
     days: Int,
-    gregorianDay: (Int) -> Int,
+    gregorian: (Int) -> LocalDate,
+    isIslamicDay: (Int) -> Boolean,
     isToday: (Int) -> Boolean,
     isSelected: (Int) -> Boolean,
     onSelect: (Int) -> Unit,
 ) {
     val offset = firstWeekday.value - 1
     val rows = (offset + days + 6) / 7
-    Column(Modifier.padding(horizontal = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         for (r in 0 until rows) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 for (c in 0 until 7) {
                     val day = r * 7 + c - offset + 1
-                    Box(Modifier.weight(1f).aspectRatio(.85f)) {
-                        if (day in 1..days) {
-                            DayCell(day, gregorianDay(day), isToday(day), isSelected(day)) { onSelect(day) }
-                        }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        if (day in 1..days) DayCell(day, gregorian(day), isIslamicDay(day), isToday(day), isSelected(day)) { onSelect(day) }
                     }
                 }
             }
@@ -360,21 +346,15 @@ private fun DayGrid(
     }
 }
 
-/** A day: Hijri date over the Gregorian one. Choosing it pops it into the accent colour. */
+/** A day: its Hijri date, the Gregorian one, and that night's moon. Choosing it pops it into the night's colour. */
 @Composable
-private fun DayCell(day: Int, gregorian: Int, today: Boolean, selected: Boolean, onClick: () -> Unit) {
+private fun DayCell(day: Int, date: LocalDate, islamic: Boolean, today: Boolean, selected: Boolean, onClick: () -> Unit) {
     val p = palette
     val still = reducedMotion()
-    val fill by animateColorAsState(
-        when {
-            selected -> p.accent
-            today -> p.accent.copy(alpha = .1f)
-            else -> p.background
-        },
-        tween(180), label = "day",
-    )
-    val ink by animateColorAsState(if (selected) p.background else p.title, tween(180), label = "ink")
-    val sub by animateColorAsState(if (selected) p.background.copy(alpha = .82f) else p.subtitle, tween(180), label = "sub")
+    val night = if (p.dark) Color(0xFF34457F) else Color(0xFF25346A)
+    val event = if (p.dark) Color(0xFF3A2F16) else PictureCardArt.Quran.light
+    val fill by animateColorAsState(if (selected) night else if (islamic) event else night.copy(alpha = 0f), tween(180), label = "day")
+    val ink by animateColorAsState(if (selected) Color.White else if (today) p.accent else homeInk, tween(180), label = "ink")
     val pop = remember { Animatable(1f) }
     LaunchedEffect(selected) {
         if (selected && !still) {
@@ -382,18 +362,22 @@ private fun DayCell(day: Int, gregorian: Int, today: Boolean, selected: Boolean,
             pop.animateTo(1f, spring(dampingRatio = .45f, stiffness = 520f))
         }
     }
+    val phase = remember(date) { moonPhase(date) }
+    val dark = if (selected) Color.White.copy(alpha = .25f) else if (p.dark) Color.White.copy(alpha = .14f) else Color(0xFFDFE1E8)
+    val lit = if (selected || p.dark) Color(0xFFFFE9AE) else Color(0xFFC8A24A)
     Column(
-        Modifier.fillMaxSize()
+        Modifier.fillMaxWidth()
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(15.dp))
             .background(fill)
-            .border(if (today && !selected) 1.5.dp else 1.dp, if (today && !selected) p.accent else p.divider, RoundedCornerShape(10.dp))
-            .pressable(onClick, scale = .94f),
+            .then(if (today && !selected) Modifier.border(1.5.dp, p.accent, RoundedCornerShape(15.dp)) else Modifier)
+            .pressable(onClick, scale = .94f)
+            .padding(top = 6.dp, bottom = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
     ) {
-        Txt(localNumber(day), style(14.sp, ink, FontWeight.Bold, family = AppFonts.sans))
-        Spacer(Modifier.height(2.dp))
-        Txt(gregorian.toString(), style(12.sp, sub, family = AppFonts.sans))
+        Txt(localNumber(day), style(17.sp, ink, FontWeight.SemiBold, family = AppFonts.sans, lineHeight = 1.1f).merge(tabularFigures))
+        Txt(date.dayOfMonth.toString(), style(12.sp, ink.copy(alpha = .62f), family = AppFonts.sans, lineHeight = 1.15f).merge(tabularFigures))
+        Spacer(Modifier.height(3.dp))
+        Canvas(Modifier.size(12.dp)) { smallMoon(phase, dark, lit) }
     }
 }

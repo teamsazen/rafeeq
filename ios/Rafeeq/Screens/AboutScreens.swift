@@ -28,7 +28,7 @@ struct VersionScreen: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(version).font(.title2.bold()).monospacedDigit()
+                    Text(version).font(.largeTitle.bold()).monospacedDigit()
                     Text(tr(intro)).settingsFont(.subheadline).foregroundStyle(Color.secondary)
                 }
                 .padding(.vertical, 4)

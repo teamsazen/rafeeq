@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import com.satechdev.rafeeqapp.screens.homePage
 
 /**
  * How far a sheet is in (0 to 1). AppRoot blurs the screen behind by it,
@@ -146,7 +147,7 @@ fun AppSheet(
                     },
                 )
                 .clip(RoundedCornerShape(28.dp))
-                .background(p.background)
+                .background(homePage)
                 .clickable(remember { MutableInteractionSource() }, indication = null) {},
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

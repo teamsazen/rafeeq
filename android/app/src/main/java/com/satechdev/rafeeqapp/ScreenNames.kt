@@ -35,7 +35,6 @@ fun screenName(route: Route, tab: Int): String = when (route) {
     Route.PrayerTimes -> "Prayer Times Screen"
     Route.NotificationSettings -> "Prayer Notification Settings Screen"
     is Route.NotificationEditor -> "Prayer Notification Editor Screen"
-    is Route.NotificationSound -> "Notification Sound Screen"
     Route.Version -> "Version Screen"
     Route.PrayerAdvanced -> "Prayer Advanced Options Screen"
     Route.CustomizeToday -> "Customize Today Screen"

@@ -44,6 +44,12 @@
     <string name="ayahEndMark">آیت کا نشان</string>
     <string name="ayahEndMarkSubtitle">ہر آیت کے آخر کا نشان</string>
     <string name="bismillah">بسم اللہ الرحمٰن الرحیم</string>
+    <string name="bismillahStyle">بسم اللہ کا انداز</string>
+    <string name="bismillahStyleSubtitle">ہر سورہ کے اوپر کیسے لکھی جائے</string>
+    <string name="bismillahThuluth">ثلث</string>
+    <string name="bismillahLong">کشیدہ</string>
+    <string name="bismillahNastaleeq">نستعلیق</string>
+    <string name="bismillahScript">انڈو پاک</string>
     <string name="previous">پچھلا</string>
     <string name="asrCalculationMethod">عصر کے حساب کا طریقہ</string>
     <string name="asrMethodHanafi">حنفی</string>

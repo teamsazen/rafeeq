@@ -10,8 +10,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,7 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.core.graphics.drawable.toBitmap
 import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.LocalNavigator
@@ -50,12 +47,9 @@ import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.tr
-import com.satechdev.rafeeqapp.ui.AppIcon
-import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
-import com.satechdev.rafeeqapp.ui.style
 
 /** What a message is about; its English subject goes on the email, whatever the app's language. */
 enum class FeedbackKind(val label: Int, val subject: String) {
@@ -130,88 +124,58 @@ fun FeedbackScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(p.background).imePadding()) {
+    Column(Modifier.fillMaxSize().background(homePage).imePadding()) {
         AppBar(tr(R.string.feedback), onBack = nav::pop)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = 12.dp, top = 16.dp, end = 12.dp, bottom = 24.dp),
+                    .padding(start = HomeSide, end = HomeSide, bottom = 24.dp),
             ) {
                 SectionTitle(tr(R.string.feedbackAbout))
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    Modifier.fillMaxWidth().height(52.dp)
-                        .pressable({ focus.clearFocus(); showFeedbackKindSheet(scope, kind) { kind = it } }, scale = .98f)
-                        .clip(RoundedCornerShape(12.dp)).background(p.card).padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Txt(tr(kind.label), style(15.sp, p.title, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
-                    AppIcon(Glyph.ArrowDown, p.subtitle, 22.dp)
-                }
+                WhiteList { row("kind") { SettingsCard(null, tr(kind.label)) { focus.clearFocus(); showFeedbackKindSheet(scope, kind) { kind = it } } } }
 
-                Spacer(Modifier.height(22.dp))
                 SectionTitle(tr(R.string.feedbackMessage))
-                Spacer(Modifier.height(10.dp))
                 BasicTextField(
                     value = message,
                     onValueChange = { message = it },
-                    textStyle = style(15.sp, p.title, lineHeight = 1.45f),
+                    textStyle = homeStyle(17, 19, homeInk).copy(lineHeight = 1.45.em),
                     cursorBrush = SolidColor(p.accent),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp)
-                        .clip(RoundedCornerShape(12.dp)).background(p.card).padding(14.dp),
+                        .homeCard().padding(16.dp),
                     decorationBox = { field ->
                         Box {
-                            if (message.isEmpty()) Txt(tr(R.string.feedbackPlaceholder), style(15.sp, p.subtitle.copy(alpha = .7f), lineHeight = 1.45f))
+                            if (message.isEmpty()) Txt(tr(R.string.feedbackPlaceholder), homeStyle(17, 19, homeSoft.copy(alpha = .5f)).copy(lineHeight = 1.45.em))
                             field()
                         }
                     },
                 )
 
-                Spacer(Modifier.height(22.dp))
                 SectionTitle(tr(R.string.feedbackDevice))
-                Spacer(Modifier.height(10.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card)) {
-                    val rows = listOf(
-                        tr(R.string.feedbackAppVersion) to DeviceInfo.appVersion,
-                        tr(R.string.feedbackSystem) to DeviceInfo.system,
-                        tr(R.string.feedbackDeviceModel) to DeviceInfo.model,
-                        tr(R.string.language) to language,
-                    )
-                    rows.forEachIndexed { i, (label, value) ->
-                        if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
-                        DetailRow(label, value)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Txt(tr(R.string.feedbackDeviceNote), style(13.sp, p.subtitle), Modifier.padding(horizontal = 4.dp))
+                val rows = listOf(
+                    tr(R.string.feedbackAppVersion) to DeviceInfo.appVersion,
+                    tr(R.string.feedbackSystem) to DeviceInfo.system,
+                    tr(R.string.feedbackDeviceModel) to DeviceInfo.model,
+                    tr(R.string.language) to language,
+                )
+                WhiteList { rows.forEach { (label, value) -> row(label) { SettingsCard(null, label, value = value) } } }
+                ListNote(tr(R.string.feedbackDeviceNote))
             }
         }
-        val button by animateColorAsState(if (ready) p.accent else p.card, label = "send")
+        val button by animateColorAsState(if (ready) p.accent else homeCardColor, label = "send")
         Box(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
             Box(
-                Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 12.dp).height(52.dp)
+                Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(start = HomeSide, top = 8.dp, end = HomeSide, bottom = 12.dp).height(54.dp)
                     .pressable({
                         if (ready) {
                             focus.clearFocus()
                             showSendWithSheet(context.mailApps(), Links.FEEDBACK_EMAILS.joinToString(", ")) { send(it) }
                         }
                     }, scale = .97f)
-                    .clip(RoundedCornerShape(14.dp)).background(button),
+                    .clip(RoundedCornerShape(50)).background(button),
                 contentAlignment = Alignment.Center,
             ) {
-                Txt(tr(R.string.feedbackSend), style(16.sp, if (ready) p.checkForeground else p.subtitle, FontWeight.SemiBold))
+                Txt(tr(R.string.feedbackSend), homeStyle(17, 19, if (ready) p.checkForeground else homeSoft, FontWeight.SemiBold))
             }
         }
-    }
-}
-
-/** One line of the phone's details: what it is, and its value. */
-@Composable
-private fun DetailRow(label: String, value: String) {
-    val p = palette
-    Row(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(label, style(14.sp, p.subtitle), maxLines = 1)
-        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-        Txt(value, style(14.sp, p.title, FontWeight.SemiBold), maxLines = 1)
     }
 }

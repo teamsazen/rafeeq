@@ -87,6 +87,14 @@
     <string name="notifAllOffConfirm">سب بند کریں</string>
     <string name="notifTimesTitle">نمازیں اور دن کے اوقات</string>
     <string name="prayerTimesAndMore">نماز کے اوقات اور مزید</string>
+    <string name="appIcon">ایپ کا آئیکن</string>
+    <string name="iconLight">ہلکا</string>
+    <string name="iconMedium">درمیانہ</string>
+    <string name="iconDark">گہرا</string>
+    <string name="iconCalligraphy">خطاطی</string>
+    <string name="iconMoon">پورا چاند</string>
+    <string name="iconClassic">پہلے والا</string>
+    <string name="appIconNote">نیا آئیکن ایپ سے باہر جانے پر نظر آئے گا۔ اگر وہ ہوم اسکرین پر نہ ملے تو تمام ایپس کی فہرست سے دوبارہ لگا لیں۔</string>
     <string name="tabBarStyle">نیچے کی پٹی</string>
     <string name="tabBarLabels">آئیکن اور نام</string>
     <string name="tabBarIconsOnly">صرف آئیکن</string>
@@ -259,4 +267,17 @@
     <string name="homeHadithQuote">’جو شخص کسی نیکی کی طرف رہنمائی کرے، اسے نیکی کرنے والے کے برابر اجر ملے گا۔‘</string>
     <string name="homeShareScan">کوڈ اسکین کریں،\nیا لنک بھیجیں۔</string>
     <string name="homeShareSend">لنک بھیجیں</string>
+    <string name="settingsNotificationsOn">%1$s آن</string>
+    <string name="settingsQuranReading">تلاوت کی ترتیبات</string>
+    <string name="dayBefore">پچھلا دن</string>
+    <string name="dayAfter">اگلا دن</string>
+    <string name="backToToday">آج پر واپس</string>
+    <string name="monthBefore">پچھلا مہینہ</string>
+    <string name="monthAfter">اگلا مہینہ</string>
+    <string name="notifNextAt">اگلا نوٹیفکیشن، %1$s</string>
+    <string name="notifFivePrayers">پانچ نمازیں</string>
+    <string name="notifOtherTimes">دیگر اوقات</string>
+    <string name="insightsLast35">پچھلے 35 دن</string>
+    <string name="insightsLast5Weeks">پچھلے پانچ ہفتوں میں %1$s</string>
+    <string name="insightsLatticeNote">ہر ستارہ ایک دن ہے، آخری ستارہ آج کا۔ جس دن جتنا زیادہ وقت، ستارہ اتنا ہی روشن۔ کسی ستارے کو چھو کر اس کا دن دیکھیں۔</string>
 </resources>

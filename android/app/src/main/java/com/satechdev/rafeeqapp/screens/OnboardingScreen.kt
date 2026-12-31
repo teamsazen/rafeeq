@@ -14,15 +14,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.ui.AppIcon
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.delay
 import android.Manifest
 import android.content.Intent
@@ -32,16 +29,12 @@ import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,14 +74,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.BasicText
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.LocalStrings
 import com.satechdev.rafeeqapp.LocalThemeReveal
@@ -111,10 +99,12 @@ import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.reducedMotion
-import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.unit.em
+import com.satechdev.rafeeqapp.StatusBarOnDark
 
 private enum class Step { Welcome, Language, Notifications, Location, Theme }
 
@@ -230,21 +220,28 @@ fun OnboardingScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding()) {
-        StepDots(step)
+    val jali = WelcomeDesign.current == WelcomeDesign.Jali
+    // How far the welcome's wall is still over the page: it goes as the next step comes in.
+    fun wall() = if (jali) (1 - pager.currentPage - pager.currentPageOffsetFraction).coerceIn(0f, 1f) else 0f
+    val onWall by remember(jali) { derivedStateOf { wall() > .5f } }
+    if (jali) StatusBarOnDark(onWall)
+    Box(Modifier.fillMaxSize().background(homePage)) {
+    if (jali) TilawatWall(WallTone.Welcome, moving = onWall && !still, Modifier.fillMaxSize().graphicsLayer { alpha = wall() })
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        StepDots(step, onWall)
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1, key = { it }) { page ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Box(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
                     when (Step.entries[page]) {
                         Step.Welcome -> OnboardingWelcome(current = pager.settledPage == page)
                         Step.Language -> Page(tr(R.string.selectLanguage), tr(R.string.onboardingLanguageDescription), R.drawable.onboarding_language) {
-                            AppLanguage.entries.forEach { language ->
-                                PickerTile(languageLabel(language), selected = Settings.language == language) { Settings.setLanguage(language) }
-                                if (language != AppLanguage.entries.last()) Spacer(Modifier.height(8.dp))
+                            WhiteList(inset = TextInset) {
+                                AppLanguage.entries.forEach { language ->
+                                    row(language.code) { PickerTile(languageLabel(language), selected = Settings.language == language) { Settings.setLanguage(language) } }
+                                }
                             }
                         }
                         Step.Notifications -> Page(tr(R.string.allowNotifications), tr(R.string.onboardingNotificationsDescription), R.drawable.onboarding_notifications) {
-                            Spacer(Modifier.height(16.dp))
                             NotificationPreview()
                         }
                         Step.Location -> Page(tr(R.string.location), tr(R.string.onboardingLocationDescription), R.drawable.onboarding_location) {
@@ -262,7 +259,7 @@ fun OnboardingScreen() {
                                     }
                                 },
                             )
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(HomeGap))
                             val manual = location?.source == "manual"
                             LocationOptionCard(
                                 icon = Glyph.LocationSlash,
@@ -281,7 +278,7 @@ fun OnboardingScreen() {
                                 ) {
                                     Column {
                                         Spacer(Modifier.height(16.dp))
-                                        Txt(tr(R.string.selectLocation), style(15.sp, if (manual) p.selectedTitle else p.title, FontWeight.SemiBold))
+                                        Txt(tr(R.string.selectLocation), homeStyle(16, 18, if (manual) p.selectedTitle else homeInk, FontWeight.SemiBold))
                                         Spacer(Modifier.height(12.dp))
                                         ManualLocationField(LocationDraft.country?.name, tr(R.string.selectCountry), manual) { nav.push(Route.CountryPicker) }
                                         Spacer(Modifier.height(8.dp))
@@ -295,20 +292,22 @@ fun OnboardingScreen() {
                             }
                         }
                         Step.Theme -> Page(tr(R.string.theme), tr(R.string.onboardingThemeDescription), R.drawable.onboarding_theme) {
-                            ThemePhones()
+                            Box(Modifier.homeCard().padding(vertical = 10.dp)) { ThemePhones() }
                         }
                     }
                 }
             }
         }
-        Actions(step, busy || LocationDraft.updatingManual, onBack = { go(Step.entries[step.ordinal - 1]) }, onNext = onNext)
+        Actions(step, busy || LocationDraft.updatingManual, onWall, onBack = { go(Step.entries[step.ordinal - 1]) }, onNext = onNext)
+    }
     }
 }
 
 /** The steps as dots at the top end, the current one drawn out in the accent and those done a little stronger than those to come. */
 @Composable
-private fun StepDots(step: Step) {
-    val p = palette
+private fun StepDots(step: Step, onWall: Boolean) {
+    val ink = if (onWall) Color(0xFFF1D9A2) else palette.title
+    val accent = if (onWall) ink else palette.accent
     Row(
         Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 20.dp).semantics { contentDescription = "${step.ordinal + 1} / ${Step.entries.size}" },
         horizontalArrangement = Arrangement.End,
@@ -318,9 +317,9 @@ private fun StepDots(step: Step) {
             val width by animateDpAsState(if (each == step) 20.dp else 7.dp, spring(dampingRatio = .8f, stiffness = 500f), label = "dot")
             val color by animateColorAsState(
                 when {
-                    each == step -> p.accent
-                    each.ordinal < step.ordinal -> p.title.copy(alpha = .35f)
-                    else -> p.title.copy(alpha = .16f)
+                    each == step -> accent
+                    each.ordinal < step.ordinal -> ink.copy(alpha = .35f)
+                    else -> ink.copy(alpha = .2f)
                 },
                 tween(250), label = "dotColor",
             )
@@ -358,7 +357,7 @@ private fun ThemePhones() {
                     Box(Modifier.align(Alignment.TopCenter).padding(top = 5.dp).size(18.dp, 5.dp).clip(CircleShape).background(Color.Black))
                 }
                 Spacer(Modifier.height(10.dp))
-                Txt(themeLabel(mode), style(14.sp, p.title, if (chosen) FontWeight.SemiBold else FontWeight.Normal))
+                Txt(themeLabel(mode), homeStyle(15, 17, homeInk, if (chosen) FontWeight.SemiBold else FontWeight.Normal))
                 Spacer(Modifier.height(6.dp))
                 AppIcon(if (chosen) Glyph.CheckCircle else Glyph.RadioUnchecked, if (chosen) p.accent else p.subtitle.copy(alpha = .5f), 24.dp)
             }
@@ -424,22 +423,21 @@ private fun Page(
     @DrawableRes picture: Int? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val p = palette
     val density = LocalDensity.current
     var contentHeight by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val available = maxHeight
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp, top = 28.dp, end = 12.dp, bottom = 28.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = HomeSide, top = 20.dp, end = HomeSide, bottom = 28.dp)) {
             Column(Modifier.onSizeChanged { contentHeight = it.height }) {
-                Txt(title, style(28.sp, p.title, FontWeight.Bold))
-                Spacer(Modifier.height(8.dp))
-                Txt(subtitle, style(16.sp, p.subtitle, lineHeight = 1.5f), Modifier.fillMaxWidth())
+                Txt(title, homeStyle(30, 32, homeInk, FontWeight.Bold), Modifier.padding(horizontal = 10.dp))
+                Spacer(Modifier.height(6.dp))
+                Txt(subtitle, homeStyle(17, 19, homeSoft).copy(lineHeight = 1.5.em), Modifier.fillMaxWidth().padding(horizontal = 10.dp))
                 Spacer(Modifier.height(24.dp))
                 content()
             }
             if (picture != null) {
                 // What the text and the page padding leave; the art's own padding sits inside it.
-                val used = with(density) { contentHeight.toDp() } + 56.dp
+                val used = with(density) { contentHeight.toDp() } + 48.dp
                 val room: Dp = (available - used).coerceAtLeast(160.dp)
                 Box(Modifier.fillMaxWidth().height(room).padding(top = 12.dp, bottom = (12 + ACTIONS_HEIGHT).dp), contentAlignment = Alignment.Center) {
                     OnboardingPicture(picture)
@@ -452,55 +450,47 @@ private fun Page(
 /** A sample prayer reminder, as it will appear. */
 @Composable
 private fun NotificationPreview() {
-    val p = palette
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, p.accent.copy(alpha = .25f), RoundedCornerShape(12.dp)).padding(12.dp),
-    ) {
-        Image(painterResource(appLogo(p.dark)), null, Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)), contentScale = ContentScale.Crop)
+    Row(Modifier.homeCard().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(LauncherIcon.current.picture), null, Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)), contentScale = ContentScale.Crop)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Txt(tr(R.string.onboardingAppName), style(14.sp, p.title, FontWeight.Bold))
-            Spacer(Modifier.height(4.dp))
-            Txt(tr(R.string.onboardingNotificationTitle), style(15.sp, p.title, FontWeight.SemiBold))
-            Spacer(Modifier.height(3.dp))
-            Txt(tr(R.string.onboardingNotificationBody), style(13.sp, p.subtitle, lineHeight = 1.35f))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Txt(tr(R.string.onboardingAppName), homeStyle(14, 15, homeSoft), Modifier.weight(1f), maxLines = 1)
+                Txt(formatTime(LocalDateTime.now(), TimeFormat.TwelveHour, Settings.language), homeStyle(13, 14, homeSoft), maxLines = 1)
+            }
+            Txt(tr(R.string.onboardingNotificationTitle), homeStyle(16, 18, homeInk, FontWeight.SemiBold))
+            Txt(tr(R.string.onboardingNotificationBody), homeStyle(14, 16, homeSoft))
         }
-        Spacer(Modifier.width(8.dp))
-        Txt(formatTime(LocalDateTime.now(), TimeFormat.TwelveHour, Settings.language), style(12.sp, p.subtitle))
     }
 }
 
 @Composable
-private fun Actions(step: Step, loading: Boolean, onBack: () -> Unit, onNext: () -> Unit) {
+private fun Actions(step: Step, loading: Boolean, onWall: Boolean, onBack: () -> Unit, onNext: () -> Unit) {
     val p = palette
-    val first = step == Step.Welcome
-    val last = step == Step.Theme
-    Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
-            Row(
-                Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (!first) {
-                    Box(
-                        Modifier.weight(1f).height(40.dp).pressable(if (loading) null else onBack)
-                            .clip(RoundedCornerShape(12.dp)).border(1.dp, p.divider, RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) { Txt(tr(R.string.back), style(14.sp, p.title, FontWeight.SemiBold)) }
-                }
+    val fill by animateColorAsState(if (onWall) Color(0xFFF1D9A2) else p.accent, tween(250), label = "next")
+    val ink = if (onWall) Color(0xFF0B3B38) else p.checkForeground
+    Box(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (step != Step.Welcome) {
                 Box(
-                    Modifier.weight(1f).height(40.dp).pressable(if (loading) null else onNext)
-                        .clip(RoundedCornerShape(12.dp)).background(p.accent),
+                    Modifier.weight(1f).height(ACTIONS_HEIGHT.dp).pressable(if (loading) null else onBack).background(homeCardColor, CircleShape),
                     contentAlignment = Alignment.Center,
-                ) {
-                    if (loading) {
-                        Spinner(p.background, 18.dp)
-                    } else {
-                        Txt(
-                            tr(if (first) R.string.getStarted else if (last) R.string.finish else R.string.next),
-                            style(15.sp, p.background, FontWeight.Bold),
-                        )
-                    }
+                ) { Txt(tr(R.string.back), homeStyle(17, 19, homeInk, FontWeight.SemiBold)) }
+            }
+            Box(
+                Modifier.weight(1f).height(ACTIONS_HEIGHT.dp).pressable(if (loading) null else onNext).background(fill, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (loading) {
+                    Spinner(ink, 20.dp)
+                } else {
+                    Txt(
+                        tr(if (step == Step.Welcome) R.string.getStarted else if (step == Step.Theme) R.string.finish else R.string.next),
+                        homeStyle(17, 19, ink, FontWeight.SemiBold),
+                    )
                 }
             }
         }

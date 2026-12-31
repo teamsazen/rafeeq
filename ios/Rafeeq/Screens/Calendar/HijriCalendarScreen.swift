@@ -1,10 +1,10 @@
 import RafeeqCore
 import SwiftUI
 
-/// The Hijri calendar as a native iOS page: a month at a time on a card (each day with its
-/// Gregorian date, Monday first; the chevrons or a sideways swipe turn the months), the chosen
-/// day's dates under it, and the main days of the coming year, a tap on one turning the
-/// calendar to it. Today and the Hijri correction sit in the system bar.
+/// The Hijri calendar as a native iOS page: the chosen day over its night's sky with the moon as
+/// it will stand in it, then a month at a time on a card (each day with its Gregorian date and
+/// its moon, Monday first; the arrows or a sideways swipe turn the months), and the main days of the coming year, a tap on one turning the
+/// calendar to it. The Hijri correction sits in the system bar.
 struct HijriCalendarScreen: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var shown: HijriMonth?
@@ -28,6 +28,11 @@ struct HijriCalendarScreen: View {
         ScrollViewReader { scroll in
             List {
                 Section {
+                    if let chosen, let date = gregorian(HijriMonth(year: chosen.year, month: chosen.month), chosen.day) {
+                        CalendarNightCard(day: chosen, date: date, today: chosen == todayKey)
+                            .id("top")
+                            .cardRow(bottom: HomeStyle.gap)
+                    }
                     CalendarMonthCard(
                         month: month,
                         forward: forward,
@@ -35,12 +40,16 @@ struct HijriCalendarScreen: View {
                         isToday: { DayKey(year: month.year, month: month.month, day: $0) == todayKey },
                         isSelected: { DayKey(year: month.year, month: month.month, day: $0) == chosen },
                         select: { selected = DayKey(year: month.year, month: month.month, day: $0) },
-                        step: { step($0, from: month) }
+                        step: { step($0, from: month) },
+                        toToday: month == todayMonth ? nil : {
+                            forward = todayMonth.index > month.index
+                            withAnimation(still ? nil : .smooth(duration: 0.3)) {
+                                shown = todayMonth
+                                selected = todayKey
+                            }
+                        }
                     )
-                    .id("top")
-                }
-                if let chosen {
-                    CalendarDaySection(day: chosen, date: gregorian(HijriMonth(year: chosen.year, month: chosen.month), chosen.day))
+                    .cardRow()
                 }
                 if !upcoming.isEmpty {
                     Section {
@@ -62,19 +71,11 @@ struct HijriCalendarScreen: View {
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
             .readableMargins()
+            .contentMargins(.top, 4, for: .scrollContent)
         }
         .settingsPageTitle(tr("hijriCalendarTitle"))
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if month != todayMonth || selected != nil && selected != todayKey {
-                    Button(tr("homeToday")) {
-                        forward = todayMonth.index > month.index
-                        withAnimation(still ? nil : .smooth(duration: 0.3)) {
-                            shown = todayMonth
-                            selected = todayKey
-                        }
-                    }
-                }
+            ToolbarItem(placement: .topBarTrailing) {
                 // The Hijri correction, here as well as in Settings: the calendar moves with it.
                 Button(tr("hijriCorrection"), systemImage: "slider.horizontal.3") { correcting = .hijriCorrection }
             }

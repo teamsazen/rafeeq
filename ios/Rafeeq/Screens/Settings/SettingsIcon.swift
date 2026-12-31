@@ -8,6 +8,8 @@ struct SettingsIcon: View {
         case glyph(Glyph)
         /// A brand's mark from the assets, black in light and white in dark, like the text.
         case mark(String)
+        /// A picture in its own colours, its corners round (the app's icon).
+        case picture(String)
     }
 
     let kind: Kind
@@ -36,6 +38,11 @@ struct SettingsIcon: View {
                     .scaledToFit()
                     .foregroundStyle(p.dark ? Color.white : Color.black)
                     .padding(size * 0.08)
+            case .picture(let name):
+                Image(name)
+                    .resizable()
+                    .clipShape(.rect(cornerRadius: size * 0.24, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.5) }
             }
         }
         .frame(width: isSymbol ? nil : size, height: isSymbol ? nil : size)

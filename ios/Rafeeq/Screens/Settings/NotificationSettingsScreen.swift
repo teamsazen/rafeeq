@@ -1,19 +1,27 @@
 import RafeeqCore
 import SwiftUI
 
-/// Settings › Notifications: every reminder at once, when they come, the daily ayah, then
-/// each prayer and time of the day, which opens its own page.
+/// Settings › Notifications: the next reminder as it will come; every reminder at once, when
+/// they come, the daily ayah; then each prayer and time of the day with its time, sound and
+/// switch, a tap opening its own page.
 struct NotificationSettingsScreen: View {
     @Environment(\.appLanguage) private var language
     @State private var sheet: SettingSheet?
     /// Asks before turning every reminder off at once.
     @State private var confirmOff = false
+    @Environment(Navigator.self) private var nav
 
     var body: some View {
         let settings = RafeeqCore.Settings.shared.notifications
         let urdu = language.rtl
         List {
             NotificationsOffSection()
+            if let next = comingReminder() {
+                Section {
+                    ReminderPreview(label: tr("notifNextAt", time(next.time.plusMinutes(-settings.timing.minutesEarlier))), key: next.key, time: next.time)
+                        .cardRow()
+                }
+            }
             Section {
                 // Every reminder at once; turning them all off asks first.
                 SettingsToggleRow(title: tr("notifAll"), subtitle: tr("notifAllSubtitle"), icon: .symbol("bell.badge"), isOn: {
@@ -44,16 +52,19 @@ struct NotificationSettingsScreen: View {
                 #endif
             }
 
+            let times = reminderTimes()
             Section {
-                ForEach(NotifKey.dayOrder, id: \.self) { key in
-                    NavigationLink(value: Route.notificationEditor(key.stored)) {
-                        SettingsRowLabel(title: tr(key.labelKey), icon: .symbol("bell"), value: tr(settings.isEnabled(key) ? "stateOn" : "stateOff"))
-                    }
-                }
+                ForEach(NotifKey.dayOrder.filter(\.isDailyPrayer), id: \.self) { row($0, times[$0]) }
             } header: {
-                SettingsSectionHeader(title: tr("notifTimesTitle"))
+                SettingsSectionHeader(title: tr("notifFivePrayers"))
+            }
+            Section {
+                ForEach(NotifKey.dayOrder.filter { !$0.isDailyPrayer }, id: \.self) { row($0, times[$0]) }
+            } header: {
+                SettingsSectionHeader(title: tr("notifOtherTimes"))
             }
         }
+        .listSectionSpacing(.compact)
         .readableMargins()
         .settingsPageTitle(tr("notification"))
         .confirmationDialog(tr("notifAllOffTitle"), isPresented: $confirmOff, titleVisibility: .visible) {
@@ -66,5 +77,51 @@ struct NotificationSettingsScreen: View {
         }
         .modifier(NotificationPermissionWatch())
         .sheet(item: $sheet) { SettingSheetView(sheet: $0) }
+    }
+
+    private func row(_ key: NotifKey, _ at: LocalDateTime?) -> some View {
+        NotificationRow(key: key, at: at) { nav.push(.notificationEditor(key.stored)) }
+    }
+}
+
+/// A reminder: its time and sound; a tap opens it, its switch turns it on or off.
+private struct NotificationRow: View {
+    let key: NotifKey
+    let at: LocalDateTime?
+    let open: () -> Void
+    @State private var on = false
+
+    var body: some View {
+        let settings = RafeeqCore.Settings.shared.notifications
+        let current = settings.isEnabled(key)
+        HStack(spacing: 12) {
+            Button(action: open) {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(tr(key.labelKey))
+                            .homeFont(17, urdu: 19, .medium, relativeTo: .body)
+                            .foregroundStyle(Color.primary)
+                        Text([at.map { time($0) }, tr(settings.sound(key).labelKey)].compactMap { $0 }.joined(separator: " · "))
+                            .homeFont(14, urdu: 15, relativeTo: .footnote)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.secondary)
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.bold())
+                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Divider().frame(height: 26)
+            Toggle(tr(key.labelKey), isOn: $on).labelsHidden()
+        }
+        .onAppear { on = current }
+        .onChange(of: current) { _, new in on = new }
+        .onChange(of: on) { _, new in
+            if new != RafeeqCore.Settings.shared.notifications.isEnabled(key) { Reminders.shared.set(key, new) }
+        }
     }
 }

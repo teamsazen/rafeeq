@@ -89,6 +89,14 @@
     <string name="notifAllOffConfirm">Turn off all</string>
     <string name="notifTimesTitle">Prayers and times of the day</string>
     <string name="prayerTimesAndMore">Prayer Times &amp; More</string>
+    <string name="appIcon">App icon</string>
+    <string name="iconLight">Light</string>
+    <string name="iconMedium">Medium</string>
+    <string name="iconDark">Dark</string>
+    <string name="iconCalligraphy">Calligraphy</string>
+    <string name="iconMoon">Full moon</string>
+    <string name="iconClassic">Classic</string>
+    <string name="appIconNote">The new icon shows when you leave the app. If it is missing from your home screen, add it again from the list of all apps.</string>
     <string name="tabBarStyle">Bottom bar</string>
     <string name="tabBarLabels">Icons and names</string>
     <string name="tabBarIconsOnly">Icons only</string>
@@ -261,4 +269,17 @@
     <string name="homeHadithQuote">‘Whoever guides someone to goodness will have a reward like the one who did it.’</string>
     <string name="homeShareScan">Scan the code,\nor send the link.</string>
     <string name="homeShareSend">Send link</string>
+    <string name="settingsNotificationsOn">%1$s on</string>
+    <string name="settingsQuranReading">Qur\'an reading</string>
+    <string name="dayBefore">Day before</string>
+    <string name="dayAfter">Day after</string>
+    <string name="backToToday">Back to today</string>
+    <string name="monthBefore">Month before</string>
+    <string name="monthAfter">Month after</string>
+    <string name="notifNextAt">Next, at %1$s</string>
+    <string name="notifFivePrayers">Five prayers</string>
+    <string name="notifOtherTimes">Other times</string>
+    <string name="insightsLast35">Last 35 days</string>
+    <string name="insightsLast5Weeks">%1$s in the last five weeks</string>
+    <string name="insightsLatticeNote">Each star is a day, today\'s the last. The more time a day has, the brighter its star. Tap a star to see its day.</string>
 </resources>

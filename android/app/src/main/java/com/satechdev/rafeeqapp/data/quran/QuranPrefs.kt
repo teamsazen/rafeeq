@@ -23,6 +23,15 @@ enum class AyahEnd {
     }
 }
 
+/** How the bismillah over a surah is written; each is a drawing in res/raw. */
+enum class BismillahStyle {
+    Thuluth, Long, Nastaleeq, Script;
+
+    companion object {
+        fun of(index: Int?) = entries.getOrNull(index ?: 0) ?: Thuluth
+    }
+}
+
 /** lib/ui/quran/quran_view_settings.dart's QuranViewSettings, with its defaults. */
 data class QuranViewSettings(
     val arabicFontSize: Float = 28f,
@@ -36,6 +45,7 @@ data class QuranViewSettings(
     val translationFontFamily: String = "GoogleSans",
     val viewMode: AyahViewMode = AyahViewMode.Default,
     val ayahEnd: AyahEnd = AyahEnd.Book,
+    val bismillah: BismillahStyle = BismillahStyle.Thuluth,
     val continueToNextSurah: Boolean = false,
     val surahRepeat: Boolean = false,
     val autoHidePlayerControls: Boolean = false,

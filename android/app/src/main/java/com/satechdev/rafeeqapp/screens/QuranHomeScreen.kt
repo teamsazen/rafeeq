@@ -2,9 +2,6 @@ package com.satechdev.rafeeqapp.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -13,18 +10,13 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absoluteOffset
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -56,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,11 +54,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -81,7 +68,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -162,7 +148,7 @@ fun QuranHomeScreen() {
     }
 
     Column(Modifier.fillMaxSize().background(homePage).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        QuranTabHeader(searching, search) { if (searching) closeSearch() else searching = true }
+        TabHeader(tr(R.string.quran), tr(R.string.quranTabSearchHint), searching, search) { if (searching) closeSearch() else searching = true }
         val text = quran
         when {
             text == null && failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -227,9 +213,9 @@ private const val TABS_ITEM = 2
 /** Room under the lists for the bottom bar, and the mini player over it. */
 private val tabBottom get() = TabBottomPadding + if (QuranAudio.now.isVisible) MiniPlayerHeight else 0.dp
 
-/** The tab's name and its search button; searching, a field in the name's place and a cross. */
+/** A tab's name, what it adds beside it ([actions]) and its search button; searching, a field in the name's place and a cross. */
 @Composable
-private fun QuranTabHeader(searching: Boolean, search: TextFieldState, onToggle: () -> Unit) {
+internal fun TabHeader(title: String, hint: String, searching: Boolean, search: TextFieldState, actions: @Composable () -> Unit = {}, onToggle: () -> Unit) {
     val p = palette
     Row(
         Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(start = HomeSide + 8.dp, top = 4.dp, end = HomeSide + 8.dp, bottom = 6.dp).heightIn(min = 52.dp),
@@ -240,7 +226,7 @@ private fun QuranTabHeader(searching: Boolean, search: TextFieldState, onToggle:
             transitionSpec = { fadeIn(tween(AppMotion.FAST)) togetherWith fadeOut(tween(120)) }, label = "title",
         ) { on ->
             if (!on) {
-                Txt(tr(R.string.quran), homeStyle(30, 30, homeInk, FontWeight.Bold), maxLines = 1)
+                Txt(title, homeStyle(30, 30, homeInk, FontWeight.Bold), maxLines = 1)
             } else {
                 val focus = remember { FocusRequester() }
                 val keyboard = LocalSoftwareKeyboardController.current
@@ -261,7 +247,7 @@ private fun QuranTabHeader(searching: Boolean, search: TextFieldState, onToggle:
                             AppIcon(Glyph.Search, p.subtitle, 18.dp)
                             Spacer(Modifier.width(8.dp))
                             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                                if (search.text.isEmpty()) Txt(tr(R.string.quranTabSearchHint), style(15.sp, p.subtitle), maxLines = 1)
+                                if (search.text.isEmpty()) Txt(hint, style(15.sp, p.subtitle), maxLines = 1)
                                 field()
                             }
                         }
@@ -269,65 +255,9 @@ private fun QuranTabHeader(searching: Boolean, search: TextFieldState, onToggle:
                 )
             }
         }
+        if (!searching) actions()
         Spacer(Modifier.width(8.dp))
         HomeButton(if (searching) Glyph.Close else Glyph.Search, tr(if (searching) R.string.cancel else R.string.search), onClick = onToggle)
-    }
-}
-
-@Composable
-internal fun BackArrow(onBack: () -> Unit) {
-    val mirror = if (Settings.language.rtl) -1f else 1f
-    Box(Modifier.size(56.dp).pressable(onBack, scale = .9f), contentAlignment = Alignment.Center) {
-        AppIcon(Glyph.ArrowBack, palette.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
-    }
-}
-
-/**
- * Start-aligned tabs whose underline slides to the chosen label on a spring
- * (Flutter's scrollable TabBar with a label-sized indicator). Positions are
- * absolute, so the underline follows the label in Urdu too.
- */
-@Composable
-internal fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val p = palette
-    val density = LocalDensity.current
-    var lefts by remember { mutableStateOf(List(labels.size) { 0f }) }
-    var widths by remember { mutableStateOf(List(labels.size) { 0f }) }
-    val motion = spring<Dp>(dampingRatio = .8f, stiffness = Spring.StiffnessMediumLow)
-    val x by animateDpAsState(with(density) { lefts[selected].toDp() }, motion, label = "tab-x")
-    val w by animateDpAsState(with(density) { widths[selected].toDp() }, motion, label = "tab-w")
-    // Measured against the bar itself, so a screen still sliding in doesn't move
-    // the line; whichever of the bar and a label is placed last does the sums.
-    val bar = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
-    val labelsAt = remember(labels.size) { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(labels.size) }
-    fun measure(index: Int) {
-        val b = bar[0]?.takeIf { it.isAttached } ?: return
-        val c = labelsAt[index]?.takeIf { it.isAttached } ?: return
-        val left = b.localPositionOf(c, androidx.compose.ui.geometry.Offset.Zero).x
-        if (lefts[index] != left || widths[index] != c.size.width.toFloat()) {
-            lefts = lefts.toMutableList().also { it[index] = left }
-            widths = widths.toMutableList().also { it[index] = c.size.width.toFloat() }
-        }
-    }
-    Box(Modifier.fillMaxWidth().height(48.dp).onGloballyPositioned { bar[0] = it; labels.indices.forEach(::measure) }) {
-        // Scrolls sideways when the labels are wider than the screen (Namaz has four).
-        Row(Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            labels.forEachIndexed { index, label ->
-                val color by animateColorAsState(if (index == selected) p.title else p.subtitle, tween(150), label = "tab-color")
-                Box(
-                    Modifier.fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { onSelect(index) }.padding(horizontal = 14.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Txt(
-                        label,
-                        style(15.sp, color, if (index == selected) FontWeight.SemiBold else FontWeight.Medium),
-                        Modifier.onGloballyPositioned { c -> labelsAt[index] = c; measure(index) },
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        Box(Modifier.align(AbsoluteAlignment.BottomLeft).absoluteOffset(x = x).width(w).height(2.dp).background(p.accent))
     }
 }
 

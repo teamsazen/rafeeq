@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.satechdev.rafeeqapp.data.hijri.HijriCorrection
 import com.satechdev.rafeeqapp.data.prayer.AsrMethod
 import com.satechdev.rafeeqapp.data.quran.AyahEnd
+import com.satechdev.rafeeqapp.data.quran.BismillahStyle
 import com.satechdev.rafeeqapp.data.quran.AyahViewMode
 import com.satechdev.rafeeqapp.data.quran.Bookmark
 import com.satechdev.rafeeqapp.data.quran.PrefsList
@@ -148,6 +149,7 @@ object Settings {
             put("translationFontFamily", value.translationFontFamily)
             put("viewMode", value.viewMode.ordinal)
             put("ayahEnd", value.ayahEnd.ordinal)
+            put("bismillah", value.bismillah.ordinal)
             put("continueToNextSurah", value.continueToNextSurah)
             put("surahRepeat", value.surahRepeat)
             put("autoHidePlayerControls", value.autoHidePlayerControls)
@@ -188,6 +190,7 @@ object Settings {
             translationFontFamily = str("translationFontFamily", d.translationFontFamily),
             viewMode = AyahViewMode.of(if (j.has("viewMode")) j.optInt("viewMode") else null),
             ayahEnd = AyahEnd.of(if (j.has("ayahEnd")) j.optInt("ayahEnd") else null),
+            bismillah = BismillahStyle.of(if (j.has("bismillah")) j.optInt("bismillah") else null),
             continueToNextSurah = bool("continueToNextSurah", d.continueToNextSurah),
             surahRepeat = bool("surahRepeat", d.surahRepeat),
             autoHidePlayerControls = bool("autoHidePlayerControls", d.autoHidePlayerControls),

@@ -18,22 +18,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.InsightMetric
@@ -51,9 +45,26 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 private val InsightMetric.title get() = when (this) {
     InsightMetric.App -> R.string.insightsApp
@@ -69,7 +80,8 @@ private val InsightMetric.glyph get() = when (this) {
 
 /**
  * Insights: time in the app, listening and reading, chosen in the tabs or swiped between as
- * pages; each with today against yesterday and the last seven days as bars, the last week and
+ * pages; each as a lattice with a star for each of the last five weeks' days, brighter the more
+ * time it has, and the time of the star that is tapped, today first; then the last week and
  * month against the ones before, the daily, weekly and monthly averages and the total; then the
  * azans that played, shares, pictures, bookmarks, the day streak and when the person joined.
  * All of it is kept on the device.
@@ -81,16 +93,15 @@ fun InsightsScreen() {
     val metrics = InsightMetric.entries
     val pager = rememberPagerState { metrics.size }
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.insights), onBack = nav::pop, divider = false)
-        Tabs(metrics.map { tr(it.title) }, pager.currentPage) { scope.launch { pager.animateScrollToPage(it) } }
+    Column(Modifier.fillMaxSize().background(homePage)) {
+        AppBar(tr(R.string.insights), onBack = nav::pop)
+        PillTabs(metrics.map { tr(it.title) }, pager.currentPage) { scope.launch { pager.animateScrollToPage(it) } }
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
             val metric = metrics[page]
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 LazyColumn(
                     Modifier.widthIn(max = 760.dp).fillMaxSize(),
-                    contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = playerAwareBottom),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(start = HomeSide, end = HomeSide, bottom = playerAwareBottom),
                 ) {
                     today(metric)
                     compared(metric)
@@ -117,185 +128,179 @@ private fun longDate(millis: Long): String {
     return "${localNumber(date.dayOfMonth)} ${date.format(DateTimeFormatter.ofPattern("LLLL", locale))} ${localNumber(date.year)}"
 }
 
-private fun LazyListScope.title(key: String, text: @Composable () -> String) {
-    item(key = key) { Box(Modifier.padding(start = 4.dp, top = 8.dp)) { SectionTitle(text()) } }
-}
+private const val DAYS = 35
 
-private fun LazyListScope.note(key: String, text: @Composable () -> String) {
-    item(key = key) { Txt(text(), style(13.sp, palette.subtitle, lineHeight = 1.35f), Modifier.padding(horizontal = 4.dp)) }
-}
+/** The lattice's stars from no time to the most, on dark green. */
+private val starTones = listOf(Color(0xFF0F4540), Color(0xFF7A5E20), Color(0xFFC8952B), Color(0xFFFFDF8E))
 
-/** Today's time, large, how it stands against yesterday, and the last seven days as bars. */
+/** The last five weeks as a lattice of stars, today's last; a tap on one shows its day. */
 private fun LazyListScope.today(metric: InsightMetric) {
-    title("todayTitle") { tr(R.string.insightsToday) }
     item(key = "today") {
-        val p = palette
-        val today = Insights.seconds(metric, LocalDate.now())
-        val yesterday = Insights.seconds(metric, 1, daysAgo = 1)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(metric.glyph, p.subtitle, 18.dp)
-                Spacer(Modifier.width(6.dp))
-                Txt(tr(metric.title), style(14.sp, p.subtitle))
+        val today = LocalDate.now()
+        val seconds = (0 until DAYS).map { Insights.seconds(metric, today.minusDays((DAYS - 1L - it))) }
+        val most = seconds.max().coerceAtLeast(1)
+        var chosen by rememberSaveable { mutableIntStateOf(DAYS - 1) }
+        val date = today.minusDays(DAYS - 1L - chosen)
+        val locale = Locale.forLanguageTag(Settings.language.code)
+        val cream = Color(0xFFFFF3D6)
+        val name = when (chosen) {
+            DAYS - 1 -> tr(R.string.homeToday)
+            else -> date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale)).let { if (Settings.language.rtl) it.replace(", ", "، ") else it }
+        }
+        Column(Modifier.homeCard().background(Color(0xFF0A3330)).padding(vertical = 18.dp)) {
+            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(metric.glyph, cream.copy(alpha = .75f), 18.dp)
+                Spacer(Modifier.width(7.dp))
+                Txt(name, homeStyle(16, 18, cream.copy(alpha = .8f)), maxLines = 1)
             }
-            Spacer(Modifier.height(4.dp))
-            Txt(duration(today), style(34.sp, p.title, FontWeight.Bold))
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Change(today, yesterday)
+            Txt(duration(seconds[chosen]), homeStyle(38, 36, cream, FontWeight.Bold).merge(tabularFigures), Modifier.padding(horizontal = 20.dp), maxLines = 1)
+            if (chosen == DAYS - 1) Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Change(seconds[chosen], seconds[chosen - 1], onDark = true)
                 Spacer(Modifier.width(6.dp))
-                Txt(tr(R.string.insightsVsYesterday), style(13.sp, p.subtitle))
+                Txt(tr(R.string.insightsVsYesterday), homeStyle(14, 16, cream.copy(alpha = .7f)), maxLines = 1)
+            } else {
+                Txt(tr(R.string.insightsLast5Weeks, duration(seconds.sum())), homeStyle(14, 16, cream.copy(alpha = .7f)), Modifier.padding(horizontal = 20.dp), maxLines = 1)
             }
             Spacer(Modifier.height(16.dp))
-            WeekBars(metric)
+            Lattice(seconds.map { if (it < 60) 0 else (it.toFloat() / most * 3).let { v -> if (v > 2) 3 else if (v > .8f) 2 else 1 } }, chosen, tr(R.string.insightsLast35)) { chosen = it }
         }
+        ListNote(tr(R.string.insightsLatticeNote))
+        ListNote(tr(R.string.insightsSince, longDate(Insights.started)))
     }
-    note("todayNote") { tr(R.string.insightsSince, longDate(Insights.started)) }
 }
 
-/** The last seven days as bars, oldest first, today last and in full colour, with the most minutes marked. */
+/** Eight-pointed stars, seven in a row, touching one another as in a carved screen; [levels] are their brightness from 0 to 3. */
 @Composable
-private fun WeekBars(metric: InsightMetric) {
-    val label = tr(R.string.insightsLast7)
-    val p = palette
-    val locale = Locale.forLanguageTag(Settings.language.code)
-    val start = LocalDate.now()
-    val days = (6 downTo 0).map { back ->
-        val day = start.minusDays(back.toLong())
-        day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale) to Insights.seconds(metric, day) / 60
-    }
-    val most = days.maxOf { it.second }.coerceAtLeast(1)
-    Column(Modifier.semantics { contentDescription = label }) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).height(1.dp).background(p.divider))
-            Spacer(Modifier.width(6.dp))
-            Txt(localNumber(most), style(11.sp, p.subtitle))
-        }
-        Canvas(Modifier.fillMaxWidth().height(120.dp)) {
-            val slot = size.width / days.size
-            val bar = slot * .5f
-            days.forEachIndexed { i, (_, minutes) ->
-                val h = (minutes.toFloat() / most * size.height).coerceAtLeast(if (minutes > 0) 3.dp.toPx() else 0f)
-                drawRoundRect(
-                    if (i == days.lastIndex) p.accent else p.accent.copy(alpha = .35f),
-                    Offset(i * slot + (slot - bar) / 2, size.height - h),
-                    Size(bar, h),
-                    CornerRadius(4.dp.toPx()),
-                )
+private fun Lattice(levels: List<Int>, chosen: Int, label: String, onChoose: (Int) -> Unit) {
+    val rtl = Settings.language.rtl
+    val haptic = LocalHapticFeedback.current
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp).semantics { contentDescription = label }) {
+        val cell = maxWidth / 7
+        Canvas(
+            Modifier.fillMaxWidth().height(cell * (levels.size / 7)).pointerInput(rtl, levels.size) {
+                detectTapGestures { at ->
+                    val side = size.width / 7f
+                    val c = (at.x / side).toInt().coerceIn(0, 6)
+                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    onChoose(((at.y / side).toInt() * 7 + if (rtl) 6 - c else c).coerceIn(0, levels.lastIndex))
+                }
+            },
+        ) {
+            val side = size.width / 7f
+            fun star(c: Offset, r: Float) = Path().apply {
+                repeat(16) { i ->
+                    val q = if (i % 2 == 1) r * .77f else r
+                    val a = i * PI.toFloat() / 8 - PI.toFloat() / 2
+                    if (i == 0) moveTo(c.x + q * cos(a), c.y + q * sin(a)) else lineTo(c.x + q * cos(a), c.y + q * sin(a))
+                }
+                close()
             }
-            drawLine(p.divider, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-        }
-        Spacer(Modifier.height(4.dp))
-        Row(Modifier.fillMaxWidth()) {
-            days.forEach { (label, _) ->
-                Txt(label, style(11.sp, p.subtitle, align = TextAlign.Center), Modifier.weight(1f), maxLines = 1)
+            fun at(i: Int) = Offset(((if (rtl) 6 - i % 7 else i % 7) + .5f) * side, (i / 7 + .5f) * side)
+            levels.forEachIndexed { i, level ->
+                val star = star(at(i), side / 2)
+                drawPath(star, starTones[level])
+                drawPath(star, starTones[2], style = Stroke(.8.dp.toPx()))
             }
+            drawPath(star(at(chosen), side / 2), Color.White, style = Stroke(2.2.dp.toPx()))
         }
     }
 }
 
 /** How [now] stands against [before]: up or down by how much, in green or orange, or the same. */
 @Composable
-private fun Change(now: Int, before: Int) {
-    val p = palette
+private fun Change(now: Int, before: Int, onDark: Boolean = false) {
     val difference = now - before
     val tint = when {
-        difference > 0 -> Color(0xFF34A853)
-        difference < 0 -> Color(0xFFF57C00)
-        else -> p.subtitle
+        difference > 0 -> if (onDark || palette.dark) Color(0xFF7ED99A) else Color(0xFF1F8A4C)
+        difference < 0 -> if (onDark || palette.dark) Color(0xFFFFB36B) else Color(0xFFC25E00)
+        else -> if (onDark) Color(0xFFFFF3D6) else homeSoft
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         AppIcon(if (difference > 0) Glyph.NorthEast else if (difference < 0) Glyph.SouthEast else Glyph.DragHandle, tint, 14.dp)
         Spacer(Modifier.width(3.dp))
-        Txt(if (difference == 0) tr(R.string.insightsSame) else duration(abs(difference)), style(13.sp, tint, FontWeight.Bold))
-    }
-}
-
-/** Rows on one card, with hairlines between them. */
-@Composable
-private fun Rows(vararg rows: @Composable () -> Unit) {
-    val p = palette
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card)) {
-        rows.forEachIndexed { i, row ->
-            if (i > 0) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(1.dp).background(p.divider))
-            row()
-        }
+        Txt(if (difference == 0) tr(R.string.insightsSame) else duration(abs(difference)), homeStyle(14, 16, tint, FontWeight.SemiBold))
     }
 }
 
 /** A title with its value at the end and, when given, how it stands against the period before. */
 @Composable
 private fun ValueRow(title: String, value: String, icon: Glyph? = null, change: (@Composable () -> Unit)? = null) {
-    val p = palette
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            AppIcon(icon, p.accent, 20.dp)
-            Spacer(Modifier.width(12.dp))
+            AppIcon(icon, palette.accent, 22.dp)
+            Spacer(Modifier.width(15.dp))
         }
-        Txt(title, style(15.sp, p.title), Modifier.weight(1f))
-        Spacer(Modifier.width(8.dp))
+        Txt(title, homeStyle(17, 19, homeInk), Modifier.weight(1f))
+        Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Txt(value, style(15.sp, p.title, FontWeight.SemiBold))
-            if (change != null) {
-                Spacer(Modifier.height(2.dp))
-                change()
-            }
+            Txt(value, homeStyle(17, 18, homeInk, FontWeight.SemiBold).merge(tabularFigures), maxLines = 1)
+            if (change != null) change()
         }
     }
 }
 
 /** The last seven and thirty days, each against the same stretch just before it. */
 private fun LazyListScope.compared(metric: InsightMetric) {
-    title("comparedTitle") { tr(R.string.insightsCompared) }
-    item(key = "compared") {
-        val week = Insights.seconds(metric, 7)
-        val weekBefore = Insights.seconds(metric, 7, daysAgo = 7)
-        val month = Insights.seconds(metric, 30)
-        val monthBefore = Insights.seconds(metric, 30, daysAgo = 30)
-        Rows(
-            { ValueRow(tr(R.string.insightsLast7), duration(week)) { Change(week, weekBefore) } },
-            { ValueRow(tr(R.string.insightsLast30), duration(month)) { Change(month, monthBefore) } },
-        )
+    listTitle("comparedTitle") { tr(R.string.insightsCompared) }
+    whiteList("compared", inset = TextInset) {
+        listOf(7 to R.string.insightsLast7, 30 to R.string.insightsLast30).forEach { (days, title) ->
+            row("$days") {
+                val now = Insights.seconds(metric, days)
+                ValueRow(tr(title), duration(now)) { Change(now, Insights.seconds(metric, days, daysAgo = days)) }
+            }
+        }
     }
-    note("comparedNote") { tr(R.string.insightsComparedNote) }
+    item(key = "comparedNote") { ListNote(tr(R.string.insightsComparedNote)) }
 }
 
 /** The daily, weekly and monthly averages since the person joined, and the total. */
 private fun LazyListScope.averages(metric: InsightMetric) {
-    title("averagesTitle") { tr(R.string.insightsAverages) }
-    item(key = "averages") {
-        val total = Insights.total(metric)
-        val days = Insights.daysSinceJoined
-        Rows(
-            { ValueRow(tr(R.string.insightsDaily), duration(total / days)) },
-            { ValueRow(tr(R.string.insightsWeekly), duration(total / ((days + 6) / 7).coerceAtLeast(1))) },
-            { ValueRow(tr(R.string.insightsMonthly), duration(total / ((days + 29) / 30).coerceAtLeast(1))) },
-            { ValueRow(tr(R.string.insightsTotal), duration(total)) },
-        )
+    listTitle("averagesTitle") { tr(R.string.insightsAverages) }
+    val total = Insights.total(metric)
+    val days = Insights.daysSinceJoined
+    whiteList("averages", inset = TextInset) {
+        row("day") { ValueRow(tr(R.string.insightsDaily), duration(total / days)) }
+        row("week") { ValueRow(tr(R.string.insightsWeekly), duration(total / ((days + 6) / 7).coerceAtLeast(1))) }
+        row("month") { ValueRow(tr(R.string.insightsMonthly), duration(total / ((days + 29) / 30).coerceAtLeast(1))) }
+        row("total") { ValueRow(tr(R.string.insightsTotal), duration(total)) }
     }
-    if (metric != InsightMetric.App) note("averagesNote") { tr(R.string.insightsReadingNote) }
+    if (metric != InsightMetric.App) item(key = "averagesNote") { ListNote(tr(R.string.insightsReadingNote)) }
 }
 
-/** The counts: azans played, shares, pictures, bookmarks, the day streak and days active; when the person joined; and that all of it stays on the device. */
+/** The counts: the day streak, days active, azans played and bookmarks on their tints, then shares, pictures and when the person joined; and that all of it stays on the device. */
 private fun LazyListScope.activity() {
-    title("activityTitle") { tr(R.string.insightsActivity) }
-    item(key = "activity") {
-        Rows(
-            { ValueRow(tr(R.string.insightsAzans), localNumber(Insights.azans), Glyph.VolumeUp) },
-            { ValueRow(tr(R.string.insightsShares), localNumber(Insights.shares), Glyph.Share) },
-            { ValueRow(tr(R.string.insightsPictures), localNumber(Insights.pictures), Glyph.Photo) },
-            { ValueRow(tr(R.string.insightsBookmarks), localNumber(Settings.bookmarks.size), Glyph.BookmarkBorder) },
-            { ValueRow(tr(R.string.insightsStreak), localNumber(Insights.streak), Glyph.Fire) },
-            { ValueRow(tr(R.string.insightsDaysActive), localNumber(Insights.daysActive), Glyph.CalendarMonth) },
-            { ValueRow(tr(R.string.insightsJoined), longDate(Insights.joined), Glyph.HowToReg) },
-        )
-    }
-    item(key = "privacy") {
-        val p = palette
-        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
-            AppIcon(Glyph.Lock, p.subtitle, 14.dp, Modifier.padding(top = 2.dp))
-            Spacer(Modifier.width(6.dp))
-            Txt(tr(R.string.insightsPrivacy), style(13.sp, p.subtitle, lineHeight = 1.35f))
+    listTitle("activityTitle") { tr(R.string.insightsActivity) }
+    item(key = "tiles") {
+        Column(Modifier.padding(bottom = HomeGap), verticalArrangement = Arrangement.spacedBy(HomeGap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
+                CountTile(tr(R.string.insightsStreak), Insights.streak, Glyph.Fire, PictureCardArt.Rug, Modifier.weight(1f))
+                CountTile(tr(R.string.insightsDaysActive), Insights.daysActive, Glyph.CalendarMonth, PictureCardArt.Place, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
+                CountTile(tr(R.string.insightsAzans), Insights.azans, Glyph.VolumeUp, PictureCardArt.Mosque, Modifier.weight(1f))
+                CountTile(tr(R.string.insightsBookmarks), Settings.bookmarks.size, Glyph.BookmarkBorder, PictureCardArt.Quran, Modifier.weight(1f))
+            }
         }
+    }
+    whiteList("activity") {
+        row("shares") { ValueRow(tr(R.string.insightsShares), localNumber(Insights.shares), Glyph.Share) }
+        row("pictures") { ValueRow(tr(R.string.insightsPictures), localNumber(Insights.pictures), Glyph.Photo) }
+        row("joined") { ValueRow(tr(R.string.insightsJoined), longDate(Insights.joined), Glyph.HowToReg) }
+    }
+    item(key = "privacy") { ListNote(tr(R.string.insightsPrivacy)) }
+}
+
+/** A count on a card that fades into its tint. */
+@Composable
+private fun CountTile(title: String, count: Int, icon: Glyph, art: PictureCardArt, modifier: Modifier) {
+    val dark = palette.dark
+    val tint = if (dark) lerp(art.deep, Color.Black, .45f) else art.light
+    Column(modifier.homeCard().drawBehind { drawRect(Brush.verticalGradient(.2f to tint.copy(alpha = 0f), 1f to tint)) }.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.Top) {
+            Txt(localNumber(count), homeStyle(28, 28, homeInk, FontWeight.Bold).merge(tabularFigures), Modifier.weight(1f), maxLines = 1)
+            AppIcon(icon, if (dark) lerp(art.deep, Color.White, .45f) else art.deep, 22.dp)
+        }
+        Spacer(Modifier.height(4.dp))
+        Txt(title, homeStyle(15, 17, homeSoft), maxLines = 1, autoSize = true)
     }
 }

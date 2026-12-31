@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,7 +51,6 @@ import com.satechdev.rafeeqapp.data.quran.SixteenLineQuran
 import com.satechdev.rafeeqapp.data.quran.SixteenLineStore
 import com.satechdev.rafeeqapp.data.quran.SurahNames
 import com.satechdev.rafeeqapp.tr
-import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
@@ -91,27 +91,23 @@ fun SixteenLineScreen() {
     val q = quran
     val urdu = Settings.language.rtl
 
-    Column(Modifier.fillMaxSize().background(p.background)) {
-        Column(Modifier.fillMaxWidth().background(p.background).statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                val mirror = if (urdu) -1f else 1f
-                Box(Modifier.size(56.dp).pressable(nav::pop, scale = .9f), contentAlignment = Alignment.Center) {
-                    AppIcon(Glyph.ArrowBack, p.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
-                }
-                Column(Modifier.weight(1f).pressable(if (q == null) null else ({ nav.push(Route.SixteenLineIndex(page)) })).padding(vertical = 4.dp)) {
-                    if (q != null && text != null) {
-                        val surah = q.surahForPage(page)
-                        Txt(if (urdu) SurahNames.urdu[surah] else text!!.surah(surah).englishName, style(17.sp, p.title, FontWeight.Bold), maxLines = 1)
-                        Txt("${tr(R.string.juz)} ${localNumber(q.juzForPage(page))} · ${tr(R.string.sixteenLinePageNumber, localNumber(page))}", style(12.sp, p.subtitle), maxLines = 1)
-                    } else {
-                        Txt(tr(R.string.sixteenLineQuran), style(18.sp, p.title, FontWeight.SemiBold), maxLines = 1)
-                    }
-                }
-                Box(Modifier.size(48.dp).pressable(if (q == null) null else ({ nav.push(Route.SixteenLineIndex(page)) }), scale = .9f), contentAlignment = Alignment.Center) {
-                    AppIcon(Glyph.BulletedList, p.title, 24.dp)
+    Column(Modifier.fillMaxSize().background(homePage)) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = HomeSide, vertical = 6.dp).heightIn(min = 44.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val index = { nav.push(Route.SixteenLineIndex(page)) }
+            HomeButton(Glyph.ArrowBack, tr(R.string.back), mirrored = true, onClick = nav::pop)
+            Column(Modifier.weight(1f).pressable(if (q == null) null else index).padding(horizontal = 12.dp)) {
+                if (q != null && text != null) {
+                    val surah = q.surahForPage(page)
+                    Txt(if (urdu) SurahNames.urdu[surah] else text!!.surah(surah).englishName, homeStyle(18, 20, homeInk, FontWeight.SemiBold), maxLines = 1)
+                    Txt("${tr(R.string.juz)} ${localNumber(q.juzForPage(page))} · ${tr(R.string.sixteenLinePageNumber, localNumber(page))}", homeStyle(13, 14, homeSoft), maxLines = 1)
+                } else {
+                    Txt(tr(R.string.sixteenLineQuran), homeStyle(18, 21, homeInk, FontWeight.SemiBold), maxLines = 1)
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+            HomeButton(Glyph.BulletedList, tr(R.string.sixteenLineGoTo)) { if (q != null) index() }
         }
         val audio = QuranAudio.now
         Box(Modifier.weight(1f).fillMaxWidth().then(if (audio.isVisible) Modifier else Modifier.navigationBarsPadding()), contentAlignment = Alignment.Center) {
@@ -122,7 +118,7 @@ fun SixteenLineScreen() {
             }
         }
         // The player sits under the page while something is recited.
-        Box(Modifier.background(if (audio.isVisible) p.card else p.background).navigationBarsPadding()) { MiniPlayerSlot() }
+        Box(Modifier.background(if (audio.isVisible) homeCardColor else homePage).navigationBarsPadding()) { MiniPlayerSlot() }
     }
 }
 
@@ -247,7 +243,7 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
                     val current = index == pager.currentPage
                     Box(
                         Modifier.fillMaxSize()
-                            .then(if (still || zoomed) Modifier else Modifier.mushafPageTurn(pager, index, p.background, p.dark) { touchHeight })
+                            .then(if (still || zoomed) Modifier else Modifier.mushafPageTurn(pager, index, homePage, p.dark) { touchHeight })
                             .clipToBounds().graphicsLayer {
                             if (current && zoomed) {
                                 transformOrigin = TransformOrigin(0f, 0f)

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.tr
@@ -199,7 +200,7 @@ internal fun NamePage(item: AsmaName, modifier: Modifier = Modifier, corner: Dp 
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(painterResource(if (palette.dark) R.drawable.logo else R.drawable.logo_light), null, Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)))
+                Image(painterResource(LauncherIcon.current.picture), null, Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)))
                 // The two lines together stand no taller than the icon.
                 Column(if (urdu) Modifier.offset(y = 2.dp) else Modifier) {
                     Txt(tr(R.string.appTitle), nameText(15, 15, tone.text, FontWeight.Bold).copy(lineHeight = 18.sp), maxLines = 1)

@@ -12,11 +12,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -54,7 +55,6 @@ import com.satechdev.rafeeqapp.data.quran.QuranStore
 import com.satechdev.rafeeqapp.data.quran.QuranViewSettings
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppFonts
-import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.AppSlider
 import com.satechdev.rafeeqapp.ui.AyahEndMark
 import com.satechdev.rafeeqapp.ui.Glyph
@@ -103,47 +103,66 @@ fun QuranSettingsScreen() {
     fun change(update: QuranViewSettings.() -> QuranViewSettings) = Settings.setQuranView(Settings.quranView.update())
 
     PushedScreen(tr(R.string.quranViewSettings)) {
-        item(key = "arabic") {
-            SettingsCard(Glyph.FormatSize, tr(R.string.arabicFontSize), settings.arabicFontSize.roundToInt().toString(), supporting = {
-                AyahPreview(showArabic = true)
-                Spacer(Modifier.height(8.dp))
-                AppSlider(settings.arabicFontSize, ARABIC_SIZES.start, ARABIC_SIZES.endInclusive, { v -> change { copy(arabicFontSize = v) } })
-            })
-        }
-        item(key = "ayah-end") {
-            SettingsCard(Glyph.NumberedList, tr(R.string.ayahEndMark), tr(R.string.ayahEndMarkSubtitle), supporting = {
-                Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) {
-                    for (end in AyahEnd.entries) {
-                        AyahEndChoice(end, selected = settings.ayahEnd == end, Modifier.weight(1f)) { change { copy(ayahEnd = end) } }
-                    }
-                }
-            })
-        }
-        item(key = "show-translation") {
-            SettingsCard(Glyph.TranslateRounded, tr(R.string.showTranslation), tr(R.string.toggleTranslationVisibility), switch = settings.showTranslation) {
-                change { copy(showTranslation = !showTranslation) }
-            }
-        }
-        if (settings.showTranslation) {
-            item(key = "translation-size") {
-                SettingsCard(Glyph.TextFields, tr(R.string.translationFontSize), settings.translationFontSize.roundToInt().toString(), supporting = {
-                    AyahPreview(showArabic = false)
+        whiteList("arabic") {
+            row("size") {
+                SettingsCard(Glyph.FormatSize, tr(R.string.arabicFontSize), value = settings.arabicFontSize.roundToInt().toString(), supporting = {
+                    AyahPreview(showArabic = true)
                     Spacer(Modifier.height(8.dp))
-                    AppSlider(settings.translationFontSize, TRANSLATION_SIZES.start, TRANSLATION_SIZES.endInclusive, { v -> change { copy(translationFontSize = v) } })
+                    AppSlider(settings.arabicFontSize, ARABIC_SIZES.start, ARABIC_SIZES.endInclusive, { v -> change { copy(arabicFontSize = v) } })
                 })
             }
-            item(key = "edition") {
-                SettingsCard(Glyph.MenuBook, tr(R.string.translationEdition), editionName) { nav.push(Route.TranslationPicker()) }
+            row("end") {
+                SettingsCard(Glyph.NumberedList, tr(R.string.ayahEndMark), tr(R.string.ayahEndMarkSubtitle), supporting = {
+                    Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp)) {
+                        for (end in AyahEnd.entries) {
+                            AyahEndChoice(end, selected = settings.ayahEnd == end, Modifier.weight(1f)) { change { copy(ayahEnd = end) } }
+                        }
+                    }
+                })
             }
         }
-        item(key = "reciter") {
-            val reciter = QuranAudio.selectedReciter
-            SettingsCard(Glyph.RecordVoice, tr(R.string.changeReciter), if (Settings.language.rtl) reciter.nativeName else reciter.englishName) { nav.push(Route.ChooseReciter) }
+        listTitle("bismillah-title") { tr(R.string.bismillahStyle) }
+        item(key = "bismillah") {
+            BismillahChoices(Modifier.homeCard().padding(8.dp))
+            ListNote(tr(R.string.bismillahStyleSubtitle))
         }
-        item(key = "reset") {
-            SettingsCard(Glyph.RestartAlt, tr(R.string.resetToDefault), tr(R.string.resetToDefaultSubtitle), foreground = redAccent) { askReset = true }
+        listTitle("translation-title") { tr(R.string.translationLabel) }
+        whiteList("translation") {
+            row("show") {
+                SettingsCard(Glyph.TranslateRounded, tr(R.string.showTranslation), switch = settings.showTranslation) { change { copy(showTranslation = !showTranslation) } }
+            }
+            if (settings.showTranslation) {
+                row("size") {
+                    SettingsCard(Glyph.TextFields, tr(R.string.translationFontSize), value = settings.translationFontSize.roundToInt().toString(), supporting = {
+                        AyahPreview(showArabic = false)
+                        Spacer(Modifier.height(8.dp))
+                        AppSlider(settings.translationFontSize, TRANSLATION_SIZES.start, TRANSLATION_SIZES.endInclusive, { v -> change { copy(translationFontSize = v) } })
+                    })
+                }
+                row("edition") { SettingsCard(Glyph.MenuBook, tr(R.string.translationEdition), editionName) { nav.push(Route.TranslationPicker()) } }
+            }
+        }
+        listTitle("reciter-title") { tr(R.string.changeReciter) }
+        whiteList("reciter", inset = 73.dp) {
+            row("reciter") {
+                val reciter = QuranAudio.selectedReciter
+                Row(
+                    Modifier.fillMaxWidth().pressable({ nav.push(Route.ChooseReciter) }).padding(start = 16.dp, top = 10.dp, end = 14.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ReciterPhoto(reciter, 44.dp)
+                    Spacer(Modifier.width(13.dp))
+                    Txt(if (urdu) reciter.nativeName else reciter.englishName, homeStyle(17, 19, homeInk), Modifier.weight(1f), maxLines = 1)
+                    RowChevron()
+                }
+            }
+        }
+        item(key = "gap") { Spacer(Modifier.height(24.dp)) }
+        whiteList("reset") {
+            row("reset") { SettingsCard(Glyph.RestartAlt, tr(R.string.resetToDefault), foreground = redAccent) { askReset = true } }
         }
     }
+
     if (askReset) {
         val p = palette
         InfoDialog(tr(R.string.resetSettingsTitle), { askReset = false }) {
@@ -151,8 +170,8 @@ fun QuranSettingsScreen() {
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
-                    Modifier.weight(1f).pressable({ askReset = false }).clip(RoundedCornerShape(14.dp))
-                        .border(1.dp, p.title.copy(alpha = .45f), RoundedCornerShape(14.dp)).padding(vertical = 14.dp),
+                    Modifier.weight(1f).pressable({ askReset = false }).clip(CircleShape)
+                        .border(1.dp, p.title.copy(alpha = .45f), CircleShape).padding(vertical = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) { Txt(tr(R.string.cancel), style(15.sp, p.title, FontWeight.SemiBold)) }
                 Box(
@@ -160,7 +179,7 @@ fun QuranSettingsScreen() {
                         Settings.setQuranView(QuranViewSettings())
                         askReset = false
                         Toast.show(strings.getString(R.string.settingsResetSuccess))
-                    }).clip(RoundedCornerShape(14.dp)).background(redAccent).padding(vertical = 14.dp),
+                    }).clip(CircleShape).background(redAccent).padding(vertical = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) { Txt(tr(R.string.reset), style(15.sp, Color.White, FontWeight.Bold)) }
             }
@@ -176,7 +195,7 @@ private fun AyahEndChoice(end: AyahEnd, selected: Boolean, modifier: Modifier, o
     Column(
         modifier.pressable(onClick).semantics { this.selected = selected; role = Role.RadioButton }
             .background(if (selected) p.accent.copy(alpha = .1f) else Color.Transparent, shape)
-            .border(if (selected) 1.5.dp else 1.dp, if (selected) p.accent else p.divider, shape)
+            .border(if (selected) 1.5.dp else 1.dp, if (selected) p.accent else homeLine, shape)
             .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -243,7 +262,7 @@ fun TranslationPickerScreen(forPicture: Boolean = false) {
     val editions = rememberEditions()
     val search = rememberTextFieldState()
     val urdu = Settings.language.rtl
-    Column(Modifier.fillMaxSize().background(p.background)) {
+    Column(Modifier.fillMaxSize().background(homePage)) {
         AppBar(tr(R.string.selectTranslation), onBack = nav::pop)
         SearchField(search, tr(R.string.searchTranslations))
         when {
@@ -261,18 +280,14 @@ fun TranslationPickerScreen(forPicture: Boolean = false) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Txt(tr(R.string.noResultsFound), style(14.sp, p.subtitle, family = AppFonts.sans)) }
                 } else {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        LazyColumn(Modifier.widthIn(max = 760.dp).fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = ScreenBottomPadding)) {
+                        LazyColumn(Modifier.widthIn(max = 760.dp).fillMaxSize(), contentPadding = PaddingValues(start = HomeSide, end = HomeSide, bottom = ScreenBottomPadding)) {
                             languages.forEach { code ->
                                 val list = groups.getValue(code)
                                 item(key = "lang-$code") {
-                                    Row(Modifier.padding(start = 8.dp, top = 16.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Txt(languageName(code), style(14.sp, p.accent, FontWeight.SemiBold, family = if (code == "ur") AppFonts.urdu else AppFonts.sans))
-                                        Spacer(Modifier.width(8.dp))
-                                        Txt("(${list.size})", style(12.sp, p.subtitle, family = AppFonts.sans))
-                                    }
+                                    SectionTitle(languageName(code))
                                 }
-                                items(list, key = { it.identifier }) { edition ->
-                                    TranslationRow(
+                                itemsIndexed(list, key = { _, it -> it.identifier }) { i, edition ->
+                                    ListRow(i == 0, i == list.lastIndex) { TranslationRow(
                                         if (urdu) edition.name else edition.englishName,
                                         urduFont = edition.language.lowercase() == "ur",
                                         selected = (if (forPicture) PicturePick.current.third else Settings.quranView.translationEditionId) == edition.identifier,
@@ -280,7 +295,7 @@ fun TranslationPickerScreen(forPicture: Boolean = false) {
                                         if (forPicture) PicturePick.edition = edition.identifier
                                         else Settings.setQuranView(Settings.quranView.copy(translationEditionId = edition.identifier))
                                         nav.pop()
-                                    }
+                                    } }
                                 }
                             }
                         }
@@ -293,14 +308,11 @@ fun TranslationPickerScreen(forPicture: Boolean = false) {
 
 @Composable
 private fun TranslationRow(title: String, urduFont: Boolean, selected: Boolean, onClick: () -> Unit) {
-    val p = palette
-    Row(Modifier.fillMaxWidth().height(56.dp).pressable(onClick).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(title, style(16.sp, p.title, FontWeight.SemiBold, family = if (urduFont) AppFonts.urdu else AppFonts.sans), Modifier.weight(1f), maxLines = 1)
+    Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).pressable(onClick).padding(start = 16.dp, top = 6.dp, end = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(title, style(17.sp, homeInk, if (selected) FontWeight.SemiBold else FontWeight.Normal, family = if (urduFont) AppFonts.urdu else AppFonts.sans), Modifier.weight(1f), maxLines = 2)
         if (selected) {
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.width(24.dp).height(24.dp).background(p.accent, CircleShape), contentAlignment = Alignment.Center) {
-                AppIcon(Glyph.CheckMark, p.checkForeground, 15.dp)
-            }
+            CheckDisc()
         }
     }
 }

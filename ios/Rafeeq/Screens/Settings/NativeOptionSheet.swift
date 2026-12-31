@@ -96,8 +96,8 @@ struct NativeOptionSheet: View {
             return (tr("appTheme"), [ThemeMode.system, .light, .dark].map { mode in
                 SheetOption(id: mode.stored, title: themeLabel(mode)) { s.setThemeMode(mode) }
             }, s.themeMode.stored)
-        case .tabBar:
-            // This has its own sheet (SettingSheetView sends it there).
+        case .tabBar, .appIcon:
+            // These have their own sheets (SettingSheetView sends them there).
             return ("", [], "")
         }
     }

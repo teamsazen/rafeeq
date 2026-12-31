@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
+import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.quran.BismillahStyle
 import kotlin.math.min
 
 /**
@@ -53,28 +55,41 @@ object QuranMark {
     }
 }
 
-/** The bismillah that opens a surah, in the Thuluth of the surah names (res/raw/bismillah_path.txt), 1000 × 364.3 at the origin. */
+/** The bismillah that opens a surah, in each hand it can be written in (res/raw/bismillah_*.txt), 1000 wide at the origin. */
 object Bismillah {
     const val WIDTH = 1000f
-    const val HEIGHT = 364.3f
 
-    @Volatile private var path: Path? = null
+    private val paths = arrayOfNulls<Path>(BismillahStyle.entries.size)
 
-    fun path(context: Context): Path = path ?: synchronized(this) {
-        path ?: run {
-            val data = context.resources.openRawResource(R.raw.bismillah_path).bufferedReader().use { it.readText() }
-            PathParser().parsePathString(data).toPath().also { path = it }
+    fun height(style: BismillahStyle) = when (style) {
+        BismillahStyle.Thuluth -> 364.3f
+        BismillahStyle.Long -> 139.8f
+        BismillahStyle.Nastaleeq -> 560f
+        BismillahStyle.Script -> 184.5f
+    }
+
+    fun path(context: Context, style: BismillahStyle): Path = synchronized(this) {
+        paths[style.ordinal] ?: run {
+            val file = when (style) {
+                BismillahStyle.Thuluth -> R.raw.bismillah_path
+                BismillahStyle.Long -> R.raw.bismillah_long_path
+                BismillahStyle.Nastaleeq -> R.raw.bismillah_nastaleeq_path
+                BismillahStyle.Script -> R.raw.bismillah_script_path
+            }
+            val data = context.resources.openRawResource(file).bufferedReader().use { it.readText() }
+            PathParser().parsePathString(data).toPath().also { paths[style.ordinal] = it }
         }
     }
 }
 
 /** The bismillah in [color], fitted and centred in its bounds. */
 @Composable
-fun BismillahCalligraphy(color: Color, modifier: Modifier = Modifier) {
-    val path = Bismillah.path(LocalContext.current)
+fun BismillahCalligraphy(color: Color, modifier: Modifier = Modifier, style: BismillahStyle = Settings.quranView.bismillah) {
+    val path = Bismillah.path(LocalContext.current, style)
+    val height = Bismillah.height(style)
     Canvas(modifier) {
-        val s = min(size.width / Bismillah.WIDTH, size.height / Bismillah.HEIGHT)
-        translate((size.width - Bismillah.WIDTH * s) / 2, (size.height - Bismillah.HEIGHT * s) / 2) {
+        val s = min(size.width / Bismillah.WIDTH, size.height / height)
+        translate((size.width - Bismillah.WIDTH * s) / 2, (size.height - height * s) / 2) {
             scale(s, pivot = Offset.Zero) { drawPath(path, color) }
         }
     }

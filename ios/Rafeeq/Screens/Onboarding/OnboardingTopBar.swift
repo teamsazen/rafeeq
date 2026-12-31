@@ -4,6 +4,7 @@ import SwiftUI
 /// drawn out in the accent and those done a little stronger than those to come.
 struct OnboardingTopBar: View {
     let step: OnboardingStep
+    let onWall: Bool
     let back: () -> Void
     @Environment(\.palette) private var p
 
@@ -16,7 +17,7 @@ struct OnboardingTopBar: View {
             HStack(spacing: 6) {
                 ForEach(OnboardingStep.allCases) { each in
                     Capsule()
-                        .fill(each == step ? p.accent : Color.primary.opacity(each.rawValue < step.rawValue ? 0.35 : 0.16))
+                        .fill(each == step ? (onWall ? WallTone.welcome.accent : p.accent) : (onWall ? WallTone.welcome.accent : Color.primary).opacity(each.rawValue < step.rawValue ? 0.35 : 0.16))
                         .frame(width: each == step ? 20 : 7, height: 7)
                 }
             }

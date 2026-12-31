@@ -14,6 +14,13 @@ public enum AyahEnd: Int, CaseIterable, Sendable {
     public static func of(_ index: Int?) -> AyahEnd { AyahEnd(rawValue: index ?? 0) ?? .book }
 }
 
+/// How the bismillah over a surah is written; each is a drawing in the Android app's res/raw.
+public enum BismillahStyle: Int, CaseIterable, Sendable {
+    case thuluth, long, nastaleeq, script
+
+    public static func of(_ index: Int?) -> BismillahStyle { BismillahStyle(rawValue: index ?? 0) ?? .thuluth }
+}
+
 /// The Quran reader's settings, with the Flutter app's defaults.
 public struct QuranViewSettings: Hashable, Sendable {
     public var arabicFontSize: Double = 28
@@ -27,6 +34,7 @@ public struct QuranViewSettings: Hashable, Sendable {
     public var translationFontFamily = "GoogleSans"
     public var viewMode = AyahViewMode.default
     public var ayahEnd = AyahEnd.book
+    public var bismillah = BismillahStyle.thuluth
     public var continueToNextSurah = false
     public var surahRepeat = false
     public var autoHidePlayerControls = false

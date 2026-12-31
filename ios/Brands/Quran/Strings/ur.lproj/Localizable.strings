@@ -25,7 +25,9 @@
 "allowLocation" = "مقام کی اجازت دیں";
 "allowLocationDescription" = "نماز کے اوقات خودکار طور پر اپ ڈیٹ کرتا ہے۔";
 "allowNotifications" = "اطلاعات کی اجازت دیں";
+"appIcon" = "ایپ کا آئیکن";
 "appIconChanged" = "ایپ آئیکن تبدیل ہو گیا";
+"appIconNote" = "نیا آئیکن ایپ سے باہر جانے پر نظر آئے گا۔ اگر وہ ہوم اسکرین پر نہ ملے تو تمام ایپس کی فہرست سے دوبارہ لگا لیں۔";
 "appIconRestartMessage" = "ایپ آئیکن اپ ڈیٹ ہو جائے گا۔ کیا آپ ابھی ری اسٹارٹ کرنا چاہتے ہیں تاکہ تبدیلی فوری دیکھ سکیں، یا بعد میں جب آپ ایپ کھولیں؟";
 "appTheme" = "ایپ تھیم";
 "appTitle" = "قرآن";
@@ -62,7 +64,14 @@
 "ayahs" = "آیات";
 "ayahsCount" = "%1$@ آیات";
 "back" = "واپس";
+"backToToday" = "آج پر واپس";
 "bismillah" = "بسم اللہ الرحمٰن الرحیم";
+"bismillahLong" = "کشیدہ";
+"bismillahNastaleeq" = "نستعلیق";
+"bismillahScript" = "انڈو پاک";
+"bismillahStyle" = "بسم اللہ کا انداز";
+"bismillahStyleSubtitle" = "ہر سورہ کے اوپر کیسے لکھی جائے";
+"bismillahThuluth" = "ثلث";
 "bookmarkAyah" = "آیت محفوظ کریں";
 "bookmarkAyahsPrompt" = "آیات کو بک مارک کریں تاکہ وہ یہاں دکھائی دیں";
 "bookmarks" = "بک مارکس";
@@ -125,6 +134,8 @@
 "dailyPrayerLabel" = "نماز";
 "dailyPrayerLabelSubtitle" = "عربی متن اور اردو ترجمہ کے ساتھ نماز";
 "dailyPrayerSubtitle" = "ترجمے کے ساتھ مکمل نماز";
+"dayAfter" = "اگلا دن";
+"dayBefore" = "پچھلا دن";
 "dayOfArafah" = "یوم عرفہ";
 "daysFasted" = "رکھے گئے روزے";
 "daysMissed" = "چھوٹے ہوئے روزے";
@@ -281,6 +292,12 @@
 "homeSurahName" = "سورۃ %1$@";
 "homeTahajjud" = "تہجد";
 "homeToday" = "آج";
+"iconCalligraphy" = "خطاطی";
+"iconClassic" = "پہلے والا";
+"iconDark" = "گہرا";
+"iconLight" = "ہلکا";
+"iconMedium" = "درمیانہ";
+"iconMoon" = "پورا چاند";
 "iftar" = "افطار";
 "imageLoadError" = "تصویر لوڈ نہیں ہو سکی";
 "insights" = "جائزہ";
@@ -295,7 +312,10 @@
 "insightsDaysActive" = "فعال دن";
 "insightsJoined" = "شمولیت";
 "insightsLast30" = "پچھلے 30 دن";
+"insightsLast35" = "پچھلے 35 دن";
+"insightsLast5Weeks" = "پچھلے پانچ ہفتوں میں %1$@";
 "insightsLast7" = "پچھلے 7 دن";
+"insightsLatticeNote" = "ہر ستارہ ایک دن ہے، آخری ستارہ آج کا۔ جس دن جتنا زیادہ وقت، ستارہ اتنا ہی روشن۔ کسی ستارے کو چھو کر اس کا دن دیکھیں۔";
 "insightsListening" = "سننا";
 "insightsMonthly" = "ماہانہ";
 "insightsPictures" = "شیئر کی گئی تصاویر";
@@ -362,6 +382,8 @@
 "meccan" = "مکی";
 "medinan" = "مدنی";
 "menuGo" = "جائیں";
+"monthAfter" = "اگلا مہینہ";
+"monthBefore" = "پچھلا مہینہ";
 "moreFromSazen" = "سازن کی مزید ایپس";
 "moreOptions" = "مزید";
 "nameOfTheDay" = "آج کا نام";
@@ -376,6 +398,9 @@
 "notifAllOffConfirm" = "سب بند کریں";
 "notifAllOffTitle" = "تمام اطلاعات بند کریں؟";
 "notifAllSubtitle" = "ہر نماز اور دن کا ہر وقت ایک ساتھ";
+"notifFivePrayers" = "پانچ نمازیں";
+"notifNextAt" = "اگلا نوٹیفکیشن، %1$@";
+"notifOtherTimes" = "دیگر اوقات";
 "notifSunTimeNote" = "طلوع، نصف النہار اور غروب کی اطلاع عام آواز میں آتی ہے۔";
 "notifTimesTitle" = "نمازیں اور دن کے اوقات";
 "notification" = "اطلاع";
@@ -561,6 +586,8 @@
 "setLocationForPrayerTimes" = "نماز کے اوقات کے لیے مقام کا تعین کریں";
 "settings" = "ترتیبات";
 "settingsNotificationSubtitle" = "نماز کی یاددہانی اور اطلاع کی ترتیب";
+"settingsNotificationsOn" = "%1$@ آن";
+"settingsQuranReading" = "تلاوت کی ترتیبات";
 "settingsQuranViewSubtitle" = "خط، سائز، ترجمہ اور تلاوت کی ترتیبات";
 "settingsResetSuccess" = "سیٹنگز طے شدہ پر ری سیٹ ہو گئیں";
 "settingsSearchHint" = "تلاش کریں";

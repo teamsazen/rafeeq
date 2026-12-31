@@ -426,7 +426,7 @@ final class QuranAudio {
             artwork = (reciter, true, art)
             return art
         }
-        let logo = UIImage(named: Brand.quran ? "QuranLogo" : Ramadan.on ? "RamadanLogo" : "RafeeqLogo")
+        let logo = UIImage(named: AppIcons.picture)
         let art = logo.map { Self.makeArtwork($0, fill: false) }
         if let art { artwork = (reciter, false, art) }
         if reciter.photoURL != nil {

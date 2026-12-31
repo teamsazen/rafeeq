@@ -198,6 +198,7 @@ public final class Settings {
             $0["translationFontFamily"] = value.translationFontFamily
             $0["viewMode"] = value.viewMode.rawValue
             $0["ayahEnd"] = value.ayahEnd.rawValue
+            $0["bismillah"] = value.bismillah.rawValue
             $0["continueToNextSurah"] = value.continueToNextSurah
             $0["surahRepeat"] = value.surahRepeat
             $0["autoHidePlayerControls"] = value.autoHidePlayerControls
@@ -306,6 +307,7 @@ public final class Settings {
         v.translationFontFamily = str("translationFontFamily") ?? v.translationFontFamily
         v.viewMode = AyahViewMode.of((j["viewMode"] as? NSNumber)?.intValue)
         v.ayahEnd = AyahEnd.of((j["ayahEnd"] as? NSNumber)?.intValue)
+        v.bismillah = BismillahStyle.of((j["bismillah"] as? NSNumber)?.intValue)
         v.continueToNextSurah = bool("continueToNextSurah") ?? v.continueToNextSurah
         v.surahRepeat = bool("surahRepeat") ?? v.surahRepeat
         v.autoHidePlayerControls = bool("autoHidePlayerControls") ?? v.autoHidePlayerControls

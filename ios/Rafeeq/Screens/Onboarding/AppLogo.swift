@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// The app icon as a picture, light or dark with the app's theme.
+/// The app's icon as a picture: the one chosen in Settings.
 struct AppLogo: View {
     var size: CGFloat
     var corner: CGFloat?
-    @Environment(\.palette) private var p
 
     var body: some View {
-        let name = (Brand.quran ? "QuranLogo" : "RafeeqLogo") + (p.dark ? "" : "Light")
-        Image(name)
+        Image(AppIcons.picture)
             .resizable()
             .scaledToFill()
             .frame(width: size, height: size)

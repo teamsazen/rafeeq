@@ -15,6 +15,8 @@ struct ShareWords: Hashable, Sendable {
     /// The surah's name and the app's, in the app's language.
     let name: String
     let app: String
+    /// The app's icon, chosen in Settings.
+    let icon: String
     let urdu: Bool
     let ayahs: [Verse]
     let translation: String?
@@ -40,7 +42,7 @@ extension ShareWords {
         let ayahs = text.ayahs.filter { (first...last).contains($0.numberInSurah) }
         let translated = ayahs.compactMap { translation?[$0.number]?.trimmingCharacters(in: .whitespacesAndNewlines) }.joined(separator: " ")
         return ShareWords(
-            surah: surah, first: first, last: last, name: urdu ? SurahNames.urdu[surah] : text.englishName, app: tr("appTitle"), urdu: urdu,
+            surah: surah, first: first, last: last, name: urdu ? SurahNames.urdu[surah] : text.englishName, app: tr("appTitle"), icon: AppIcons.picture, urdu: urdu,
             ayahs: ayahs.map { ayah in
                 let words = IndoPakStore.shared.words(ayah)
                 return Verse(text: words?.text ?? ayah.withoutBismillah, mark: "\u{06DD}\(arabicDigits(ayah.numberInSurah))\(words?.signs ?? "")")

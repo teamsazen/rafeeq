@@ -9,7 +9,7 @@ struct DeveloperScreen: View {
     @State private var storedCount: Int?
     @State private var pendingCount: Int?
     @State private var permission: String?
-    @AppStorage(OnboardingWelcomeDesign.key) private var welcomeDesign = OnboardingWelcomeDesign.marquee
+    @AppStorage(OnboardingWelcomeDesign.key) private var welcomeDesign = OnboardingWelcomeDesign.jali
 
     var body: some View {
         let settings = RafeeqCore.Settings.shared

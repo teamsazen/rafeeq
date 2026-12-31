@@ -98,11 +98,11 @@ struct ComplicationView: View {
                     .font(.title3)
                     .widgetAccentable()
                     .widgetLabel {
-                        Text("\(name) \(clock)")
+                        Text(verbatim: "\(name) \(clock)")
                     }
             default:
                 // Inline: one line over the time.
-                Text("\(name) \(clock)")
+                Text(verbatim: "\(name) \(clock)")
             }
         } else {
             Image(systemName: "location.slash")
