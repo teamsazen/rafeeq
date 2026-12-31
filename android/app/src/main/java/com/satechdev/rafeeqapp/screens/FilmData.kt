@@ -18,6 +18,7 @@ import com.satechdev.rafeeqapp.data.hijri.HijriDate
 import com.satechdev.rafeeqapp.data.prayer.AsrMethod
 import com.satechdev.rafeeqapp.data.prayer.HighLatitude
 import com.satechdev.rafeeqapp.data.prayer.PrayerCalcMethod
+import com.satechdev.rafeeqapp.data.prayer.SUHOOR_BEFORE_FAJR
 import com.satechdev.rafeeqapp.data.prayer.UserLocation
 import com.satechdev.rafeeqapp.data.prayer.prayerTimes
 import com.satechdev.rafeeqapp.ui.Calligraphy
@@ -41,7 +42,7 @@ internal class FilmRamadan(val year: Int, val first: LocalDate, val last: LocalD
             fun day(date: LocalDate): Day {
                 val times = prayerTimes(place, date, PrayerCalcMethod.Karachi, AsrMethod.Hanafi, HighLatitude.AngleBased)
                 fun at(time: Long) = Instant.ofEpochMilli(time).atZone(zone).toLocalTime()
-                return Day(date, at(times.fajr).minusMinutes(1), at(times.maghrib))
+                return Day(date, at(times.fajr).minusMinutes(SUHOOR_BEFORE_FAJR), at(times.maghrib))
             }
             return FilmRamadan(year, first, first.plusDays(HijriDate.daysInMonth(year, 9) - 1L), List(5) { day(first.plusDays(it.toLong())) })
         }

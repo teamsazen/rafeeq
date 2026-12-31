@@ -67,9 +67,12 @@ enum class DayTime(val notifKey: NotifKey) {
 /** One time of the day: when it starts, and for a span (sunrise, noon, sunset, Tahajjud) when it ends. */
 class DayTimeEntry(val time: DayTime, val start: LocalDateTime, val end: LocalDateTime? = null)
 
+/** How long before Fajr suhoor ends, in minutes: a little early, to be safe. */
+const val SUHOOR_BEFORE_FAJR = 5L
+
 /**
  * The day's times in order. Sunrise lasts 15 minutes, noon is the 10 before Dhuhr and sunset
- * the 15 before Maghrib; Tahajjud runs from its start to the next Fajr; Suhoor ends a minute
+ * the 15 before Maghrib; Tahajjud runs from its start to the next Fajr; Suhoor ends a little
  * before Fajr and Iftar is at Maghrib, in Ramadan only.
  */
 fun PrayerDay.times(ramadan: Boolean): List<DayTimeEntry> {
@@ -78,7 +81,7 @@ fun PrayerDay.times(ramadan: Boolean): List<DayTimeEntry> {
     val dhuhr = t.dhuhr.local()
     val maghrib = t.maghrib.local()
     return buildList {
-        if (ramadan) add(DayTimeEntry(DayTime.Suhoor, t.fajr.local().minusMinutes(1)))
+        if (ramadan) add(DayTimeEntry(DayTime.Suhoor, t.fajr.local().minusMinutes(SUHOOR_BEFORE_FAJR)))
         add(DayTimeEntry(DayTime.Fajr, t.fajr.local()))
         add(DayTimeEntry(DayTime.Sunrise, sunrise, sunrise.plusMinutes(15)))
         add(DayTimeEntry(DayTime.Noon, dhuhr.minusMinutes(10), dhuhr))

@@ -94,14 +94,14 @@ struct DayTimeEntry: Identifiable {
 extension PrayerDay {
     /**
      * The day's times in order. Sunrise lasts 15 minutes, noon is the 10 before Dhuhr and sunset
-     * the 15 before Maghrib; Tahajjud runs from its start to the next Fajr; Suhoor ends a minute
+     * the 15 before Maghrib; Tahajjud runs from its start to the next Fajr; Suhoor ends a little
      * before Fajr and Iftar is at Maghrib, in Ramadan only.
      */
     func times(ramadan: Bool) -> [DayTimeEntry] {
         let t = today
         let sunrise = local(t.sunrise), dhuhr = local(t.dhuhr), maghrib = local(t.maghrib)
         var list: [DayTimeEntry] = []
-        if ramadan { list.append(DayTimeEntry(time: .suhoor, start: local(t.fajr).plusMinutes(-1))) }
+        if ramadan { list.append(DayTimeEntry(time: .suhoor, start: local(t.fajr).plusMinutes(-suhoorBeforeFajr))) }
         list += [
             DayTimeEntry(time: .fajr, start: local(t.fajr)),
             DayTimeEntry(time: .sunrise, start: sunrise, end: sunrise.plusMinutes(15)),

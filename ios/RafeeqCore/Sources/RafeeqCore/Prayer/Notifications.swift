@@ -211,7 +211,7 @@ public enum ReminderPlan {
                 ))
             }
             if ramadan {
-                add(.suhoor, times.fajr)
+                add(.suhoor, times.fajr - suhoorBeforeFajr * 60_000)
                 add(.iftar, times.maghrib)
             }
             add(.fajr, times.fajr)

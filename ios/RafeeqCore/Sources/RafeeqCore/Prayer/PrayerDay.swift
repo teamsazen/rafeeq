@@ -1,5 +1,8 @@
 import Foundation
 
+/// How long before Fajr suhoor ends, in minutes: a little early, to be safe.
+public let suhoorBeforeFajr = 5
+
 /// The text key of [prayer]'s name; Dhuhr is Jumma on Fridays, as on the Android home screen.
 public func prayerNameKey(_ prayer: Prayer, today: LocalDate) -> String {
     switch prayer {

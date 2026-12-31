@@ -138,7 +138,7 @@ object Reminders {
                 alarm(app, reminderId(day, key), time, title(key, Settings.language, local), body(key, Settings.language, location.city, local), channelFor(settings.sound(key), settings.volume(key)))
             }
             if (ramadan) {
-                add(NotifKey.Suhoor, times.fajr)
+                add(NotifKey.Suhoor, times.fajr - SUHOOR_BEFORE_FAJR * 60_000L)
                 add(NotifKey.Iftar, times.maghrib)
             }
             add(NotifKey.Fajr, times.fajr)

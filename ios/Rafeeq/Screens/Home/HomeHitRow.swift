@@ -138,7 +138,7 @@ private struct HomePrayerHitRow: View {
             case .sunset: day.local(t.maghrib).plusMinutes(-15)
             case .maghrib, .iftar: day.local(t.maghrib)
             case .isha: day.local(t.isha)
-            case .sehri: day.local(t.fajr).plusMinutes(-1)
+            case .sehri: day.local(t.fajr).plusMinutes(-suhoorBeforeFajr)
             case .tahajjud: day.tahajjudStart
             }
             return time(value)

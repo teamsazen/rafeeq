@@ -58,6 +58,15 @@ struct NotificationTests {
         #expect(plan.first?.body == "It's time for Asr.")
     }
 
+    @Test func suhoorEndsFiveMinutesBeforeFajr() {
+        // 2027-02-10 00:00 in Karachi, in Ramadan 1448.
+        let now = Date(timeIntervalSince1970: 1_802_199_600)
+        let plan = ReminderPlan.make(location: UserLocation(latitude: 24.86, longitude: 67.0), settings: NotificationSettings(), method: .karachi, asr: .hanafi,
+                                     highLatitude: .angleBased, hijriCorrection: .none, language: .english, days: 1, now: now, zone: TimeZone(identifier: "Asia/Karachi")!)
+        let suhoor = plan.first { $0.key == .suhoor }, fajr = plan.first { $0.key == .fajr }
+        #expect(suhoor != nil && fajr != nil && fajr!.at - suhoor!.at == 5 * 60_000)
+    }
+
     @Test func saysWhereAndWhatTime() {
         #expect(ReminderPlan.body(.asr, .english, city: "Islamabad") == "It's time for Asr in Islamabad.")
         #expect(ReminderPlan.body(.dhuhr, .english, city: "Jhelum", friday: true) == "It's time for Jumma in Jhelum.")

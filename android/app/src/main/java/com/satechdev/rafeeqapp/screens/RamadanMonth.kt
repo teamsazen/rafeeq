@@ -3,12 +3,13 @@ package com.satechdev.rafeeqapp.screens
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.hijri.HijriCorrection
 import com.satechdev.rafeeqapp.data.hijri.HijriDate
+import com.satechdev.rafeeqapp.data.prayer.SUHOOR_BEFORE_FAJR
 import com.satechdev.rafeeqapp.data.prayer.local
 import com.satechdev.rafeeqapp.data.prayer.prayerTimes
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** A day of Ramadan: when suhoor ends (a minute before Fajr) and iftar is (at Maghrib), once there is a location. */
+/** A day of Ramadan: when suhoor ends (a little before Fajr) and iftar is (at Maghrib), once there is a location. */
 internal class RamadanDay(val number: Int, val date: LocalDate, val suhoor: LocalDateTime?, val iftar: LocalDateTime?) {
     /** The day after an odd night of the last ten, as the night comes before its day. */
     val afterOddNight get() = number > 20 && number % 2 == 1
@@ -26,7 +27,7 @@ internal class RamadanMonth(val year: Int, private val correction: HijriCorrecti
     fun days(): List<RamadanDay> = List(length) { n ->
         val date = first.plusDays(n.toLong())
         val times = Settings.location?.let { prayerTimes(it, date, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude) }
-        RamadanDay(n + 1, date, times?.fajr?.local()?.minusMinutes(1), times?.maghrib?.local())
+        RamadanDay(n + 1, date, times?.fajr?.local()?.minusMinutes(SUHOOR_BEFORE_FAJR), times?.maghrib?.local())
     }
 
     companion object {

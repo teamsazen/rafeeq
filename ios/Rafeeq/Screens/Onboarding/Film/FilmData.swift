@@ -25,7 +25,7 @@ struct FilmRamadan {
         days = (0..<5).map { n in
             let date = first.plusDays(n)
             let times = prayerTimes(Self.place, date, .karachi, .hanafi, .angleBased, zone: Self.zone)
-            return Day(date: date, suhoor: LocalDateTime(epochMillis: times.fajr - 60_000, zone: Self.zone), iftar: LocalDateTime(epochMillis: times.maghrib, zone: Self.zone))
+            return Day(date: date, suhoor: LocalDateTime(epochMillis: times.fajr - suhoorBeforeFajr * 60_000, zone: Self.zone), iftar: LocalDateTime(epochMillis: times.maghrib, zone: Self.zone))
         }
     }
 

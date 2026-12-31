@@ -3,7 +3,7 @@ import RafeeqCore
 /// The Ramadan of a Hijri [year], its days moved by the person's Hijri correction.
 @MainActor
 struct RamadanMonth: Equatable {
-    /// A day of it: when suhoor ends (a minute before Fajr) and iftar is (at Maghrib), once there is a location.
+    /// A day of it: when suhoor ends (a little before Fajr) and iftar is (at Maghrib), once there is a location.
     struct Day: Identifiable, Equatable {
         let id: Int
         let date: LocalDate
@@ -37,7 +37,7 @@ struct RamadanMonth: Equatable {
         return (0...(last.epochDay - first.epochDay)).map { n in
             let date = first.plusDays(n)
             let times = settings.location.map { prayerTimes($0, date, settings.calcMethod, settings.asrMethod, settings.highLatitude) }
-            return Day(id: n + 1, date: date, suhoor: times.map { LocalDateTime(epochMillis: $0.fajr).plusMinutes(-1) }, iftar: times.map { LocalDateTime(epochMillis: $0.maghrib) })
+            return Day(id: n + 1, date: date, suhoor: times.map { LocalDateTime(epochMillis: $0.fajr).plusMinutes(-suhoorBeforeFajr) }, iftar: times.map { LocalDateTime(epochMillis: $0.maghrib) })
         }
     }
 

@@ -78,6 +78,7 @@ import com.satechdev.rafeeqapp.data.LastRead
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.ThemeMode
 import com.satechdev.rafeeqapp.data.prayer.PrayerDay
+import com.satechdev.rafeeqapp.data.prayer.SUHOOR_BEFORE_FAJR
 import com.satechdev.rafeeqapp.data.prayer.formatTime
 import com.satechdev.rafeeqapp.data.prayer.local
 import com.satechdev.rafeeqapp.data.quran.JuzNames
@@ -740,7 +741,7 @@ private fun PrayerRow(kind: PrayerKind, go: SearchGo) {
                 PrayerKind.Sunset -> t.maghrib.local().minusMinutes(15)
                 PrayerKind.Maghrib, PrayerKind.Iftar -> t.maghrib.local()
                 PrayerKind.Isha -> t.isha.local()
-                PrayerKind.Sehri -> t.fajr.local().minusMinutes(1)
+                PrayerKind.Sehri -> t.fajr.local().minusMinutes(SUHOOR_BEFORE_FAJR)
                 PrayerKind.Tahajjud -> day.tahajjudStart
             }
             formatTime(at, Settings.timeFormat, Settings.language)
