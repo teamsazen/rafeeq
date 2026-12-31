@@ -28,10 +28,8 @@ for d in mdpi:1 hdpi:1.5 xhdpi:2 xxhdpi:3 xxxhdpi:4; do
   magick $tmp/bg.png -resize $((108 * k))x$((108 * k)) $dir/ic_launcher_background.png
   magick $tmp/mono.png -resize $((108 * k))x$((108 * k)) $dir/ic_launcher_monochrome.png
 done
-# The logo in Onboarding and dialogs: one picture for light, dark and Ramadan.
-for name in logo logo_light logo_ramadan logo_ramadan_light; do
-  magick $tmp/full.png -resize 256x256 -quality 90 $res/drawable-nodpi/$name.webp
-done
+# The logo in Onboarding and dialogs.
+magick $tmp/full.png -resize 256x256 -quality 90 $res/drawable-nodpi/logo.webp
 # The notification's small icon: the white silhouette, trimmed to fill it.
 for d in mdpi:24 hdpi:36 xhdpi:48 xxhdpi:72 xxxhdpi:96; do
   size=${d#*:}
@@ -46,7 +44,5 @@ mkdir -p $ios
 magick $tmp/day.png -background '#2D5BD0' -alpha remove -alpha off $ios/AppIcon.png
 magick $tmp/night.png -background '#081A55' -alpha remove -alpha off $ios/AppIconDark.png
 # The iOS logo in Onboarding and dialogs, as Android's.
-for name in QuranLogo QuranLogoLight; do
-  magick $tmp/full.png -resize 256x256 $root/ios/Brands/Quran/Assets.xcassets/$name.imageset/$name.png
-done
+magick $tmp/full.png -resize 256x256 $root/ios/Brands/Quran/Assets.xcassets/QuranLogo.imageset/QuranLogo.png
 echo "Icons written."
