@@ -32,7 +32,7 @@ for icon in $icons classic; do
   name=ic_launcher_$icon picture=icon_$icon
   [[ $icon == light ]] && name=ic_launcher picture=logo
   # Android 8 and later: the two layers and the themed icon, at the sharpest density alone. The app's
-  # own icon is in main, where the Quran app has its own over it; the choices are Rafeeq's alone.
+  # own icon is in main, the choices in src/rafeeq.
   dir=$res/mipmap-xxxhdpi; [[ $icon != light ]] && dir=$root/android/app/src/rafeeq/res/mipmap-xxxhdpi
   mkdir -p $dir
   magick $tmp/$icon-bg.png -resize 432x432 -quality 94 $dir/${name}_background.webp

@@ -12,23 +12,21 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.quran.BismillahStyle
 import kotlin.math.min
 
 /**
- * The wordmark: Rafeeq's from assets/calligraphy.svg, the Quran app's "القرآن" from its flavor's
- * res/raw. Its one path is too long for a vector drawable, so it is read from res/raw once and kept.
+ * The wordmark, from assets/calligraphy.svg. Its one path is too long for a vector
+ * drawable, so it is read from res/raw once and kept.
  */
 object Calligraphy {
-    // The path's box: Rafeeq's SVG viewBox; the Quran app's "القرآن الكريم" (store/icons/quran_calligraphy.py)
-    // is already at the origin, 1000 wide.
-    val LEFT = if (BuildConfig.QURAN) 0f else 320f
-    val TOP = if (BuildConfig.QURAN) 0f else 632f
-    val WIDTH = if (BuildConfig.QURAN) 1000f else 1896f
-    val HEIGHT = if (BuildConfig.QURAN) 1022.2f else 1448f
+    // The path's box: the SVG's viewBox.
+    const val LEFT = 320f
+    const val TOP = 632f
+    const val WIDTH = 1896f
+    const val HEIGHT = 1448f
 
     @Volatile private var path: Path? = null
 
@@ -40,7 +38,7 @@ object Calligraphy {
     }
 }
 
-/** The round "القرآن الكريم" of the Qur'an tab, in both apps (res/raw/quran_mark_path.txt), 1000 × 1022.2 at the origin. */
+/** The round "القرآن الكريم" of the Qur'an tab (res/raw/quran_mark_path.txt), 1000 × 1022.2 at the origin. */
 object QuranMark {
     const val WIDTH = 1000f
     const val HEIGHT = 1022.2f
@@ -107,7 +105,7 @@ fun QuranMarkIcon(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/** The wordmark in [color], fitted and centred in its bounds: "رفیق", or the Quran app's "القرآن الكريم". */
+/** The wordmark in [color], fitted and centred in its bounds: "رفیق". */
 @Composable
 fun CalligraphyMark(color: Color, modifier: Modifier = Modifier) {
     val path = Calligraphy.path(LocalContext.current)

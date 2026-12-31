@@ -3,7 +3,6 @@
 // layout of the privacy and terms pages. The App Store and Google Play link here as Support.
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
-import { quran } from '../data/brand';
 
 const name = site.name;
 const mails = site.emails.map((e) => `<a href="mailto:${e}?subject=${encodeURIComponent(`${name} support`)}">${e}</a>`).join(' or ');
@@ -13,7 +12,7 @@ const sections = [
   {
     title: 'Contact us',
     body: [
-      `Email ${mails} and we will get back to you, usually within a few days. Tell us your device (${quran ? 'your phone’s model' : 'for example iPhone, iPad, Mac, Apple Watch or an Android phone'}), the app version from Settings, and what happened. A screenshot helps.`,
+      `Email ${mails} and we will get back to you, usually within a few days. Tell us your device (for example iPhone, iPad, Mac, Apple Watch or an Android phone), the app version from Settings, and what happened. A screenshot helps.`,
       'You can also send feedback from inside the app, in Settings.',
     ],
   },
@@ -28,7 +27,7 @@ const sections = [
     title: 'I don’t hear the Adhan or reminders',
     body: [
       `Turn on the reminders in ${name}’s Settings, and allow notifications for ${name} in your phone’s settings.`,
-      quran ? 'Make sure Do Not Disturb or battery saving is not silencing the app or stopping it in the background.' : 'On iPhone, make sure a Focus or Do Not Disturb is not silencing Rafeeq. Open the app now and then so it can top up the reminders for the coming days.',
+      'On iPhone, make sure a Focus or Do Not Disturb is not silencing Rafeeq. Open the app now and then so it can top up the reminders for the coming days.',
     ],
   },
   {
@@ -51,12 +50,12 @@ const sections = [
       `${name} is in English and Urdu, in light or dark. Change them in Settings.`,
     ],
   },
-  ...(quran ? [] : [{
+  {
     title: 'iPad, Mac and Apple Watch',
     body: [
       'One download covers iPhone, iPad and Mac. To add Rafeeq to your Apple Watch, open the Watch app on your iPhone and install it from the list of available apps. The watch shows the next prayer, today’s times and the Qibla, in step with your iPhone.',
     ],
-  }]),
+  },
   {
     title: 'Your data and privacy',
     body: [

@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://quran.bvoir.com/sitemap.xml

@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppIcon
@@ -98,8 +97,7 @@ fun AppShell() {
             MiniPlayerSlot()
             BottomBar(
                 selected = nav.tab,
-                // The Quran app's name is the Quran tab's too, so its Home is "Home".
-                labels = listOf(tr(if (BuildConfig.QURAN) R.string.tabHome else R.string.appTitle), tr(R.string.quran), tr(R.string.qibla), tr(R.string.settings)),
+                labels = listOf(tr(R.string.appTitle), tr(R.string.quran), tr(R.string.qibla), tr(R.string.settings)),
                 onSelect = { nav.tab = it },
             )
         }
@@ -110,8 +108,8 @@ fun AppShell() {
 private class Tab(val icon: Glyph?, val selectedIcon: Glyph?, val quranMark: Boolean = false)
 
 private val tabs = listOf(
-    if (BuildConfig.QURAN) Tab(Glyph.Mosque, Glyph.Mosque) else Tab(null, null), // Rafeeq's is its calligraphy.
-    Tab(null, null, quranMark = true), // In both apps.
+    Tab(null, null), // Rafeeq's calligraphy.
+    Tab(null, null, quranMark = true),
     Tab(Glyph.Qibla, Glyph.QiblaSolid),
     Tab(Glyph.Settings, Glyph.SettingsSolid),
 )

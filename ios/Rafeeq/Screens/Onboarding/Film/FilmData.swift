@@ -114,7 +114,7 @@ struct FilmPictures: Sendable {
             c.addPath(Calligraphy.quranMark)
             c.fillPath(using: .evenOdd)
         }
-        let pictures = Brand.quran ? Array(repeating: "QuranLogo", count: 6) : ["IconLight", "IconMoon", "IconMedium", "IconClassic", "IconDark", "IconCalligraphy"]
+        let pictures = ["IconLight", "IconMoon", "IconMedium", "IconClassic", "IconDark", "IconCalligraphy"]
         icons = pictures.map { picture in
             let side = CGRect(x: 0, y: 0, width: Self.icon, height: Self.icon)
             return Self.draw(side.size, scale) { _ in

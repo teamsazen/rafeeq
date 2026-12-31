@@ -16,7 +16,6 @@ import android.os.Build
 import android.os.SystemClock
 import android.widget.RemoteViews
 import com.satechdev.rafeeqapp.AppActivity
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
@@ -52,9 +51,9 @@ object LivePrayer {
     private const val KEY_MUTED_DATE = "muted_date"
     private const val KEY_DISMISSED_UNTIL = "dismissed_until"
 
-    // The app's light accent (Rafeeq teal, or the Quran app's blue), and a lighter cut for dark shades.
-    internal val ACCENT_LIGHT = (if (BuildConfig.QURAN) 0xFF2F5BD8 else 0xFF157E7B).toInt()
-    private val ACCENT_DARK = (if (BuildConfig.QURAN) 0xFF7FA6FF else 0xFF5CC2BC).toInt()
+    // The app's light accent (teal), and a lighter cut for dark shades.
+    internal val ACCENT_LIGHT = 0xFF157E7B.toInt()
+    private val ACCENT_DARK = 0xFF5CC2BC.toInt()
 
     private val colIds = intArrayOf(R.id.lp_col0, R.id.lp_col1, R.id.lp_col2, R.id.lp_col3, R.id.lp_col4, R.id.lp_col5)
     private val nameIds = intArrayOf(R.id.lp_name0, R.id.lp_name1, R.id.lp_name2, R.id.lp_name3, R.id.lp_name4, R.id.lp_name5)

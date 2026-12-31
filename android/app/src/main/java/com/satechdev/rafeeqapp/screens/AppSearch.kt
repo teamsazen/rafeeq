@@ -68,7 +68,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.LocalThemeReveal
@@ -147,7 +146,7 @@ class SearchGo(
 private class AppEntry(val title: Both, val where: Both, val icon: Glyph, val keys: String, val go: SearchGo.() -> Unit)
 
 /** Everything in the app a person might look for. Add every new feature here. */
-private fun appEntries(): List<AppEntry> = listOfNotNull(
+private fun appEntries(): List<AppEntry> = listOf(
     // Tabs
     AppEntry(Both("Home", "ہوم"), Both("Tab", "ٹیب"), Glyph.Mosque, "home rafeeq countdown ramadan eid events main ہوم") { tab(0) },
     AppEntry(Both("Qur'an", "قرآن"), Both("Tab", "ٹیب"), Glyph.QuranSolid, "quran koran surah juz para read tilawat قرآن سورت پارہ") { tab(1) },
@@ -181,7 +180,7 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Location", "مقام"), Both("Settings", "ترتیبات"), Glyph.Location, "location city country gps مقام شہر") { showLocationSheet(nav) },
     AppEntry(Both("App theme", "ایپ تھیم"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Palette, "theme dark light mode night تھیم") { showThemeSheet(scope, switchTheme) },
     AppEntry(Both("Bottom bar", "نیچے کی پٹی"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Apps, "bottom bar tab bar tabs icons names labels navigation نیچے ٹیب") { showTabBarSheet(scope) },
-    if (!LauncherIcon.OFFERED) null else AppEntry(Both("App icon", "ایپ کا آئیکن"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Apps, "app icon logo launcher change home screen light medium dark calligraphy full moon classic آئیکن لوگو بدلیں ہلکا درمیانہ گہرا خطاطی چاند") { showAppIconSheet(scope) },
+    AppEntry(Both("App icon", "ایپ کا آئیکن"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Apps, "app icon logo launcher change home screen light medium dark calligraphy full moon classic آئیکن لوگو بدلیں ہلکا درمیانہ گہرا خطاطی چاند") { showAppIconSheet(scope) },
     AppEntry(Both("Haptics", "ہیپٹکس"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Vibration, "haptics haptic vibration vibrate feedback tap buzz ہیپٹکس تھرتھراہٹ وائبریشن") { tab(3) },
     AppEntry(Both("Arrange Explore", "دریافت کی ترتیب"), Both("Home › Hold a card, then drag it", "ہوم › کارڈ دبا کر رکھیں، پھر کھینچیں"), Glyph.Apps, "arrange rearrange reorder swap move explore cards customize home layout order ہوم ترتیب دریافت کارڈ") { tab(0) },
     AppEntry(Both("Customize Today", "آج کو ترتیب دیں"), Both("Home › Prayer card", "ہوم › نماز کارڈ"), Glyph.Tune, "customize today times sunrise noon sunset tahajjud suhoor sehri iftar show hide آج طلوع غروب تہجد سحری افطار") { push(Route.CustomizeToday) },
@@ -211,11 +210,11 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Feedback", "فیڈبیک"), Both("Settings › Support", "ترتیبات › مدد"), Glyph.ChatBubble, "feedback suggestion contact report mistake error wrong ghalti feature request bug issue email support تبصرہ غلطی فیچر") { push(Route.Feedback) },
     AppEntry(Both("Rate this app", "ایپ کو ریٹ کریں"), Both("Settings › Support", "ترتیبات › مدد"), Glyph.StarBorder, "rate review stars play store ریٹ") { context.openLink(Links.PLAY_STORE, "") },
     AppEntry(Both("Share this app", "ایپ شیئر کریں"), Both("Settings › Support", "ترتیبات › مدد"), Glyph.Share, "share app friends family download link شیئر") { context.shareText(Links.DOWNLOAD) },
-    if (BuildConfig.QURAN) null else AppEntry(Both("Contribute", "تعاون کریں"), Both("Settings › Support", "ترتیبات › مدد"), Glyph.Code, "contribute github code open source") { context.openLink(Links.REPOSITORY, "") },
+    AppEntry(Both("Contribute", "تعاون کریں"), Both("Settings › Support", "ترتیبات › مدد"), Glyph.Code, "contribute github code open source") { context.openLink(Links.REPOSITORY, "") },
     AppEntry(Both("Privacy policy", "رازداری کی پالیسی"), Both("Settings › App info", "ترتیبات › ایپ"), Glyph.PrivacyTip, "privacy policy data رازداری") { context.openLink(Links.PRIVACY, "") },
     AppEntry(Both("Terms and conditions", "شرائط و ضوابط"), Both("Settings › App info", "ترتیبات › ایپ"), Glyph.Gavel, "terms conditions شرائط") { context.openLink(Links.TERMS, "") },
     AppEntry(Both("Licences", "لائسنس"), Both("Settings › App info", "ترتیبات › ایپ"), Glyph.Description, "licence license open source credits لائسنس") { push(Route.Licences) },
-    AppEntry(Both("Website", "ویب سائٹ"), Both("Settings › App info", "ترتیبات › ایپ"), Glyph.Public, if (BuildConfig.QURAN) "website official site bvoir about ویب سائٹ" else "website official site sazen other apps games about ویب سائٹ") { context.openLink(MAKER_WEBSITE, "") },
+    AppEntry(Both("Website", "ویب سائٹ"), Both("Settings › App info", "ترتیبات › ایپ"), Glyph.Public, "website official site sazen other apps games about ویب سائٹ") { context.openLink(SAZEN_WEBSITE, "") },
     AppEntry(Both("Version", "ورژن"), Both("Settings › App info", "ترتیبات › ایپ"), Glyph.Tag, "version what's new update ورژن") { push(Route.Version) },
 )
 

@@ -36,8 +36,6 @@
 
 # The Firebase config for release builds is project-specific; each developer adds their own.
 /android/app/src/rafeeqRelease/google-services.json
-/android/app/src/quranRelease/google-services.json
-/ios/Brands/*/Release/GoogleService-Info.plist
 /ios/Rafeeq/Release/GoogleService-Info.plist
 
 # Xcode
@@ -50,6 +48,3 @@ DerivedData/
 /store/listing/out/
 /store/listing/ready/
 /store/listing/composed/
-/store/listing-quran/out/
-/store/listing-quran/ready/
-/store/listing-quran/composed/

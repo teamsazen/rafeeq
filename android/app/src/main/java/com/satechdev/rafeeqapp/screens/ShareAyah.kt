@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.Navigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
@@ -94,8 +93,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val SHARE_TEXT = if (BuildConfig.QURAN) "Shared From Quran: Qibla & Prayer Times.\n\nYou Can Also Install The App: ${Links.PLAY_STORE}"
-else "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\n" +
+private const val SHARE_TEXT = "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\n" +
     "You Can Also Install The App: https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
 
 /** Opens the share sheet for an ayah: its picture, ready to send. */
@@ -243,7 +241,7 @@ internal class PictureSender(private val context: Context, private val text: (In
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/${if (BuildConfig.QURAN) "Quran" else "Rafeeq"}")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Rafeeq")
         }
         val place = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
         val written = runCatching { resolver.openOutputStream(place)?.use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } == true }.getOrDefault(false)

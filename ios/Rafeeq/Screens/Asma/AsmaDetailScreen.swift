@@ -96,7 +96,7 @@ struct AsmaDetailScreen: View {
         renderer.scale = 1080 / 373
         renderer.isOpaque = true
         guard let png = renderer.uiImage?.pngData() else { return }
-        let url = FileManager.default.temporaryDirectory.appending(path: "\(Brand.quran ? "Quran" : "Rafeeq") Picture.png")
+        let url = FileManager.default.temporaryDirectory.appending(path: "Rafeeq Picture.png")
         try? png.write(to: url)
         shared = SharedPicture(file: url)
     }

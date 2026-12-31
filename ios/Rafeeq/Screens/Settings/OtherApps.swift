@@ -22,7 +22,6 @@ let otherApps: [OtherApp] = []
 /// The team's apps in the app-wide search, as they are in Settings.
 @MainActor
 var otherAppEntries: [AppEntry] {
-    guard !Brand.quran else { return [] }
     let place = Bi("Settings › More from Sazen", "ترتیبات › سازن کی مزید ایپس")
     return otherApps.map { app in
         AppEntry(title: Bi(app.name, app.name), place: place, icon: .apps, keys: "\(app.tagline) \(app.taglineUr) sazen other apps games") {
@@ -32,10 +31,10 @@ var otherAppEntries: [AppEntry] {
 }
 
 /// The team's other apps at the end of Settings: each one's icon, name and a line on what it
-/// is for, so a glance tells what each is. A tap opens it on the App Store. Rafeeq's only.
+/// is for, so a glance tells what each is. A tap opens it on the App Store.
 struct MoreFromSazenSection: View {
     var body: some View {
-        if !Brand.quran && !otherApps.isEmpty {
+        if !otherApps.isEmpty {
             Section {
                 ForEach(otherApps) { app in
                     if let url = app.url {

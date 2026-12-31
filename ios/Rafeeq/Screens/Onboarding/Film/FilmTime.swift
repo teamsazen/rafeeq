@@ -82,7 +82,7 @@ enum FilmTime {
             Cue(at: years + 0.12, touch: .soft), Cue(at: years + 1.72, touch: .tick), Cue(at: years + 3.07, touch: .tick),
             Cue(at: dawn + 1.2, touch: .writing, strength: 0.8), Cue(at: fold + 0.98, touch: .firm),
         ]
-        if !Brand.quran { all += crossings(pass, ready, apart: 0.08) { iconAt($0) + 0.5 }.map { Cue(at: $0, touch: .tick) } }
+        all += crossings(pass, ready, apart: 0.08) { iconAt($0) + 0.5 }.map { Cue(at: $0, touch: .tick) }
         all.append(Cue(at: ready + 0.1, touch: .soft))
         return all.sorted { $0.at < $1.at }
     }()

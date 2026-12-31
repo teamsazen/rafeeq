@@ -1,9 +1,8 @@
 import { defineConfig } from 'astro/config';
 
-// `site` feeds canonical URLs and social preview links: Rafeeq's, or the Quran app's with
-// BRAND=quran (npm run build:quran, src/data/brand.ts).
+// `site` feeds canonical URLs and social preview links.
 export default defineConfig({
-  site: process.env.BRAND === 'quran' ? 'https://quran.bvoir.com' : 'https://rafeeq.teamsazen.com',
+  site: 'https://rafeeq.teamsazen.com',
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },

@@ -55,8 +55,6 @@
     <string name="feedbackTypeOther">Something else</string>
     <string name="versionEarlier">Earlier versions</string>
     <string name="openInStore">Open in Google Play</string>
-    <!-- The Quran app's Home tab; Rafeeq's shows its name. -->
-    <string name="tabHome">Home</string>
     <string name="moreFromSazen">More from Sazen</string>
     <string name="homeLayoutCountdown">Ramadan &amp; Eid countdown</string>
     <string name="homePrayerCard">Prayer card</string>

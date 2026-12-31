@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.ShareKind
@@ -85,11 +84,8 @@ internal fun HomeShareCard(modifier: Modifier = Modifier) {
             // Kept together, and centred beside the code.
             Column(Modifier.weight(1f)) {
                 Txt(tr(R.string.homeShareRafeeq), homeStyle(20, 24, homeInk, FontWeight.Bold), maxLines = 1, autoSize = true)
-                // The code is Rafeeq's own; the Quran app only sends its link.
-                if (!BuildConfig.QURAN) {
-                    Spacer(Modifier.height(3.dp))
-                    Txt(tr(R.string.homeShareScan), homeStyle(15, 16, homeSoft))
-                }
+                Spacer(Modifier.height(3.dp))
+                Txt(tr(R.string.homeShareScan), homeStyle(15, 16, homeSoft))
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Txt(tr(R.string.homeShareSend), homeStyle(17, 18, p.accent, FontWeight.SemiBold), maxLines = 1)
@@ -97,10 +93,8 @@ internal fun HomeShareCard(modifier: Modifier = Modifier) {
                     AppIcon(Glyph.ArrowForward, p.accent, 18.dp, Modifier.graphicsLayer { scaleX = if (urdu) -1f else 1f })
                 }
             }
-            if (!BuildConfig.QURAN) {
-                Spacer(Modifier.width(16.dp))
-                DrawnCode()
-            }
+            Spacer(Modifier.width(16.dp))
+            DrawnCode()
         }
     }
 }

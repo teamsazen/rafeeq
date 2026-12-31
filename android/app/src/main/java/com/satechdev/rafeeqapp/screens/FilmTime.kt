@@ -95,7 +95,7 @@ internal object FilmTime {
             add(Cue(YEARS + 3.07f, Touch.Tick))
             add(Cue(DAWN + 1.2f, Touch.Writing, .8f))
             add(Cue(FOLD + .98f, Touch.Firm))
-            if (LauncherIcon.OFFERED) crossings(PASS, READY, .08f) { iconAt(it) + .5f }.forEach { add(Cue(it, Touch.Tick)) }
+            crossings(PASS, READY, .08f) { iconAt(it) + .5f }.forEach { add(Cue(it, Touch.Tick)) }
             add(Cue(READY + .1f, Touch.Soft))
         }.sortedBy { it.at }
     }

@@ -39,13 +39,10 @@ struct HomeShareCard: View {
                             .settingsFont(.title3)
                             .bold()
                             .foregroundStyle(Color.primary)
-                        // The code is Rafeeq's own; the Quran app only sends its link.
-                        if !Brand.quran {
-                            Text(tr("homeShareScan"))
-                                .settingsFont(.subheadline)
-                                .foregroundStyle(Color.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        Text(tr("homeShareScan"))
+                            .settingsFont(.subheadline)
+                            .foregroundStyle(Color.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 7) {
                             Text(tr("homeShareSend"))
                             Image(systemName: "arrow.forward").imageScale(.small)
@@ -57,7 +54,7 @@ struct HomeShareCard: View {
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
-                    if !Brand.quran { code }
+                    code
                 }
                 .padding(16)
                 .contentShape(.rect)

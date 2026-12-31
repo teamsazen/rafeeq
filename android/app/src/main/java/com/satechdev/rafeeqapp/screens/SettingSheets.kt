@@ -48,7 +48,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.Toast
@@ -249,9 +248,8 @@ val otherApps = listOf(
     OtherApp("SalahLog", "Keep a record of your daily salah", "روزانہ نماز کا ریکارڈ رکھیں", R.drawable.other_app_salah_log, "com.track_prayer"),
 )
 
+/** Who made the app, whose website Settings opens. */
 const val SAZEN_WEBSITE = "https://teamsazen.com"
-/** Who made the app, whose website Settings opens: Sazen for Rafeeq, bVoir for the Quran app. */
-val MAKER_WEBSITE = if (BuildConfig.QURAN) "https://www.bvoir.com" else SAZEN_WEBSITE
 
 fun showOtherAppsSheet() = Sheets.show {
     val context = LocalContext.current

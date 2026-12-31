@@ -41,7 +41,7 @@
             android:windowSoftInputMode="adjustResize" />
         <!-- What the home screen opens, with the app's own icon. Its name is the activity's of the
              earlier versions, so the icons already on home screens keep working. The icons to choose
-             from in Settings (LauncherIcon.kt) are more of these, in Rafeeq's src/rafeeq. -->
+             from in Settings (LauncherIcon.kt) are more of these, in src/rafeeq. -->
         <activity-alias
             android:name=".MainActivity"
             android:targetActivity=".AppActivity"

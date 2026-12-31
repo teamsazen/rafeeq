@@ -257,9 +257,9 @@ private struct NeedsLocation: View {
     }
 }
 
-/// The colour of being on the Qibla: Rafeeq's green, or the Quran app's blue.
+/// The colour of being on the Qibla: Rafeeq's green.
 func compassGreen(_ p: Palette) -> Color {
-    Brand.quran ? (p.dark ? Color(hex: 0x6F93F0) : Color(hex: 0x1E3A8A)) : (p.dark ? Color(hex: 0x43807A) : Color(hex: 0x07524E))
+    p.dark ? Color(hex: 0x43807A) : Color(hex: 0x07524E)
 }
 
 private struct LiveCompass: View {

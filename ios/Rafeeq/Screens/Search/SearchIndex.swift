@@ -130,13 +130,11 @@ func appEntries() -> [AppEntry] {
         AppEntry(title: Bi("Privacy policy", "رازداری کی پالیسی"), place: info, icon: .privacyTip, keys: "privacy policy data رازداری") { $0.open(Links.privacy) },
         AppEntry(title: Bi("Terms and conditions", "شرائط و ضوابط"), place: info, icon: .gavel, keys: "terms conditions شرائط") { $0.open(Links.terms) },
         AppEntry(title: Bi("Licences", "لائسنس"), place: info, icon: .description, keys: "licence license open source credits لائسنس") { $0.push(.licences) },
-        AppEntry(title: Bi("Website", "ویب سائٹ"), place: info, icon: .public, keys: Brand.quran ? "website official site bvoir about ویب سائٹ" : "website official site sazen other apps games about ویب سائٹ") { $0.open(Links.maker) },
+        AppEntry(title: Bi("Website", "ویب سائٹ"), place: info, icon: .public, keys: "website official site sazen other apps games about ویب سائٹ") { $0.open(Links.sazen) },
         AppEntry(title: Bi("Version", "ورژن"), place: info, icon: .tag, keys: "version what's new update ورژن") { $0.push(.version) },
     ] + otherAppEntries
     // Rate this app opens the App Store, so not before Rafeeq is on it.
     if Links.appStore == nil { entries.removeAll { $0.title.en == "Rate this app" } }
-    // Rafeeq's own GitHub and its icons are not the Quran app's, as in Settings.
-    if Brand.quran { return entries.filter { !["Contribute", "App icon"].contains($0.title.en) } }
     // The bottom bar's style and haptics are the iPhone's (and the iPad's tabs'): not on the Mac.
     return entries.filter { entry in
         switch entry.title.en {
@@ -320,22 +318,18 @@ private func surahNameAndAyah(_ q: String, _ quran: QuranText?) -> QuranNumberQu
 /// The links the app opens outside itself.
 enum Links {
     static let repository = "https://github.com/teamsazen/Rafeeq"
-    /// The brand's own site: rafeeq.teamsazen.com, or quran.bvoir.com for the Quran app.
-    static let website = Brand.quran ? "https://quran.bvoir.com" : "https://rafeeq.teamsazen.com"
+    static let website = "https://rafeeq.teamsazen.com"
     static let privacy = "\(website)/privacy"
     static let terms = "\(website)/terms"
     /// The page that sends each phone to its store; what Share this app shares.
-    static let download = Brand.quran ? quranStore : "https://rafeeq.teamsazen.com/download"
-    /// The Quran app on Google Play: what it shares until it is on the App Store too.
-    private static let quranStore = "https://play.google.com/store/apps/details?id=com.bvoir.quran.qibla.prayer.times.indopak.hijri.calendar.namaz"
+    static let download = "https://rafeeq.teamsazen.com/download"
+    /// Who made the app, whose website Settings opens.
     static let sazen = "https://teamsazen.com"
-    /// Who made the app, whose website Settings opens: Sazen for Rafeeq, bVoir for the Quran app.
-    static let maker = Brand.quran ? "https://www.bvoir.com" : sazen
     static let supportEmail = "support@teamsazen.com"
-    /// Where feedback goes: the Quran app's to bVoir and to us.
-    static let feedbackEmails = Brand.quran ? ["infoBvoir@gmail.com", supportEmail] : [supportEmail]
-    /// Rafeeq on the App Store (iPhone, iPad and Mac); the Quran app has no App Store page yet.
-    static let appStore: String? = Brand.quran ? nil : "https://apps.apple.com/app/id6848578331"
+    /// Where feedback goes: to us.
+    static let feedbackEmails = [supportEmail]
+    /// Rafeeq on the App Store (iPhone, iPad and Mac).
+    static let appStore: String? = "https://apps.apple.com/app/id6848578331"
     static var store: String { appStore ?? download }
 }
 

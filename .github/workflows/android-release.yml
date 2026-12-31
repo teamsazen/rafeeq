@@ -41,7 +41,7 @@ concurrency:
 jobs:
   build:
     name: Build signed AAB and APK
-    # Rafeeq's own release only: the Quran app's fork (newjhelum1/quran) carries this file too.
+    # Not in forks.
     if: github.repository == 'teamsazen/Rafeeq'
     runs-on: ubuntu-latest
     timeout-minutes: 45

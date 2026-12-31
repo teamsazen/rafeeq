@@ -85,20 +85,16 @@ import androidx.compose.ui.layout.ContentScale
 
 /** Where Settings and search send people. */
 object Links {
-    /** The Quran app's Play listing (build.gradle.kts, productFlavors). */
-    private const val QURAN_STORE = "https://play.google.com/store/apps/details?id=com.bvoir.quran.qibla.prayer.times.indopak.hijri.calendar.namaz"
-    val PLAY_STORE = if (BuildConfig.QURAN) QURAN_STORE else "https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
-    /** Rafeeq's alone: the Quran app shows no Contribute. */
+    const val PLAY_STORE = "https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
     const val REPOSITORY = "https://github.com/teamsazen/Rafeeq"
-    /** The brand's own site: rafeeq.teamsazen.com, or quran.bvoir.com for the Quran app. */
-    private val SITE = if (BuildConfig.QURAN) "https://quran.bvoir.com" else "https://rafeeq.teamsazen.com"
+    private const val SITE = "https://rafeeq.teamsazen.com"
     val PRIVACY = "$SITE/privacy"
     val TERMS = "$SITE/terms"
-    /** The page that sends each phone to its store; what Share this app shares. The Quran app has its Play listing. */
-    val DOWNLOAD = if (BuildConfig.QURAN) QURAN_STORE else "https://rafeeq.teamsazen.com/download"
+    /** The page that sends each phone to its store; what Share this app shares. */
+    const val DOWNLOAD = "https://rafeeq.teamsazen.com/download"
     val SUPPORT_EMAIL = "support@teamsazen.com"
-    /** Where feedback goes: the Quran app's to bVoir and to us. */
-    val FEEDBACK_EMAILS = if (BuildConfig.QURAN) listOf("infoBvoir@gmail.com", SUPPORT_EMAIL) else listOf(SUPPORT_EMAIL)
+    /** Where feedback goes: to us. */
+    val FEEDBACK_EMAILS = listOf(SUPPORT_EMAIL)
 }
 
 private class Row(val key: String, val icon: Glyph, val title: String, val value: String? = null, @DrawableRes val mark: Int? = null, val markColors: Boolean = false, val markTint: Color? = null, val switch: Boolean? = null, val onClick: () -> Unit)
@@ -124,19 +120,18 @@ fun SettingsScreen(onBack: () -> Unit) {
         Row("bar", Glyph.Apps, tr(R.string.tabBarStyle), tr(if (HomeLayout.tabIconsOnly) R.string.tabBarIconsOnly else R.string.tabBarLabels)) { showTabBarSheet(scope) },
         Row("icon", Glyph.Apps, tr(R.string.appIcon), tr(LauncherIcon.current.title), mark = LauncherIcon.current.picture, markColors = true) { Analytics.event("settings_app_icon_opened"); showAppIconSheet(scope) },
         Row("haptics", Glyph.Vibration, tr(R.string.haptics), switch = Haptics.on) { Haptics.set(!Haptics.on) },
-    ).filter { LauncherIcon.OFFERED || it.key != "icon" }
+    )
     val support = listOf(
         Row("feedback", Glyph.ChatBubble, tr(R.string.feedback)) { Analytics.event("settings_feedback_tapped"); nav.push(Route.Feedback) },
         Row("rate", Glyph.StarBorder, tr(R.string.rateThisApp)) { Analytics.event("settings_rate_app_tapped"); context.open(Links.PLAY_STORE) },
         Row("share", Glyph.Share, tr(R.string.shareThisApp)) { Analytics.event("settings_share_app_tapped"); context.shareText(Links.DOWNLOAD) },
         Row("contribute", Glyph.Code, tr(R.string.contribute), mark = R.drawable.brand_github) { context.open(Links.REPOSITORY) },
-    ).filter { !BuildConfig.QURAN || it.key != "contribute" }
+    )
     val about = listOf(
         Row("privacy", Glyph.PrivacyTip, tr(R.string.privacyPolicy)) { Analytics.event("settings_privacy_opened"); context.open(Links.PRIVACY) },
         Row("terms", Glyph.Gavel, tr(R.string.termsAndConditions)) { Analytics.event("settings_terms_opened"); context.open(Links.TERMS) },
         Row("licences", Glyph.Description, tr(R.string.licenses)) { nav.push(Route.Licences) },
-        // The maker's website: Sazen's for Rafeeq, bVoir's (its V in its own blues) for the Quran app.
-        Row("website", Glyph.Public, tr(R.string.website), mark = if (BuildConfig.QURAN) R.drawable.brand_bvoir else R.drawable.brand_sazen, markColors = BuildConfig.QURAN, markTint = if (palette.dark) Color.White else Color.Black) { Analytics.event("settings_website_opened"); context.open(MAKER_WEBSITE) },
+        Row("website", Glyph.Public, tr(R.string.website), mark = R.drawable.brand_sazen, markTint = if (palette.dark) Color.White else Color.Black) { Analytics.event("settings_website_opened"); context.open(SAZEN_WEBSITE) },
         Row("version", Glyph.Tag, tr(R.string.version), BuildConfig.VERSION_NAME) { nav.push(Route.Version) },
     )
 
@@ -170,10 +165,8 @@ fun SettingsScreen(onBack: () -> Unit) {
             list("support", support)
             listTitle("about-title") { tr(R.string.settingsSectionAppInfo) }
             list("about", about)
-            if (!BuildConfig.QURAN) {
-                listTitle("more-title") { tr(R.string.moreFromSazen) }
-                item(key = "more-apps") { MoreApps() }
-            }
+            listTitle("more-title") { tr(R.string.moreFromSazen) }
+            item(key = "more-apps") { MoreApps() }
         }
     }
 }

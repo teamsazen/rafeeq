@@ -358,8 +358,7 @@ private fun DrawScope.light(t: Float) {
 private fun DrawScope.icons(kit: FilmKit, t: Float, open: Float) {
     if (t < FilmTime.FOLD + .95f) return
     val icons = kit.pictures?.icons ?: return
-    // The Quran app has its one icon.
-    val at = if (LauncherIcon.OFFERED) FilmTime.iconAt(t) else 0f
+    val at = FilmTime.iconAt(t)
     val up = both(part(open, 0f, .8f))
     val near = out(part(t, FilmTime.FOLD + .95f, FilmTime.FOLD + 1.5f))
     // The middle one last, over the others.
@@ -367,7 +366,7 @@ private fun DrawScope.icons(kit: FilmKit, t: Float, open: Float) {
         val z = j - at
         val a = abs(z)
         val middle = a < .5f
-        if (a > 2.2f || !LauncherIcon.OFFERED && !middle || middle && t < FilmTime.FOLD + 1.05f) continue
+        if (a > 2.2f || middle && t < FilmTime.FOLD + 1.05f) continue
         val alpha = (1 - (a - 1.2f).coerceIn(0f, 1f)) * if (middle) 1f else near * (1 - up)
         if (alpha <= .004f) continue
         val side = mix(FilmPictures.ICON, 96f, soft(a.coerceAtMost(1f))) * if (middle) mix(1f, .56f, up) else 1f

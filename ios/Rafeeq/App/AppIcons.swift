@@ -18,10 +18,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 final class AppIcons {
     static let shared = AppIcons()
 
-    /// The Quran app has its one icon, and a Mac's icon can't be changed.
-    static var offered: Bool { !Brand.quran && !isMac && UIApplication.shared.supportsAlternateIcons }
+    /// A Mac's icon can't be changed.
+    static var offered: Bool { !isMac && UIApplication.shared.supportsAlternateIcons }
     /// The icon in use, among the app's pictures.
-    static var picture: String { Brand.quran ? "QuranLogo" : shared.current.picture }
+    static var picture: String { shared.current.picture }
 
     private(set) var current: AppIconChoice
 

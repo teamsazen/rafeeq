@@ -124,8 +124,7 @@ struct SettingsScreen: View {
                 }
                 .simultaneousGesture(TapGesture().onEnded { Insights.shared.countShare() })
             }
-            // Rafeeq's own GitHub is not the Quran app's.
-            if !Brand.quran, let url = URL(string: Links.repository) {
+            if let url = URL(string: Links.repository) {
                 Link(destination: url) {
                     SettingsRowLabel(title: tr("contribute"), icon: .mark("BrandGitHub"), external: true)
                 }
@@ -150,12 +149,12 @@ struct SettingsScreen: View {
             NavigationLink(value: Route.licences) {
                 SettingsRowLabel(title: tr("licenses"), icon: .symbol("text.book.closed"))
             }
-            // The maker's website: Sazen's for Rafeeq, bVoir's for the Quran app; the mark in the text colour.
-            if let url = URL(string: Links.maker) {
+            // The maker's website, Sazen's; the mark in the text colour.
+            if let url = URL(string: Links.sazen) {
                 Link(destination: url) {
                     SettingsRowLabel(
                         title: tr("website"),
-                        icon: Brand.quran ? .mark("BrandBvoir") : .mark("BrandSazen"),
+                        icon: .mark("BrandSazen"),
                         external: true
                     )
                 }

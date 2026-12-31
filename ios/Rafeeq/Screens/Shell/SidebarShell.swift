@@ -61,7 +61,7 @@ struct SidebarShell<Destination: View>: View {
                 }
             }
             .listStyle(.sidebar)
-            .navigationTitle(Brand.quran ? "Quran" : "Rafeeq")
+            .navigationTitle("Rafeeq")
             .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 320)
             .tint(p.accent)
         } detail: {

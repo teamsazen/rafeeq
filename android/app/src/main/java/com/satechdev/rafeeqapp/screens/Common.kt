@@ -200,7 +200,7 @@ fun SettingsCard(
     foreground: Color? = null,
     /** A brand's own mark (a vector drawable), drawn in place of [icon] in the same tint. */
     @DrawableRes mark: Int? = null,
-    /** Draws [mark] in its own colours instead (as bVoir's V, or the app's icon). */
+    /** Draws [mark] in its own colours instead (as the app's icon). */
     markColors: Boolean = false,
     /** Draws [mark] in this colour instead of the icon's (Sazen's S in black, or white in the dark). */
     markTint: Color? = null,

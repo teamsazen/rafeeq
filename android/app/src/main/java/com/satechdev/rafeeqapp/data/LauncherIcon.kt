@@ -14,7 +14,6 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 
 /**
@@ -34,8 +33,6 @@ enum class LauncherIcon(val id: String, private val alias: String, @param:Drawab
     Classic("classic", "IconClassic", R.drawable.icon_classic, R.string.iconClassic);
 
     companion object {
-        /** The Quran app has its one icon. */
-        const val OFFERED = !BuildConfig.QURAN
         private const val KEY = "icon"
 
         var current by mutableStateOf(Light)
@@ -45,7 +42,7 @@ enum class LauncherIcon(val id: String, private val alias: String, @param:Drawab
 
         /** Reads what was chosen; a notification does this too, before the app has opened. */
         fun load(context: Context) {
-            val id = if (OFFERED) prefs(context).getString(KEY, null) else null
+            val id = prefs(context).getString(KEY, null)
             current = entries.find { it.id == id } ?: Light
         }
 
@@ -61,7 +58,6 @@ enum class LauncherIcon(val id: String, private val alias: String, @param:Drawab
          * so this is done once the app has left the screen.
          */
         fun apply(context: Context) {
-            if (!OFFERED) return
             val packages = context.packageManager
             // The chosen one comes on first: the app is never without an icon.
             for (icon in entries.sortedByDescending { it == current }) {

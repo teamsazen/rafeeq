@@ -162,7 +162,7 @@ struct FeedbackScreen: View {
         }
     }
 
-    private var subject: String { "\(Brand.quran ? "Quran" : "Rafeeq"): \(kind.subject)" }
+    private var subject: String { "Rafeeq: \(kind.subject)" }
 
     private var emailBody: String {
         "\(message.trimmingCharacters(in: .whitespacesAndNewlines))\n\n\n— \(DeviceInfo.block(language: language.rtl ? "Urdu" : "English"))\n"

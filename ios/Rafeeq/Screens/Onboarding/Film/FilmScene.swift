@@ -273,12 +273,11 @@ struct FilmPen {
     /// The app's own icon first and last, the others passing between, a glimpse of what can be chosen in Settings.
     private func icons(_ c: GraphicsContext, _ t: Double, _ open: Double) {
         guard t >= FilmTime.fold + 0.95, let icons = pictures?.icons else { return }
-        // The Quran app has its one icon.
-        let place = Brand.quran ? 0 : FilmTime.iconAt(t), up = both(part(open, 0, 0.8)), near = out(part(t, FilmTime.fold + 0.95, FilmTime.fold + 1.5))
+        let place = FilmTime.iconAt(t), up = both(part(open, 0, 0.8)), near = out(part(t, FilmTime.fold + 0.95, FilmTime.fold + 1.5))
         // The middle one last, over the others.
         for j in (-1...7).sorted(by: { abs(Double($0) - place) > abs(Double($1) - place) }) {
             let z = Double(j) - place, a = abs(z), middle = a < 0.5
-            if a > 2.2 || Brand.quran && !middle || middle && t < FilmTime.fold + 1.05 { continue }
+            if a > 2.2 || middle && t < FilmTime.fold + 1.05 { continue }
             let alpha = (1 - min(max(a - 1.2, 0), 1)) * (middle ? 1 : near * (1 - up))
             guard alpha > 0.004 else { continue }
             let side = mix(FilmPictures.icon, 96, soft(min(a, 1))) * (middle ? mix(1, 0.56, up) : 1)

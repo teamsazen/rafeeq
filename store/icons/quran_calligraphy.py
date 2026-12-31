@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Makes the Quran app's wordmark, "القرآن الكريم" in round thuluth, as one outline:
-android/app/src/quran/res/raw/calligraphy_path.txt, which both apps draw (the splash's dots flow onto
-it, then it fills; ui/Calligraphy.kt, UI/Calligraphy.swift) and the icon (store/icons/quran.html) shows.
+"""Makes the Qur'an tab's mark, "القرآن الكريم" in round thuluth, as one outline:
+android/app/src/main/res/raw/quran_mark_path.txt, which both platforms draw (ui/Calligraphy.kt,
+UI/Calligraphy.swift) and the app icon (store/icons/rafeeq-icons.html) shows.
 The font is used only here, once: the apps carry the path, never the font.
 
 The glyph is U+FC90 of the King Fahd Glorious Quran Printing Complex's surah-name font
 (QCF_FullSurah_HD_COLOR, surah_names.ttf). It unites the glyph's contours into one outline, flattens
 the curves into lines (the apps read only M, L and Z), and moves it to the origin, 1000 wide. If the
-height changes, change Calligraphy.HEIGHT on both platforms.
+height changes, change the mark's box on both platforms.
 
   python3 -m venv /tmp/qc && /tmp/qc/bin/pip install fonttools skia-pathops
   /tmp/qc/bin/python store/icons/quran_calligraphy.py path/to/surah_names.ttf
@@ -21,7 +21,7 @@ from fontTools.ttLib import TTFont
 
 FONT = sys.argv[1]
 CODEPOINT = 0xFC90
-OUT = Path(__file__).resolve().parents[2] / "android/app/src/quran/res/raw/calligraphy_path.txt"
+OUT = Path(__file__).resolve().parents[2] / "android/app/src/main/res/raw/quran_mark_path.txt"
 
 tt = TTFont(FONT)
 glyphs = tt.getGlyphSet()

@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Makes the iOS app's English and Urdu strings from the Android app's, by the same keys.
-The Quran app (ios/Brands/Quran/Strings) gets the same, with its brand's strings over them
-(android/app/src/quran/res/values*/brand_strings.xml), as its Android flavor does.
 
-Run from the repository root after changing android/app/src/main/res/values*/ or a brand's strings:
+Run from the repository root after changing android/app/src/main/res/values*/:
 python3 ios/scripts/strings.py
 """
 import re
@@ -13,8 +11,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "android/app/src/main/res"
 OUT = ROOT / "ios/Rafeeq/Strings"
-BRAND_RES = ROOT / "android/app/src/quran/res"
-BRAND_OUT = ROOT / "ios/Brands/Quran/Strings"
 
 
 def text(node):
@@ -37,6 +33,7 @@ def escape(s):
 # Strings only the iOS app has, added over the Android ones.
 IOS_ONLY = {
     "en": {"menuGo": "Go",
+           "tabHome": "Home",
            "sixteenLineNextPage": "Next page",
            "sixteenLinePreviousPage": "Previous page",
            "watchNeedsLocation": "Open Rafeeq on your iPhone once, or use this watch's location, to see the prayer times here.",
@@ -87,7 +84,8 @@ IOS_ONLY = {
            "homeForbiddenSubtitle": "Sunrise, noon and sunset",
            "versionEarlier": "Earlier versions",
            "openInStore": "Open in the App Store"},
-    "ur": {"menuGo": "جائیں",
+    "ur": {"tabHome": "ہوم",
+           "menuGo": "جائیں",
            "sixteenLineNextPage": "اگلا صفحہ",
            "sixteenLinePreviousPage": "پچھلا صفحہ",
            "watchNeedsLocation": "یہاں نماز کے اوقات دیکھنے کے لیے ایک بار آئی فون پر رفیق کھولیں، یا اس واچ کا مقام استعمال کریں۔",
@@ -158,8 +156,7 @@ def write(folder, lang, strings):
     (target / "Localizable.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-# Why the app asks for each permission, shown in the system's prompt (InfoPlist.strings),
-# by the brand's name. App Review rejects an app whose prompts don't say what it is for.
+# Why the app asks for each permission, shown in the system's prompt (InfoPlist.strings). App Review rejects an app whose prompts don't say what it is for.
 PERMISSIONS = {
     "en": {
         "NSLocationWhenInUseUsageDescription": "{app} uses your location to work out the prayer times and the Qibla direction where you are. It is not sent to us or shared with anyone.",
@@ -172,14 +169,14 @@ PERMISSIONS = {
         "NSPhotoLibraryAddUsageDescription": "جب آپ تصویر محفوظ کریں تو {app} آپ کی بنائی ہوئی آیت اور اسماء کی تصاویر آپ کی فوٹوز میں محفوظ کرتی ہے۔",
     },
 }
-APP_NAMES = {"en": {"Rafeeq": "Rafeeq", "Quran": "Quran"}, "ur": {"Rafeeq": "رفیق", "Quran": "قرآن ایپ"}}
+APP_NAMES = {"en": "Rafeeq", "ur": "رفیق"}
 
 
-def write_permissions(folder, lang, brand):
+def write_permissions(folder, lang):
     target = folder / f"{lang}.lproj"
     target.mkdir(parents=True, exist_ok=True)
     lines = ["/* Made by ios/scripts/strings.py; do not edit by hand. */", ""]
-    name = APP_NAMES[lang][brand]
+    name = APP_NAMES[lang]
     lines += [f'"{k}" = "{escape(v.format(app=name))}";' for k, v in sorted(PERMISSIONS[lang].items())]
     (target / "InfoPlist.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -190,8 +187,5 @@ for folder, lang in (("values", "en"), ("values-ur", "ur")):
         read(RES / folder / name, strings)
     strings.update(IOS_ONLY[lang])
     write(OUT, lang, strings)
-    write_permissions(OUT, lang, "Rafeeq")
-    write_permissions(BRAND_OUT, lang, "Quran")
-    read(BRAND_RES / folder / "brand_strings.xml", strings)
-    write(BRAND_OUT, lang, strings)
+    write_permissions(OUT, lang)
     print(lang, len(strings))

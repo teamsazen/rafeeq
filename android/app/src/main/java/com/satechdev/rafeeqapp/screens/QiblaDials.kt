@@ -177,12 +177,9 @@ private fun TurnPill(off: Float, facing: Boolean) {
     }
 }
 
-/** The colour of being on the Qibla: Rafeeq's green, or the Quran app's blue. */
+/** The colour of being on the Qibla: Rafeeq's green. */
 @Composable
-internal fun compassGreenColor() = when {
-    com.satechdev.rafeeqapp.BuildConfig.QURAN -> if (palette.dark) Color(0xFF6F93F0) else Color(0xFF1E3A8A)
-    else -> if (palette.dark) Color(0xFF43807A) else Color(0xFF07524E)
-}
+internal fun compassGreenColor() = if (palette.dark) Color(0xFF43807A) else Color(0xFF07524E)
 
 /**
  * The Halo look: a large reading in the middle of a ring of directions with no

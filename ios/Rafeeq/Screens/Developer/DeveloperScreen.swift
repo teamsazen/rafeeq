@@ -14,7 +14,6 @@ struct DeveloperScreen: View {
         let settings = RafeeqCore.Settings.shared
         List {
             Section("App") {
-                LabeledContent("Brand", value: Brand.quran ? "Quran" : "Rafeeq")
                 LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "–")
                 LabeledContent("Version", value: Self.version)
                 LabeledContent("iOS", value: UIDevice.current.systemVersion)

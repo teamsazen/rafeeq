@@ -1,17 +1,16 @@
 import RafeeqCore
 import SwiftUI
 
-/// The wordmark, from the path in calligraphy_path.txt, as the Android app's ui/Calligraphy.kt:
-/// Rafeeq's from assets/calligraphy.svg, the Quran app's "القرآن الكريم" from its flavor's res/raw
-/// (store/icons/quran_calligraphy.py).
+/// The wordmark, from the path in calligraphy_path.txt, as the Android app's ui/Calligraphy.kt,
+/// from assets/calligraphy.svg.
 enum Calligraphy {
-    // The path's box: Rafeeq's SVG viewBox; the Quran app's is at the origin, 1000 wide.
-    static let viewBox = Brand.quran ? CGRect(x: 0, y: 0, width: 1000, height: 1022.2) : CGRect(x: 320, y: 632, width: 1896, height: 1448)
+    // The path's box: the SVG's viewBox.
+    static let viewBox = CGRect(x: 320, y: 632, width: 1896, height: 1448)
 
     /// The path has only absolute M, L and Z commands. Immutable once built, so safe to share.
     nonisolated(unsafe) static let path: CGPath = load("calligraphy_path")
 
-    /// The round "القرآن الكريم" of the Qur'an tab, in both apps (quran_mark_path.txt), 1000 × 1022.2 at the origin.
+    /// The round "القرآن الكريم" of the Qur'an tab (quran_mark_path.txt), 1000 × 1022.2 at the origin.
     nonisolated(unsafe) static let quranMark: CGPath = load("quran_mark_path")
     static let quranMarkBox = CGRect(x: 0, y: 0, width: 1000, height: 1022.2)
 
@@ -99,7 +98,7 @@ struct CalligraphyShape: Shape {
     }
 }
 
-/// The wordmark in [color], fitted and centred in its frame: "رفیق", or the Quran app's "القرآن الكريم".
+/// The wordmark in [color], fitted and centred in its frame: "رفیق".
 struct CalligraphyMark: View {
     let color: Color
 

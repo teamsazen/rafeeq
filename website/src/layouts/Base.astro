@@ -4,7 +4,6 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Logo from '../components/Logo.astro';
 import { site, downloads } from '../data/site';
-import { quran } from '../data/brand';
 
 interface Props {
   title?: string;
@@ -17,7 +16,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
 ---
 
 <!doctype html>
-<html lang="en" data-brand={quran ? 'quran' : 'rafeeq'}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -29,7 +28,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
     <!-- Google shows a favicon only at a multiple of 48 px, so the PNGs come first. -->
     <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
     <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
-    {!quran && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="google-play-app" content={`app-id=${site.playId}`} />

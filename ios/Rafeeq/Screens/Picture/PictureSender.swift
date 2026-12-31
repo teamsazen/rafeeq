@@ -1,9 +1,7 @@
 import Photos
 import SwiftUI
 
-let pictureShareText = Brand.quran
-    ? "Shared From Quran: Qibla & Prayer Times.\n\nYou Can Also Install The App: \(Links.store)"
-    : "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\nYou Can Also Install The App: \(Links.website)"
+let pictureShareText = "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\nYou Can Also Install The App: \(Links.website)"
 
 /// Shares, saves and copies an ayah's picture; [busy] while one is being drawn in full.
 @MainActor @Observable
@@ -17,7 +15,7 @@ final class PictureSender {
 
     func share(_ look: ShareLook, _ words: ShareWords, dark: Bool) {
         draw(look, words, dark) { png in
-            let url = FileManager.default.temporaryDirectory.appending(path: "\(Brand.quran ? "Quran" : "Rafeeq") \(words.reference.replacing(":", with: "-")).png")
+            let url = FileManager.default.temporaryDirectory.appending(path: "Rafeeq \(words.reference.replacing(":", with: "-")).png")
             guard (try? png.write(to: url)) != nil else { return }
             self.shared = SharedPicture(file: url)
         }

@@ -1,7 +1,6 @@
 <!doctype html>
-<!-- Rafeeq's launcher icon, 1024px: the Quran app's "Star Tile" (quran.html) in Rafeeq's colours, an
-     ivory eight-pointed star with a gold edge, holding "القرآن الكريم" (the Quran app's outline,
-     android/app/src/quran/res/raw/calligraphy_path.txt) in deep teal, on Rafeeq's teal with a faint
+<!-- Rafeeq's launcher icon, 1024px: "Star Tile", an
+     ivory eight-pointed star with a gold edge, holding "القرآن الكريم" (android/app/src/main/res/raw/quran_mark_path.txt) in deep teal, on Rafeeq's teal with a faint
      lattice of the same star.
      Modes by hash: none or #day = the icon for the phone's light mode, #night = for its dark mode,
      #fg = Android's adaptive foreground (the star in the safe zone, transparent), #bg = its background,
@@ -34,7 +33,7 @@ const star = (x, y, r) => {
 let lattice = '';
 for (let y = -64; y < 1100; y += 128) for (let x = -64; x < 1100; x += 128) lattice += `<path d="${star(x, y, 52)}"/>`;
 const [upper, lower] = night ? ['#0B4A47', '#022624'] : ['#16766F', '#053F3C'];
-fetch('../../android/app/src/quran/res/raw/calligraphy_path.txt').then(r => r.text()).then(d => {
+fetch('../../android/app/src/main/res/raw/quran_mark_path.txt').then(r => r.text()).then(d => {
 const background = `
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${upper}"/><stop offset="1" stop-color="${lower}"/></linearGradient>
   <rect width="1024" height="1024" fill="url(#bg)"/>
