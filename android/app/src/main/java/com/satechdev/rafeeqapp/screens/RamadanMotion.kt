@@ -17,16 +17,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.satechdev.rafeeqapp.ui.reducedMotion
 import kotlinx.coroutines.coroutineScope
@@ -46,7 +41,7 @@ internal fun ease(t: Float, from: Float, to: Float): Float {
  * iftar, the sky falls behind and the lanterns swing. With no motion wanted it is all in its place.
  */
 @Stable
-internal class RamadanMotion(val still: Boolean, private val list: LazyListState, opened: Boolean) {
+internal class RamadanMotion(val still: Boolean, private val list: LazyListState, private val dayLong: Float, opened: Boolean) {
     private val opening = Animatable(if (still || opened) 1f else 0f)
     private val sway = Animatable(0f)
 
@@ -65,6 +60,9 @@ internal class RamadanMotion(val still: Boolean, private val list: LazyListState
         list.firstVisibleItemIndex > 0 -> 1e5f
         else -> list.firstVisibleItemScrollOffset.toFloat()
     }
+
+    /** How much of the card's day the scrolling has passed. */
+    val passed get() = (scrolled / dayLong).coerceIn(0f, 1f)
 
     suspend fun run() = coroutineScope {
         if (still) return@coroutineScope
@@ -94,26 +92,28 @@ internal class RamadanMotion(val still: Boolean, private val list: LazyListState
 internal fun rememberRamadanMotion(list: LazyListState): RamadanMotion {
     val still = reducedMotion()
     var opened by rememberSaveable { mutableStateOf(false) }
-    val motion = remember { RamadanMotion(still, list, opened) }
+    val dayLong = with(LocalDensity.current) { DayLong.toPx() }
+    val motion = remember(dayLong) { RamadanMotion(still, list, dayLong, opened) }
     LaunchedEffect(motion) { opened = true; motion.run() }
     return motion
 }
 
-/** Content that comes up to its place the first time it is there. */
+/** Content that comes up to its place the first time it is there: out of nothing as the page opens, but never leaving an empty place as it is scrolled. */
 @Composable
 internal fun RamadanMotion.Rising(key: String, wait: Int, content: @Composable (come: () -> Float) -> Unit) {
     val seen = remember { still || key in shown }
+    val opens = remember { open < 1f && scrolled == 0f }
     val come = remember { Animatable(if (seen) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (seen) return@LaunchedEffect
         shown += key
-        delay(wait.toLong())
+        if (opens) delay(wait.toLong())
         come.animateTo(1f, tween(420, easing = LinearEasing))
     }
     Box(Modifier.graphicsLayer {
         val t = ease(come.value, 0f, 1f)
-        alpha = t
-        translationY = (1 - t) * 22.dp.toPx()
+        alpha = if (opens) t else 1f
+        translationY = (1 - t) * (if (opens) 22 else 12).dp.toPx()
     }) { content { come.value } }
 }
 
@@ -126,10 +126,10 @@ internal fun RamadanMotion.Told(key: String, content: @Composable (told: () -> F
     LaunchedEffect(near) {
         if (!near || seen) return@LaunchedEffect
         shown += key
-        told.animateTo(1f, tween(1900, easing = LinearEasing))
+        told.animateTo(1f, tween((TOLD * 1000).toInt(), easing = LinearEasing))
     }
     Box(if (near) Modifier else Modifier.onGloballyPositioned {
-        if (it.positionInRoot().y < it.findRootCoordinates().size.height * .8f) near = true
+        if (it.positionInRoot().y < it.findRootCoordinates().size.height * .9f) near = true
     }) { content { told.value } }
 }
 
@@ -139,19 +139,3 @@ internal fun Modifier.toldAt(told: () -> Float, from: Float, to: Float) = graphi
     alpha = t
     translationY = (1 - t) * 14.dp.toPx()
 }
-
-/** Uncovered from right to left, as it is written, between [from] and [to] of [told]. */
-internal fun Modifier.writtenAt(told: () -> Float, from: Float, to: Float) =
-    graphicsLayer { compositingStrategy = if (told() < to) CompositingStrategy.Offscreen else CompositingStrategy.Auto }.drawWithContent {
-        drawContent()
-        val t = ((told() - from) / (to - from)).coerceIn(0f, 1f)
-        if (t == 1f) return@drawWithContent
-        val soft = 60.dp.toPx()
-        val edge = (size.width + soft) * (1 - t)
-        // Taller than its line: some marks stand out of it.
-        val out = 24.dp.toPx()
-        drawRect(
-            Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = edge - soft, endX = edge),
-            Offset(0f, -out), size.copy(height = size.height + 2 * out), blendMode = BlendMode.DstIn,
-        )
-    }

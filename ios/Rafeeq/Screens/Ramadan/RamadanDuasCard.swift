@@ -39,8 +39,8 @@ struct RamadanDuasCard: View {
     }
 }
 
-/// What is said, told in its turn once it has come into the screen: its time, its words as they
-/// are written, then what they mean and where they are from.
+/// What is said, told in its turn once it has come into the screen: its time, then its words and
+/// what they mean gathering out of dust, and where they are from.
 private struct Dua: View {
     let motion: RamadanMotion
     let title: String, text: String, meaning: String, source: String
@@ -50,31 +50,34 @@ private struct Dua: View {
     @ScaledMetric(relativeTo: .title2) private var arabic: CGFloat = 27
 
     var body: some View {
-        let lines = text.split(separator: "\n"), long = 1.1 / Double(lines.count)
+        let lines = text.split(separator: "\n"), ink = p.dark ? Color(hex: 0xF0DFB4) : Color(hex: 0x0A4A45)
         VStack(spacing: language.rtl ? 10 : 5) {
-            Text(tr(title)).homeFont(14, urdu: 17, .semibold, relativeTo: .footnote).foregroundStyle(p.accent).modifier(Said(told: told, wait: 0, still: motion.still))
-            VStack(spacing: 0) {
-                ForEach(lines.indices, id: \.self) { i in
-                    Text(Self.spaced(lines[i])).font(.custom(AppFont.khattName, fixedSize: arabic)).lineLimit(1).minimumScaleFactor(0.6).frame(height: arabic * 1.8)
-                        .frame(maxWidth: .infinity)
-                        .modifier(Written(part: told ? 1 : 0))
-                        .animation(motion.still ? nil : .linear(duration: long).delay(0.2 + long * Double(i)), value: told)
+            Text(tr(title)).homeFont(14, urdu: 17, .semibold, relativeTo: .footnote).foregroundStyle(p.accent)
+            OutOfDust(told: told, wait: 0, still: motion.still, ink: ink) {
+                VStack(spacing: 0) {
+                    ForEach(lines.indices, id: \.self) { i in
+                        Text(Self.spaced(lines[i])).font(.custom(AppFont.khattName, fixedSize: arabic)).lineLimit(1).minimumScaleFactor(0.6).frame(height: arabic * 1.8)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
+                .foregroundStyle(ink)
+                .environment(\.layoutDirection, .rightToLeft)
             }
-            .foregroundStyle(p.dark ? Color(hex: 0xF0DFB4) : Color(hex: 0x0A4A45))
-            .environment(\.layoutDirection, .rightToLeft)
-            Text(meaning)
-                .homeFont(15, urdu: 17, relativeTo: .subheadline)
-                .lineSpacing(language.rtl ? 5 : 2)
-                .foregroundStyle(Color.primary)
-                .modifier(Said(told: told, wait: 1.1, still: motion.still))
-            Text(source).homeFont(13, urdu: 15, relativeTo: .footnote).foregroundStyle(Color.secondary).modifier(Said(told: told, wait: 1.4, still: motion.still))
+            OutOfDust(told: told, wait: 0.3, still: motion.still, ink: .primary) {
+                Text(meaning)
+                    .homeFont(15, urdu: 17, relativeTo: .subheadline)
+                    .lineSpacing(language.rtl ? 5 : 2)
+                    .foregroundStyle(Color.primary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+            Text(source).homeFont(13, urdu: 15, relativeTo: .footnote).foregroundStyle(Color.secondary).modifier(Said(told: told, wait: 0.95, still: motion.still))
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 16)
         .padding(.vertical, 15)
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: Bool.self) { $0.below(0.2) } action: { if $0 { told = true } }
+        .onGeometryChange(for: Bool.self) { $0.below(0.1) } action: { if $0 { told = true } }
         .accessibilityElement(children: .combine)
     }
 
@@ -83,7 +86,7 @@ private struct Dua: View {
         let told: Bool, wait: Double, still: Bool
 
         func body(content: Content) -> some View {
-            content.opacity(told ? 1 : 0).offset(y: told ? 0 : 14).animation(still ? nil : .smooth(duration: 0.5).delay(wait), value: told)
+            content.opacity(told ? 1 : 0).offset(y: told ? 0 : 14).animation(still ? nil : .smooth(duration: 0.4).delay(wait), value: told)
         }
     }
 

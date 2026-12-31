@@ -17,7 +17,7 @@ final class RamadanMotion {
     private(set) var swing = 9.0
     @ObservationIgnored private(set) var still = false
     /// While the page opens, what is on it waits its turn.
-    @ObservationIgnored private(set) var opening = true
+    private(set) var opening = true
     @ObservationIgnored private var rest: Task<Void, Never>?
 
     /// How far the page is scrolled while the card's day passes.
@@ -38,6 +38,7 @@ final class RamadanMotion {
     func moved(to y: CGFloat) {
         guard !still, y != scrolled else { return }
         let by = y - scrolled
+        if open && opening && abs(by) > 1 { opening = false }
         scrolled = y
         let passed = min(max(y / Self.dayLong, 0), 1), away = min(max((y - Self.dayLong) / 190, 0), 1)
         if passed != self.passed { self.passed = passed }
@@ -76,7 +77,8 @@ struct Leaving: ViewModifier {
     }
 }
 
-/// Content that comes up to its place the first time it is on the screen; [wait] while the page opens.
+/// Content that comes up to its place the first time it is on the screen: out of nothing after
+/// its [wait] as the page opens, but never leaving an empty place as it is scrolled.
 struct Rising<Content: View>: View {
     let motion: RamadanMotion
     let wait: Double
@@ -85,8 +87,8 @@ struct Rising<Content: View>: View {
 
     var body: some View {
         content(come)
-            .opacity(come ? 1 : 0)
-            .offset(y: come ? 0 : 22)
+            .opacity(come || !motion.opening ? 1 : 0)
+            .offset(y: come ? 0 : motion.opening ? 22 : 12)
             .onGeometryChange(for: Bool.self) { $0.below(0) } action: { near in
                 guard near, !come else { return }
                 withAnimation(motion.still ? nil : .smooth(duration: 0.45).delay(motion.opening ? wait : 0)) { come = true }
@@ -99,28 +101,5 @@ extension GeometryProxy {
     func below(_ share: CGFloat) -> Bool {
         guard let seen = bounds(of: .scrollView) else { return true }
         return seen.maxY > seen.height * share
-    }
-}
-
-/// Uncovered from right to left, as it is written.
-struct Written: ViewModifier, @MainActor Animatable {
-    var part: Double
-    var animatableData: Double {
-        get { part }
-        set { part = newValue }
-    }
-
-    func body(content: Content) -> some View {
-        content.mask {
-            GeometryReader { geo in
-                let soft: CGFloat = 60, wide = max(geo.size.width, 1)
-                let edge = (wide + soft) * (1 - part)
-                LinearGradient(colors: [.clear, .black], startPoint: UnitPoint(x: (edge - soft) / wide, y: 0.5), endPoint: UnitPoint(x: edge / wide, y: 0.5))
-            }
-            // Taller than its line: some marks stand out of it.
-            .padding(.vertical, -24)
-            .padding(.horizontal, -8)
-            .environment(\.layoutDirection, .leftToRight)
-        }
     }
 }

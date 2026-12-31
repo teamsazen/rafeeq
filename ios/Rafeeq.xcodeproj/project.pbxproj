@@ -330,6 +330,7 @@
 		EF158E2EDAF47F1E14F69D82 /* Once.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E7489D24D9D700CDE9BCB0 /* Once.swift */; };
 		EF3EC403698BAE5A06CA79F6 /* QuranNumberQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883094847C59323BEF31A518 /* QuranNumberQuery.swift */; };
 		EF43D92E63582971FBB8CAA3 /* InsightsCountTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1475706C7B13FC64902A1644 /* InsightsCountTile.swift */; };
+		F102240EB4E24F3032179EA8 /* RamadanDust.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D485CD53FF57FB7D7D5C08B /* RamadanDust.swift */; };
 		F262916921FA189FCF8BB45D /* SettingSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E42785C11791568BACDCE43E /* SettingSheets.swift */; };
 		F281E56E393F95E2CBEB8F37 /* LockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E5C5AC54ECE6C3587874FC /* LockScreen.swift */; };
 		F34175C61C9EF9192A96AB2D /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF01091A5A7DFABEBFB921D2 /* Reminders.swift */; };
@@ -581,6 +582,7 @@
 		8BD0DE9C4CAB9F2F7021CA1B /* GuideZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideZoom.swift; sourceTree = "<group>"; };
 		8C1811591E6302F057851AFF /* QuranAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranAudio.swift; sourceTree = "<group>"; };
 		8CF8B6DF85D5A15C95FD12F8 /* releases.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = releases.json; sourceTree = "<group>"; };
+		8D485CD53FF57FB7D7D5C08B /* RamadanDust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RamadanDust.swift; sourceTree = "<group>"; };
 		8F5CE5314915E0430C1C7842 /* TabIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabIcons.swift; sourceTree = "<group>"; };
 		8F5D41647ABC9E5DAF4A7272 /* RafeeqWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RafeeqWatchApp.swift; sourceTree = "<group>"; };
 		90E5C5AC54ECE6C3587874FC /* LockScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreen.swift; sourceTree = "<group>"; };
@@ -862,6 +864,7 @@
 				5F33A506868B7F63FEB76C3E /* RamadanDayCard.swift */,
 				FEA2DE17CACF44A5C8902E09 /* RamadanDays.swift */,
 				D367858BF77764F18B1B7F10 /* RamadanDuasCard.swift */,
+				8D485CD53FF57FB7D7D5C08B /* RamadanDust.swift */,
 				390F25BA6BB96ABC823E0B4F /* RamadanMonth.swift */,
 				2054F480F739565B1AC3714E /* RamadanMotion.swift */,
 				01FAAB181AAA24892126096B /* RamadanScreen.swift */,
@@ -1883,6 +1886,7 @@
 				906670E50D2FB9A1FA3E460D /* RamadanDayCard.swift in Sources */,
 				8FEE28043A1F42CEF5A2AA1B /* RamadanDays.swift in Sources */,
 				41D08ABFDF807F2F34C25A93 /* RamadanDuasCard.swift in Sources */,
+				F102240EB4E24F3032179EA8 /* RamadanDust.swift in Sources */,
 				507BC15D49892EDB89EBFA1E /* RamadanMonth.swift in Sources */,
 				EC76863A5FF59BC1F1C7BEE3 /* RamadanMotion.swift in Sources */,
 				1BB1CC1A27A6D52973E3BC5E /* RamadanScreen.swift in Sources */,

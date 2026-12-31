@@ -63,6 +63,15 @@ struct RamadanScreen: View {
                         }
                     }
                 }
+                .modifier(ClearTop())
+                .overlay(alignment: .top) {
+                    RamadanBar(day: day, now: now, motion: motion)
+                        .frame(height: geo.safeAreaInsets.top)
+                        .offset(y: -geo.safeAreaInsets.top)
+                        .opacity(onSky ? 0 : 1)
+                        .animation(.easeOut(duration: 0.18), value: onSky)
+                        .allowsHitTesting(false)
+                }
             }
             .background { Color(uiColor: .systemGroupedBackground).ignoresSafeArea() }
             .haptic(.selection, trigger: year)
@@ -74,14 +83,15 @@ struct RamadanScreen: View {
                     // The page's own name is in its sky until it has gone up.
                     Text(tr("ramadanOfYear", localNumber(year)))
                         .settingsFont(.headline)
+                        .foregroundStyle(.white)
                         .opacity(onSky ? 0 : 1)
                         .animation(.easeOut(duration: 0.15), value: onSky)
                 }
             }
-            .toolbarColorScheme(onSky ? .dark : nil, for: .navigationBar)
-            .onChange(of: onSky, initial: true) { SkyUnderClock.shared.now = onSky }
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .onAppear {
-                SkyUnderClock.shared.now = onSky
+                SkyUnderClock.shared.now = true
                 motion.start(still: still)
             }
             .onDisappear { SkyUnderClock.shared.now = false }
@@ -133,5 +143,12 @@ private struct RamadanTitles: View {
         .buttonStyle(HomePress())
         .accessibilityElement(children: .combine)
         .accessibilityHint(tr("ramadanEvery"))
+    }
+}
+
+/// No haze of the system's own under the bar: the page draws what is there.
+private struct ClearTop: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
     }
 }

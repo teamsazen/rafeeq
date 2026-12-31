@@ -155,10 +155,10 @@ internal fun RamadanPage(now: LocalDateTime) {
         chosenDay = 0
     }
 
-    // The bar over the page is clear on the sky, and has its ground and title once the sky is gone.
+    // The bar over the page is clear on the sky, and has the card's own sky and a title once it is gone.
     val sky = with(LocalDensity.current) { 210.dp.toPx() }
     val onSky by remember(sky) { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < sky } }
-    StatusBarOnDark(onSky)
+    StatusBarOnDark(true)
     Box(Modifier.fillMaxSize().background(homePage)) {
         LazyColumn(
             Modifier.fillMaxSize(), state = list, horizontalAlignment = Alignment.CenterHorizontally,
@@ -196,7 +196,7 @@ internal fun RamadanPage(now: LocalDateTime) {
                 }
             }
         }
-        TopBar(tr(R.string.ramadanOfYear, localNumber(year)), onSky, nav::pop)
+        TopBar(tr(R.string.ramadanOfYear, localNumber(year)), onSky, { day.along(now, motion) }, nav::pop)
     }
 }
 
@@ -204,20 +204,19 @@ internal fun RamadanPage(now: LocalDateTime) {
 private fun Modifier.page() = widthIn(max = Widest).fillMaxWidth().padding(horizontal = HomeSide)
 
 @Composable
-private fun TopBar(title: String, onSky: Boolean, back: () -> Unit) {
+private fun TopBar(title: String, onSky: Boolean, along: () -> Float, back: () -> Unit) {
     val solid by animateFloatAsState(if (onSky) 0f else 1f, tween(if (reducedMotion()) 0 else 180), label = "bar")
-    val ground = homePage
     val rtl = Settings.language.rtl
     val name = tr(R.string.back)
     Row(
-        Modifier.fillMaxWidth().drawBehind { drawRect(ground.copy(alpha = solid)) }.statusBarsPadding().padding(horizontal = HomeSide, vertical = 6.dp),
+        Modifier.fillMaxWidth().drawBehind { if (solid > 0f) drawRect(daySky(along()), alpha = solid) }.statusBarsPadding().padding(horizontal = HomeSide, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(44.dp).pressable(back, scale = .88f).background(lerp(Color.White.copy(alpha = .18f), homeCardColor, solid), CircleShape).semantics { contentDescription = name },
+            Modifier.size(44.dp).pressable(back, scale = .88f).background(Color.White.copy(alpha = .18f), CircleShape).semantics { contentDescription = name },
             contentAlignment = Alignment.Center,
-        ) { AppIcon(Glyph.ArrowBack, lerp(Color.White, homeInk, solid), 21.dp, Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }) }
-        Txt(title, homeStyle(18, 21, homeInk, FontWeight.SemiBold), Modifier.padding(start = 12.dp).graphicsLayer { alpha = solid }, maxLines = 1)
+        ) { AppIcon(Glyph.ArrowBack, Color.White, 21.dp, Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }) }
+        Txt(title, homeStyle(18, 21, Color.White, FontWeight.SemiBold), Modifier.padding(start = 12.dp).graphicsLayer { alpha = solid }, maxLines = 1)
     }
 }
 
@@ -307,7 +306,15 @@ private fun Years(year: Int, choose: (Int) -> Unit) {
 }
 
 /** How far the page is scrolled while the card's day passes. */
-private val DayLong = 230.dp
+internal val DayLong = 230.dp
+
+/** How much of the day's fast is over [now]; 0 on another day. */
+private fun RamadanDay.gone(now: LocalDateTime): Float =
+    if (suhoor == null || iftar == null || date != now.toLocalDate()) 0f
+    else (Duration.between(suhoor, now).toMinutes().toFloat() / Duration.between(suhoor, iftar).toMinutes()).coerceIn(0f, 1f)
+
+/** Where its sun is once the page has opened: today's place, from which the scrolling takes it on. */
+private fun RamadanDay.along(now: LocalDateTime, motion: RamadanMotion) = if (suhoor == null) 0f else gone(now).let { it + (1 - it) * motion.passed }
 
 /** The card's sky at suhoor, at noon and at iftar; its writing is read on all of them. */
 private val daySkies = listOf(
@@ -315,6 +322,12 @@ private val daySkies = listOf(
     listOf(Color(0xFF17457E), Color(0xFF2C67A6), Color(0xFF3F78A8)),
     listOf(Color(0xFF2A1650), Color(0xFF8A3A5E), Color(0xFFB85C38)),
 )
+
+/** The sky with the sun at [t] of its way. */
+private fun daySky(t: Float): Brush {
+    val (from, to) = if (t < .5f) daySkies[0] to daySkies[1] else daySkies[1] to daySkies[2]
+    return Brush.verticalGradient(from.indices.map { lerp(from[it], to[it], (if (t < .5f) t else t - .5f) * 2) })
+}
 
 /**
  * A day of Ramadan from suhoor to iftar: the night's moon, the two times, and the sun between
@@ -327,22 +340,18 @@ private fun DayCard(day: RamadanDay, now: LocalDateTime, words: DateWords, motio
     val rtl = Settings.language.rtl
     val suhoor = day.suhoor
     val iftar = day.iftar
-    val gone = if (suhoor == null || iftar == null || day.date != now.toLocalDate()) 0f
-    else (Duration.between(suhoor, now).toMinutes().toFloat() / Duration.between(suhoor, iftar).toMinutes()).coerceIn(0f, 1f)
+    val gone = day.gone(now)
     val sun by animateFloatAsState(gone, tween(if (still) 0 else 700), label = "sun")
     val phase = seenPhase(moonPhase(day.date))
     val moon by animateFloatAsState(phase, tween(if (still) 0 else 500), label = "moon")
-    val dayLong = with(LocalDensity.current) { DayLong.toPx() }
-    val passed = { (motion.scrolled / dayLong).coerceIn(0f, 1f) }
     // Where the sun is: today's place, from which it goes on.
-    val along = { (sun * ease(motion.open, .5f, 1f)).let { it + (1 - it) * passed() } }
-    val breaking by remember(dayLong) { derivedStateOf { passed() > .5f } }
+    val along = { (sun * ease(motion.open, .5f, 1f)).let { it + (1 - it) * motion.passed } }
+    val breaking by remember(motion) { derivedStateOf { motion.passed > .5f } }
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
             .drawBehind {
                 val t = if (suhoor == null) 0f else along()
-                val (from, to) = if (t < .5f) daySkies[0] to daySkies[1] else daySkies[1] to daySkies[2]
-                drawRect(Brush.verticalGradient(from.indices.map { lerp(from[it], to[it], (if (t < .5f) t else t - .5f) * 2) }))
+                drawRect(daySky(t))
                 val at = Offset(if (rtl) 42.dp.toPx() else size.width - 42.dp.toPx(), 42.dp.toPx())
                 // Pale while the sun is up.
                 scale(.6f + .4f * ease(motion.open, .45f, .9f), at) { moon(at, 22.dp.toPx(), moon, turning = moon != phase, light = 1 - .6f * sin(PI.toFloat() * t)) }
@@ -481,7 +490,7 @@ private fun Duas(motion: RamadanMotion) {
     }
 }
 
-/** What is said, told in its turn: its time, its words as they are written, then what they mean and where they are from. */
+/** What is said, told in its turn: its time, then its words and what they mean gathering out of dust, and where they are from. */
 @Composable
 private fun Dua(motion: RamadanMotion, title: String, arabic: String, meaning: String, source: String, line: Boolean = false) = motion.Told(arabic) { told ->
     val middle = TextStyle(textAlign = TextAlign.Center)
@@ -491,22 +500,27 @@ private fun Dua(motion: RamadanMotion, title: String, arabic: String, meaning: S
         Modifier.fillMaxWidth().drawBehind { if (line) drawRect(edge, size = size.copy(height = 1.dp.toPx())) }.padding(start = 16.dp, top = 15.dp, end = 16.dp, bottom = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Txt(title, homeStyle(14, 17, palette.accent, FontWeight.SemiBold).merge(middle), Modifier.toldAt(told, 0f, .22f))
+        Txt(title, homeStyle(14, 17, palette.accent, FontWeight.SemiBold).merge(middle))
         Spacer(Modifier.height(4.dp))
-        val lines = arabic.split('\n')
-        lines.forEachIndexed { i, words ->
-            val long = .55f / lines.size
-            BasicText(
-                // The Arabic font's own space is so narrow that words touch.
-                buildAnnotatedString { words.forEach { if (it == ' ') withStyle(SpanStyle(letterSpacing = .14.em)) { append(it) } else append(it) } },
-                Modifier.fillMaxWidth().writtenAt(told, .1f + long * i, .1f + long * (i + 1)),
-                style(27.sp, if (palette.dark) Color(0xFFF0DFB4) else Color(0xFF0A4A45), family = AppFonts.khatt, lineHeight = 1.85f).copy(textAlign = TextAlign.Center, textDirection = TextDirection.Rtl),
-            )
+        val ink = if (palette.dark) Color(0xFFF0DFB4) else Color(0xFF0A4A45)
+        OutOfDust(told, wait = 0f, ink) {
+            Column(Modifier.fillMaxWidth()) {
+                arabic.split('\n').forEach { words ->
+                    BasicText(
+                        // The Arabic font's own space is so narrow that words touch.
+                        buildAnnotatedString { words.forEach { if (it == ' ') withStyle(SpanStyle(letterSpacing = .14.em)) { append(it) } else append(it) } },
+                        Modifier.fillMaxWidth(),
+                        style(27.sp, ink, family = AppFonts.khatt, lineHeight = 1.85f).copy(textAlign = TextAlign.Center, textDirection = TextDirection.Rtl),
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(4.dp))
-        Txt(meaning, homeStyle(15, 17, homeInk).merge(middle).copy(lineHeight = if (rtl) 1.6.em else 1.35.em), Modifier.toldAt(told, .58f, .85f))
+        OutOfDust(told, wait = .3f, homeInk) {
+            Txt(meaning, homeStyle(15, 17, homeInk).merge(middle).copy(lineHeight = if (rtl) 1.6.em else 1.35.em), Modifier.fillMaxWidth())
+        }
         Spacer(Modifier.height(4.dp))
-        Txt(source, homeStyle(13, 15, homeSoft).merge(middle), Modifier.toldAt(told, .72f, 1f))
+        Txt(source, homeStyle(13, 15, homeSoft).merge(middle), Modifier.toldAt(told, .6f, .85f))
     }
 }
 

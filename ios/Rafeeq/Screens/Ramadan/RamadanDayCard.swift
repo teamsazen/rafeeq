@@ -11,7 +11,7 @@ struct RamadanDayCard: View {
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        let phase = seenPhase(moonPhase(day.date)), gone = gone
+        let phase = seenPhase(moonPhase(day.date)), gone = day.gone(now)
         // Where the sun is: today's place, from which it goes on.
         let along = gone + (1 - gone) * motion.passed, breaking = motion.passed > 0.5
         VStack(alignment: .leading, spacing: 0) {
@@ -77,12 +77,6 @@ struct RamadanDayCard: View {
         .scaleEffect(1 - 0.07 * motion.away, anchor: .bottom)
     }
 
-    /// How much of today's fast is over; 0 on another day.
-    private var gone: Double {
-        guard day.date == now.date, let suhoor = day.suhoor, let length = day.length, length > 0 else { return 0 }
-        return min(max(Double(now.epochMillis() - suhoor.epochMillis()) / 60_000 / Double(length), 0), 1)
-    }
-
     private func about(_ length: Int) -> String {
         let fast = tr("ramadanFast", localNumber(length / 60), localNumber(length % 60))
         guard let city = RafeeqCore.Settings.shared.location?.city, !city.isEmpty else { return fast }
@@ -111,6 +105,26 @@ struct RamadanDayCard: View {
 extension LocalDateTime {
     /// "05:27 AM", or "17:43" with the 24 hour clock, without a mark of direction.
     @MainActor var written: String { formatTime(self, RafeeqCore.Settings.shared.timeFormat, rtl: false) }
+}
+
+extension RamadanMonth.Day {
+    /// How much of its fast is over [now]; 0 on another day.
+    func gone(_ now: LocalDateTime) -> Double {
+        guard date == now.date, let suhoor, let length, length > 0 else { return 0 }
+        return min(max(Double(now.epochMillis() - suhoor.epochMillis()) / 60_000 / Double(length), 0), 1)
+    }
+}
+
+/// The page's bar once its own sky is gone: the card's sky, as it is by then.
+struct RamadanBar: View {
+    let day: RamadanMonth.Day
+    let now: LocalDateTime
+    let motion: RamadanMotion
+
+    var body: some View {
+        let gone = day.gone(now)
+        DaySky(at: day.suhoor == nil ? 0 : gone + (1 - gone) * motion.passed)
+    }
 }
 
 /// The card's sky from suhoor through noon to iftar; its writing is read on all of them.
