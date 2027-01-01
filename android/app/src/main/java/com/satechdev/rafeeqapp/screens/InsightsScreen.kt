@@ -110,6 +110,7 @@ fun InsightsScreen() {
         }
         listTitle("periodsTitle") { tr(metric.title) }
         periods(metric)
+        prayerTotals { nav.push(Route.PrayerInsights) }
         tasbihTotals { nav.push(Route.TasbihInsights) }
         activity()
         item(key = "notes") {

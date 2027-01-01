@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
@@ -18,12 +19,15 @@ import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.prayertracker.MarkedPrayer
+import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.Locale
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.roundToLong
@@ -63,6 +67,14 @@ object Reminders {
         if (key.ordinal < AYAH_SLOT) day * 10 + key.ordinal else NEWER_IDS + day * 10 + key.ordinal - AYAH_SLOT
     private const val AYAH_CHANNEL = "daily_ayah"
 
+    /** "Did you pray Asr?", for each prayer of [ASK_DAYS] days: day × 10 + prayer from here. */
+    private const val ASK_IDS = 3_000
+    private const val ASK_DAYS = 3
+    private const val ASK_CHANNEL = "prayer_ask"
+    private const val EXTRA_DAY = "day"
+    private const val EXTRA_PRAYER = "prayer"
+    private const val EXTRA_YES = "yes"
+
     /**
      * Reschedules when anything that changes the times has changed since last
      * time (or always, with [force]), then redraws the live notification.
@@ -71,6 +83,7 @@ object Reminders {
         val app = context.applicationContext
         try {
             scheduleReminders(app, force)
+            scheduleQuestions(app)
         } finally {
             LivePrayer.render(app)
         }
@@ -78,6 +91,7 @@ object Reminders {
 
     private fun scheduleReminders(app: Context, force: Boolean) {
         clearFlutterAlarms(app)
+        PrayerTracker.init(app)
         val location = Settings.location
         val prefs = prefs(app)
         val signature = signature(app, location)
@@ -87,15 +101,16 @@ object Reminders {
         val settings = Settings.notifications
         val permitted = NotificationManagerCompat.from(app).areNotificationsEnabled()
         val ayahs = permitted && DailyAyah.notifyOn(app)
+        val questions = permitted && PrayerTracker.asks
         val prayers = permitted && location != null && NotifKey.entries.any(settings::isEnabled)
-        if (!ayahs && !prayers) {
+        if (!ayahs && !prayers && !questions) {
             prefs.edit().putString(SIGNATURE, signature).apply()
             return
         }
         createChannels(app)
         val today = LocalDate.now()
         if (ayahs) scheduleAyahs(app, today)
-        if (prayers) schedulePrayers(app, location!!, today)
+        if (prayers) schedulePrayers(app, location, today)
         // Top the ten days up tomorrow shortly after midnight, even if the app stays closed.
         val refresh = today.plusDays(1).atTime(0, 5).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         setAlarm(app, refresh, refreshIntent(app))
@@ -117,6 +132,38 @@ object Reminders {
             val title = (if (urdu) "آج کی آیت" else "Ayah of the Day") + " · " + reference
             alarm(app, day * 10 + AYAH_SLOT, at, title, text, AYAH_CHANNEL, open = DailyAyah.OPEN_VALUE)
         }
+    }
+
+    /** An hour after each prayer not marked in the tracker yet, without a sound. */
+    @Synchronized
+    fun scheduleQuestions(app: Context) {
+        cancel(app, ASK_IDS until ASK_IDS + ASK_DAYS * 10)
+        PrayerTracker.init(app)
+        if (!PrayerTracker.asks || !NotificationManagerCompat.from(app).areNotificationsEnabled()) return
+        createChannels(app)
+        val words = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(Settings.language.code)) }).resources
+        val now = LocalDateTime.now()
+        val today = PrayerTracker.today
+        for (ahead in 0 until ASK_DAYS) {
+            val day = today.plusDays(ahead.toLong())
+            if (if (ahead == 0) PrayerTracker.rests(day) else PrayerTracker.log.restingSince != null) continue
+            for (prayer in MarkedPrayer.entries) {
+                val at = PrayerTracker.at(prayer, day)?.plusHours(1) ?: return
+                if (at < now || PrayerTracker.log.has(prayer, day)) continue
+                val title = words.getString(R.string.prayerAskTitle, words.getString(PrayerTracker.label(prayer, day)))
+                alarm(app, ASK_IDS + ahead * 10 + prayer.ordinal, at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), title, words.getString(R.string.prayerAskBody), ASK_CHANNEL, open = PrayerTracker.OPEN_VALUE) {
+                    putExtra(EXTRA_DAY, day.toString()).putExtra(EXTRA_PRAYER, prayer.ordinal).putExtra(EXTRA_YES, words.getString(R.string.prayerAskYes))
+                }
+            }
+        }
+    }
+
+    /** The question's "Yes, I prayed". */
+    internal fun prayed(context: Context, intent: Intent) {
+        PrayerTracker.init(context)
+        NotificationManagerCompat.from(context).cancel(intent.getIntExtra(EXTRA_ID, 0))
+        val day = runCatching { LocalDate.parse(intent.getStringExtra(EXTRA_DAY)) }.getOrNull() ?: return
+        PrayerTracker.set(MarkedPrayer.entries.getOrNull(intent.getIntExtra(EXTRA_PRAYER, -1)) ?: return, day, true)
     }
 
     private fun schedulePrayers(app: Context, location: UserLocation, today: LocalDate) {
@@ -264,13 +311,18 @@ object Reminders {
                 NotificationChannel(AYAH_CHANNEL, "Ayah of the Day", NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = "The ayah of the day, every morning"
                 },
+                NotificationChannel(ASK_CHANNEL, "Prayer Tracker", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Asks an hour after each prayer whether it was prayed"
+                    setSound(null, null)
+                    enableVibration(false)
+                },
             ),
         )
     }
 
     // ---------- Alarms ----------
 
-    private fun alarm(context: Context, id: Int, at: Long, title: String, body: String, channel: String, open: String? = null) {
+    private fun alarm(context: Context, id: Int, at: Long, title: String, body: String, channel: String, open: String? = null, more: Intent.() -> Unit = {}) {
         val intent = Intent(context, ReminderReceiver::class.java)
             .setAction("com.satechdev.rafeeqapp.REMINDER")
             .putExtra(EXTRA_ID, id)
@@ -278,6 +330,7 @@ object Reminders {
             .putExtra(EXTRA_BODY, body)
             .putExtra(EXTRA_CHANNEL, channel)
             .putExtra(EXTRA_OPEN, open)
+            .apply(more)
         setAlarm(context, at, PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
     }
 
@@ -300,7 +353,12 @@ object Reminders {
     private fun cancelAll(context: Context) {
         val manager = context.getSystemService(AlarmManager::class.java)
         manager.cancel(refreshIntent(context))
-        for (id in (0 until DAYS * 10) + (NEWER_IDS until NEWER_IDS + DAYS * 10)) {
+        cancel(context, (0 until DAYS * 10) + (NEWER_IDS until NEWER_IDS + DAYS * 10))
+    }
+
+    private fun cancel(context: Context, ids: Iterable<Int>) {
+        val manager = context.getSystemService(AlarmManager::class.java)
+        for (id in ids) {
             val intent = Intent(context, ReminderReceiver::class.java).setAction("com.satechdev.rafeeqapp.REMINDER")
             PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)?.let {
                 manager.cancel(it)
@@ -341,7 +399,7 @@ object Reminders {
         val target = Intent(context, AppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         intent.getStringExtra(EXTRA_OPEN)?.let { target.putExtra(DailyAyah.OPEN_EXTRA, it) }
         val open = PendingIntent.getActivity(context, id, target, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val ayah = channel == AYAH_CHANNEL
+        val quiet = channel == AYAH_CHANNEL || channel == ASK_CHANNEL
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_rafeeq)
             .setColor(LivePrayer.ACCENT_LIGHT)
@@ -349,16 +407,24 @@ object Reminders {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(if (ayah) NotificationCompat.PRIORITY_DEFAULT else NotificationCompat.PRIORITY_HIGH)
-            .setCategory(if (ayah) NotificationCompat.CATEGORY_RECOMMENDATION else NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(if (quiet) NotificationCompat.PRIORITY_DEFAULT else NotificationCompat.PRIORITY_HIGH)
+            .setCategory(if (quiet) NotificationCompat.CATEGORY_RECOMMENDATION else NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
+            .apply { if (channel == ASK_CHANNEL) ask(context, id, intent) }
             .build()
         if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             runCatching { NotificationManagerCompat.from(context).notify(id, notification) }
             // Insights counts the azans that played.
             if (channel.startsWith("prayer_azan")) com.satechdev.rafeeqapp.data.Insights.countAzan(context)
         }
+    }
+
+    private fun NotificationCompat.Builder.ask(context: Context, id: Int, intent: Intent) {
+        setSilent(true)
+        val yes = Intent(context, ReminderReceiver::class.java).setAction("com.satechdev.rafeeqapp.PRAYED").putExtra(EXTRA_ID, id)
+            .putExtra(EXTRA_DAY, intent.getStringExtra(EXTRA_DAY)).putExtra(EXTRA_PRAYER, intent.getIntExtra(EXTRA_PRAYER, -1))
+        addAction(0, intent.getStringExtra(EXTRA_YES), PendingIntent.getBroadcast(context, id, yes, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
     }
 
     // ---------- Helpers ----------
@@ -375,7 +441,7 @@ object Reminders {
             Settings.highLatitude.stored, n.timing.stored, Settings.language.code, Settings.hijriCorrection.stored,
             n.enabled.toString(), n.sounds.toString(), n.volumes.toString(), LivePrayer.mutedDate(app),
             times?.fajr, times?.sunrise, times?.dhuhr, times?.asr, times?.maghrib, times?.isha, today,
-            DailyAyah.notifyOn(app),
+            DailyAyah.notifyOn(app), PrayerTracker.asks,
         ).joinToString("|")
     }
 
@@ -393,6 +459,10 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             "com.satechdev.rafeeqapp.REMINDER" -> Reminders.show(context, intent)
+            "com.satechdev.rafeeqapp.PRAYED" -> {
+                Settings.load(context)
+                Reminders.prayed(context, intent)
+            }
             "com.satechdev.rafeeqapp.REFRESH" -> {
                 Settings.load(context)
                 Reminders.schedule(context, force = true)

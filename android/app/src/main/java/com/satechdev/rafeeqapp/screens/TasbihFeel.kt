@@ -14,7 +14,7 @@ import java.util.concurrent.Executors
  * The beads under the fingers: a small, dry click for each, a double one where a phrase ends and
  * three where the round does. Never a buzz. Felt with the phone's own touch feedback off too.
  */
-internal class TasbihFeel(context: Context) {
+internal class TasbihFeel(context: Context, private val on: () -> Boolean = { Tasbih.haptics }) {
     private val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= 31) {
         context.getSystemService(VibratorManager::class.java).defaultVibrator
     } else {
@@ -31,10 +31,13 @@ internal class TasbihFeel(context: Context) {
     fun stop() = play(.2f)
     fun ended(round: Boolean) = if (round) play(.7f, .8f, .9f) else play(.7f, .8f)
 
+    /** A slab of marble set down. */
+    fun slab() = play(.9f)
+
     fun close() = player.shutdown()
 
     private fun play(vararg clicks: Float) {
-        if (!Tasbih.haptics || !vibrator.hasVibrator()) return
+        if (!on() || !vibrator.hasVibrator()) return
         player.execute {
             val effect = effect(clicks) ?: return@execute
             if (Build.VERSION.SDK_INT >= 33) {

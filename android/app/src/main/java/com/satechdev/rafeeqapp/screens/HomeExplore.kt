@@ -74,6 +74,7 @@ import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.HomeLayout
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.Glyph
@@ -97,12 +98,13 @@ private val exploreCatalog = mapOf(
     "homeAyahPicture" to R.string.homeAyahPicture,
     "ramadan" to R.string.ramadan,
     "tasbih" to R.string.tasbih,
+    "prayerTracker" to R.string.prayerTracker,
 )
 
-/** Where the nine cards go, from the start: two, three, two and two in a row. */
+/** Where the ten cards go, from the start: two, three, two and three in a row. */
 private fun places(width: Dp, scale: Float): List<DpRect> {
     var y = 0.dp
-    return listOf(2 to 136.dp, 3 to 160.dp, 2 to 136.dp, 2 to 136.dp).flatMap { (count, height) ->
+    return listOf(2 to 136.dp, 3 to 160.dp, 2 to 136.dp, 3 to 160.dp).flatMap { (count, height) ->
         val each = (width - HomeGap * (count - 1)) / count
         val top = y
         y += height * scale + HomeGap
@@ -118,7 +120,7 @@ private class Held(val id: String, val before: List<String>, val from: Int, val 
 }
 
 /**
- * Explore: what the app holds, in rows of two, three, two and two cards. Hold a card and drag it onto
+ * Explore: what the app holds, in rows of two, three, two and three cards. Hold a card and drag it onto
  * another, and the two change places; every place keeps its size. [list] is Home's, which scrolls
  * along near its top and bottom.
  */
@@ -134,6 +136,7 @@ internal fun ExploreGrid(date: LocalDate, list: LazyListState) {
         "homeAyahPicture" -> nav.push(Route.AyahPicture())
         "ramadan" -> nav.push(Route.Ramadan)
         "tasbih" -> nav.push(Route.Tasbih)
+        "prayerTracker" -> nav.push(Route.PrayerTracker)
         else -> nav.push(Route.SixteenLineHome)
     }
     val density = LocalDensity.current
@@ -219,7 +222,7 @@ internal fun ExploreGrid(date: LocalDate, list: LazyListState) {
                     val at = order.indexOf(id)
                     ExploreSpot(places[at], held?.takeIf { it.id == id }, Modifier.zIndex(if (top == id) 1f else 0f)) {
                         ExploreCard(
-                            id, subtitle(id, date), wide = at < 2 || at > 4, held = held?.id == id,
+                            id, subtitle(id, date), wide = at < 2 || at in 5..6, held = held?.id == id,
                             // Letting a card go is not a tap on it.
                             shown = shown, delayMs = at * 50,
                         ) { if (held == null) open(id) }
@@ -267,6 +270,7 @@ private fun subtitle(id: String, date: LocalDate) = when (id) {
     "prayerTimes" -> tr(R.string.exploreFajrToIsha)
     "ramadan" -> tr(R.string.exploreSuhoorAndIftar)
     "tasbih" -> tr(R.string.exploreCountDhikr)
+    "prayerTracker" -> tr(R.string.prayerOfFiveToday, localNumber(PrayerTracker.log.count(PrayerTracker.today)))
     else -> tr(R.string.exploreMakeAndShare)
 }
 
@@ -290,6 +294,7 @@ private class ExploreArt(@DrawableRes val image: Int?, val end: Int, val mirrore
             "prayerTimes" -> ExploreArt(R.drawable.explore_mosque, -16, -50, -16, Color(0xFFFDE3CC), Color(0xFFE0823A))
             "ramadan" -> ExploreArt(R.drawable.explore_lantern, -10, -10, -22, Color(0xFFF6DDEC), Color(0xFF8A3F7C))
             "tasbih" -> ExploreArt(R.drawable.explore_tasbih, 6, 6, -20, Color(0xFFE8EBCF), Color(0xFF6E7A24))
+            "prayerTracker" -> ExploreArt(R.drawable.explore_slabs, -14, -14, -14, Color(0xFFD5EBE4), Color(0xFF0E6656))
             else -> ExploreArt(R.drawable.explore_picture, -12, -23, -26, Color(0xFFD8EFF3), Color(0xFF1D7F93))
         }
     }

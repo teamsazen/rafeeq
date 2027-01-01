@@ -103,7 +103,7 @@ private val six = listOf(DayTime.Fajr, DayTime.Sunrise, DayTime.Dhuhr, DayTime.A
 /**
  * The time left until the next prayer, rolling by the second, how far along it is from the last
  * one, and the day's times with their reminders. A tap opens Prayer Times; a long press also
- * offers what the card lists, the Hijri correction and the location.
+ * offers the prayer tracker, what the card lists, the Hijri correction and the location.
  */
 @Composable
 private fun PrayerPart(day: PrayerDay, now: LocalDateTime) {
@@ -227,6 +227,8 @@ private fun showPrayerCardMenu(nav: Navigator, scope: CoroutineScope) = Sheets.s
     Txt(tr(R.string.homePrayerCard), style(20.sp, palette.title, FontWeight.Bold, align = TextAlign.Center), Modifier.fillMaxWidth())
     Spacer(Modifier.height(18.dp))
     Pill(tr(R.string.prayerTimes), filled = true, icon = Glyph.Mosque) { Sheets.close(); nav.push(Route.PrayerTimes) }
+    Spacer(Modifier.height(8.dp))
+    Pill(tr(R.string.prayerTracker), filled = false, icon = Glyph.CheckCircleOutline) { Sheets.close(); nav.push(Route.PrayerTracker) }
     Spacer(Modifier.height(8.dp))
     Pill(tr(R.string.customizeToday), filled = false, icon = Glyph.Tune) { Sheets.close(); nav.push(Route.CustomizeToday) }
     Spacer(Modifier.height(8.dp))

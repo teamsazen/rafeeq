@@ -8,6 +8,7 @@ import com.satechdev.rafeeqapp.data.prayer.isRamadan
 import com.satechdev.rafeeqapp.data.prayer.times
 
 import com.satechdev.rafeeqapp.ui.Sheets
+import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import android.Manifest
 import android.content.Intent
@@ -347,17 +348,17 @@ private fun rememberLiveNotificationToggle(): (Boolean) -> Unit {
     }
 }
 
-/** Turns the ayah of the day's notification on or off, asking for notification permission (Android 13+) first. */
+/** Turns a notification on or off with [set], asking for notification permission (Android 13+) first. */
 @Composable
-private fun rememberAyahNotificationToggle(): (Boolean) -> Unit {
+private fun rememberPermittedToggle(set: (Boolean) -> Unit): (Boolean) -> Unit {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) DailyAyah.setNotify(context, true)
+        if (granted) set(true)
     }
     return { on ->
         val needsPermission = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else DailyAyah.setNotify(context, on)
+        if (needsPermission) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else set(on)
     }
 }
 
@@ -388,7 +389,9 @@ fun NotificationSettingsScreen() {
     val nav = LocalNavigator.current
     val toggle = rememberNotificationToggle()
     val liveToggle = rememberLiveNotificationToggle()
-    val ayahToggle = rememberAyahNotificationToggle()
+    val context = LocalContext.current
+    val ayahToggle = rememberPermittedToggle { DailyAyah.setNotify(context, it) }
+    val askToggle = rememberPermittedToggle(PrayerTracker::ask)
     val language = Settings.language
     val settings = Settings.notifications
     val all = NotifKey.entries.all(settings::isEnabled)
@@ -417,6 +420,9 @@ fun NotificationSettingsScreen() {
             }
             row("ayah") {
                 SettingsCard(Glyph.QuranSolid, tr(R.string.dailyAyah), tr(R.string.dailyAyahNotificationSubtitle), switch = DailyAyah.notify) { ayahToggle(!DailyAyah.notify) }
+            }
+            row("ask") {
+                SettingsCard(Glyph.CheckCircleOutline, tr(R.string.prayerAsk), tr(R.string.prayerAskSubtitle), switch = PrayerTracker.asks) { askToggle(!PrayerTracker.asks) }
             }
         }
         fun list(key: String, keys: List<NotifKey>) = whiteList(key, inset = TextInset) {

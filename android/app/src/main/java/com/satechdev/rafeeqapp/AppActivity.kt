@@ -14,6 +14,7 @@ import com.satechdev.rafeeqapp.data.Insights
 import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.tasbih.Tasbih
+import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import com.satechdev.rafeeqapp.data.prayer.Reminders
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,7 @@ class AppActivity : ComponentActivity() {
         DailyAyah.init(this)
         Insights.init(this)
         Tasbih.init(this)
+        PrayerTracker.init(this)
         opened(intent)
         AppFonts.init(this)
         setContent { AppRoot() }
@@ -64,11 +66,13 @@ class AppActivity : ComponentActivity() {
         opened(intent)
     }
 
-    /** The ayah of the day's notification opens the app at Home's ayah. */
+    /** The ayah of the day's notification opens the app at Home's ayah; the prayer tracker's question opens the tracker. */
     private fun opened(intent: Intent?) {
-        if (intent?.getStringExtra(DailyAyah.OPEN_EXTRA) == DailyAyah.OPEN_VALUE) {
-            intent.removeExtra(DailyAyah.OPEN_EXTRA)
-            DailyAyah.request()
+        when (intent?.getStringExtra(DailyAyah.OPEN_EXTRA)) {
+            DailyAyah.OPEN_VALUE -> DailyAyah.request()
+            PrayerTracker.OPEN_VALUE -> PrayerTracker.request()
+            else -> return
         }
+        intent.removeExtra(DailyAyah.OPEN_EXTRA)
     }
 }
