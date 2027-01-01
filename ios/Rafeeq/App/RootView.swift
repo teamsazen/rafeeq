@@ -50,6 +50,11 @@ struct RootView: View {
             nav.onboarded = true
             nav.go(.tab(.home))
         }
+        // "Did you pray Asr?": a tap on it opens the tracker.
+        .onChange(of: PrayerTrackerStore.shared.requests) {
+            guard nav.onboarded, nav.path.last != .prayerTracker else { return }
+            nav.push(.prayerTracker)
+        }
         .environment(nav)
         .environment(\.palette, palette)
         .environment(\.appLanguage, language)
@@ -104,7 +109,7 @@ struct RootView: View {
     private func systemBar(_ route: Route) -> Bool {
         switch route {
         case .customizeToday, .notificationSettings, .notificationEditor,
-             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .khatm, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
+             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .khatm, .prayerTracker, .prayerInsights, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
              .quranReader, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
         default:
@@ -128,6 +133,8 @@ struct RootView: View {
         case .tasbih: TasbihScreen()
         case .tasbihInsights: TasbihInsightsScreen()
         case .khatm: KhatmScreen()
+        case .prayerTracker: PrayerTrackerScreen()
+        case .prayerInsights: PrayerInsightsScreen()
         case .asmaList: AsmaListScreen()
         case .asmaDetail(let refs, let index): AsmaDetailScreen(refs: refs, start: index)
         case .namaz(let tab): NamazScreen(tab: tab)

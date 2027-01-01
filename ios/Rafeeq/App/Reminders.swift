@@ -85,7 +85,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     func schedule() async {
         await refreshPermission()
         let waiting = await center.pendingNotificationRequests().map(\.identifier)
-            .filter { $0.hasPrefix(Self.prefix) || $0.hasPrefix(Self.ayahPrefix) }
+            .filter { $0.hasPrefix(Self.prefix) || $0.hasPrefix(Self.ayahPrefix) || $0.hasPrefix(Self.askPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: waiting)
         let settings = RafeeqCore.Settings.shared
         guard allowed == true else { return }
@@ -97,6 +97,8 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             submitRefresh()
             return
         }
+        Self.setCategories(center)
+        if PrayerTrackerStore.shared.asks { room -= await scheduleQuestions() }
         let plan = ReminderPlan.make(
             location: location,
             settings: settings.notifications,
@@ -110,6 +112,45 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             try? await center.add(request(reminder))
         }
         submitRefresh()
+    }
+
+    nonisolated private static let askPrefix = "ask-"
+    nonisolated private static let prayedAction = "prayed"
+    /// The days ahead "Did you pray Asr?" is scheduled for.
+    private static let askDays = 3
+
+    /// The answers the questions carry.
+    private static func setCategories(_ center: UNUserNotificationCenter) {
+        func action(_ id: String, _ key: String) -> UNNotificationAction { UNNotificationAction(identifier: id, title: tr(key), options: []) }
+        func category(_ id: String, _ its: [UNNotificationAction]) -> UNNotificationCategory { UNNotificationCategory(identifier: id, actions: its, intentIdentifiers: []) }
+        center.setNotificationCategories([
+            category(prayedAction, [action(prayedAction, "prayerAskYes")]),
+        ])
+    }
+
+    /// "Did you pray Asr?", an hour after each prayer not marked yet, without a sound; its button
+    /// marks it. Returns how many.
+    private func scheduleQuestions() async -> Int {
+        let tracker = PrayerTrackerStore.shared, now = LocalDateTime.now(), today = tracker.today
+        var added = 0
+        for day in (0..<Self.askDays).map(today.plusDays) {
+            if day == today ? tracker.rests(day) : tracker.log.restingSince != nil { continue }
+            for prayer in MarkedPrayer.allCases where !tracker.log.has(prayer, on: day) {
+                guard let at = tracker.at(prayer, on: day)?.plusMillis(3_600_000), now < at else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = tr("prayerAskTitle", tracker.name(prayer, on: day))
+                content.body = tr("prayerAskBody")
+                content.threadIdentifier = "prayerTracker"
+                content.categoryIdentifier = Self.prayedAction
+                content.userInfo = ["open": "prayerTracker", "day": day.epochDay, "prayer": prayer.rawValue]
+                let parts = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: .current,
+                                           year: at.date.year, month: at.date.month, day: at.date.day, hour: at.hour, minute: at.minute)
+                try? await center.add(UNNotificationRequest(identifier: "\(Self.askPrefix)\(day)-\(prayer.rawValue)", content: content,
+                                                            trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+                added += 1
+            }
+        }
+        return added
     }
 
     private static let ayahPrefix = "ayah-"
@@ -200,13 +241,21 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         [.banner, .list, .sound]
     }
 
-    /// The ayah of the day's notification opens the app at Home's ayah. UIKit must be told it is done on the main thread, or it stops the app.
+    /// The ayah of the day's notification opens the app at Home's ayah; the question about a
+    /// prayer opens the tracker, or marks it from its button. UIKit must be told it is done on the main thread, or it stops the app.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
-        let open = response.notification.request.content.userInfo["open"] as? String
+        let info = response.notification.request.content.userInfo, action = response.actionIdentifier
+        let open = info["open"] as? String, day = (info["day"] as? Int).map(LocalDate.init(epochDay:))
+        let prayer = (info["prayer"] as? Int).flatMap(MarkedPrayer.init)
         nonisolated(unsafe) let done = completionHandler
         Task { @MainActor in
-            if open == "dailyAyah" { DailyAyah.shared.request() }
+            switch open {
+            case "prayerTracker":
+                if let day, let prayer, action == Self.prayedAction { PrayerTrackerStore.shared.set(prayer, on: day, true) } else { PrayerTrackerStore.shared.request() }
+            case "dailyAyah": DailyAyah.shared.request()
+            default: break
+            }
             done()
         }
     }

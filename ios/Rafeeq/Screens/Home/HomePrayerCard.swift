@@ -86,6 +86,7 @@ struct HomePrayerCard: View {
         .buttonStyle(HomePress(scale: 0.985))
         .contextMenu {
             Button(tr("prayerTimes"), systemImage: "clock", action: openPrayerTimes)
+            Button(tr("prayerTracker"), systemImage: "checkmark.circle") { nav.push(.prayerTracker) }
             Button(tr("customizeToday"), systemImage: "slider.horizontal.3") { nav.push(.customizeToday) }
             Button(tr("hijriCorrection"), systemImage: "calendar", action: correctHijri)
             Button(tr("location"), systemImage: "location", action: LocationSheet.shared.show)

@@ -14,6 +14,7 @@ import SwiftUI
         ("homeAyahPicture", .symbol("photo.on.rectangle.angled")),
         ("ramadan", .symbol("moon.stars.fill")),
         ("tasbih", .symbol("circle.hexagonpath.fill")),
+        ("prayerTracker", .symbol("checkmark.circle.fill")),
     ]
 }
 
@@ -36,6 +37,7 @@ func exploreRoute(_ id: String) -> Route? {
     case "homeAyahPicture": .ayahPicture(surah: nil, ayah: nil)
     case "ramadan": .ramadan
     case "tasbih": .tasbih
+    case "prayerTracker": .prayerTracker
     default: .sixteenLineHome
     }
 }

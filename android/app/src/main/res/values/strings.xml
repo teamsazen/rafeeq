@@ -575,4 +575,35 @@
     <string name="khatmZoomOut">Back to the book</string>
     <string name="khatmNext">Next page</string>
     <string name="khatmPrevious">Previous page</string>
+
+    <!-- Prayer tracker -->
+    <string name="prayerTracker">Prayer tracker</string>
+    <string name="prayerOfFive">%1$s of 5</string>
+    <string name="prayerOfFiveToday">%1$s of 5 today</string>
+    <string name="prayerPrayed">Prayed</string>
+    <string name="prayerNotPrayed">Not marked</string>
+    <string name="prayerNotYet">%1$s is at %2$s</string>
+    <string name="prayerAllFive">MashaAllah, all five prayed.\nMay Allah accept them.</string>
+    <string name="prayerInsights">Prayer insights</string>
+    <string name="prayerSeeAll">See all prayer insights</string>
+    <string name="prayerMarked">Prayers marked</string>
+    <string name="prayerFullDays">Days with all five</string>
+    <string name="prayerLongest">Longest streak</string>
+    <string name="prayerOfDays">%1$s of %2$s</string>
+    <string name="prayerMonthBefore">Month before</string>
+    <string name="prayerMonthAfter">Month after</string>
+    <string name="prayerAsk">Ask if I prayed</string>
+    <string name="prayerAskSubtitle">An hour after each prayer, without a sound</string>
+    <string name="prayerAskTitle">Did you pray %1$s?</string>
+    <string name="prayerAskBody">Mark it in your prayer tracker.</string>
+    <string name="prayerAskYes">Yes, I prayed</string>
+
+    <!-- Prayer tracker: days without prayer -->
+    <string name="prayerOptions">Options</string>
+    <string name="prayerRestNote">For days when prayer is not due. Your streak waits and nothing is asked.</string>
+    <string name="prayerRest">Pause from today</string>
+    <string name="prayerRestEnd">End the pause</string>
+    <string name="prayerRestDay">Pause this day</string>
+    <string name="prayerRestDayOff">Do not pause this day</string>
+    <string name="prayerResting">Paused</string>
 </resources>

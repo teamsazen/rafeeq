@@ -25,6 +25,7 @@ struct InsightsScreen: View {
                 .cardRow()
             }
             InsightsPeriodsSection(metric: metric)
+            InsightsPrayerSection()
             InsightsTasbihSection()
             InsightsKhatmSection()
             InsightsActivitySection()

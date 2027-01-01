@@ -58,6 +58,9 @@ targets:
       - path: ../android/app/src/main/assets/mushaf
         type: folder
         buildPhase: resources
+      - path: ../android/app/src/main/assets/slabs
+        type: folder
+        buildPhase: resources
       - path: ../android/app/src/main/assets/releases.json
         buildPhase: resources
       - path: ../android/app/src/main/assets/logo.png

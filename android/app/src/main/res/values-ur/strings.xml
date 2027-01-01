@@ -574,4 +574,35 @@
     <string name="khatmZoomOut">کتاب پر واپس</string>
     <string name="khatmNext">اگلا صفحہ</string>
     <string name="khatmPrevious">پچھلا صفحہ</string>
+
+    <!-- Prayer tracker -->
+    <string name="prayerTracker">نماز ٹریکر</string>
+    <string name="prayerOfFive">5 میں سے %1$s</string>
+    <string name="prayerOfFiveToday">آج 5 میں سے %1$s</string>
+    <string name="prayerPrayed">پڑھ لی</string>
+    <string name="prayerNotPrayed">نشان نہیں لگا</string>
+    <string name="prayerNotYet">%1$s کا وقت %2$s پر ہے</string>
+    <string name="prayerAllFive">ماشاءاللہ، پانچوں نمازیں ادا ہوئیں۔\nاللہ قبول فرمائے۔</string>
+    <string name="prayerInsights">نماز کا جائزہ</string>
+    <string name="prayerSeeAll">نماز کا پورا جائزہ دیکھیں</string>
+    <string name="prayerMarked">ادا کی گئی نمازیں</string>
+    <string name="prayerFullDays">پانچوں نمازوں والے دن</string>
+    <string name="prayerLongest">سب سے لمبا سلسلہ</string>
+    <string name="prayerOfDays">%2$s میں سے %1$s</string>
+    <string name="prayerMonthBefore">پچھلا مہینہ</string>
+    <string name="prayerMonthAfter">اگلا مہینہ</string>
+    <string name="prayerAsk">پوچھیں کہ نماز پڑھی یا نہیں</string>
+    <string name="prayerAskSubtitle">ہر نماز کے ایک گھنٹے بعد، بغیر آواز کے</string>
+    <string name="prayerAskTitle">کیا آپ نے %1$s کی نماز پڑھ لی؟</string>
+    <string name="prayerAskBody">اپنے نماز ٹریکر میں نشان لگائیں۔</string>
+    <string name="prayerAskYes">جی، پڑھ لی</string>
+
+    <!-- Prayer tracker: days without prayer -->
+    <string name="prayerOptions">اختیارات</string>
+    <string name="prayerRestNote">ان دنوں کے لیے جب نماز فرض نہیں ہوتی۔ آپ کا سلسلہ نہیں ٹوٹے گا اور کوئی سوال نہیں آئے گا۔</string>
+    <string name="prayerRest">آج سے وقفہ کریں</string>
+    <string name="prayerRestEnd">وقفہ ختم کریں</string>
+    <string name="prayerRestDay">اس دن کا وقفہ کریں</string>
+    <string name="prayerRestDayOff">اس دن کا وقفہ ہٹائیں</string>
+    <string name="prayerResting">وقفہ</string>
 </resources>

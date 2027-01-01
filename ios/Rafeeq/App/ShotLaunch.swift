@@ -12,6 +12,8 @@ import UIKit
  *   -shotPage <n>            the 16 line page to open on
  *   -shotTasbihClear         the tasbih as if never used
  *   -shotKhatmClear          the khatm as if never begun
+ *   -shotPrayerClear         no prayer marked
+ *   -shotDry                 prayers marked are not kept
  */
 @MainActor
 enum ShotLaunch {
@@ -27,6 +29,7 @@ enum ShotLaunch {
             settings.setFlag(onboardingDone)
             settings.setFlag(filmSeen)
         }
+        if args.contains("-shotPrayerClear") { UserDefaults.standard.removeObject(forKey: "prayer.days") }
         if args.contains("-shotKhatmClear") {
             for key in ["read", "finished", "page", "juz"] { UserDefaults.standard.removeObject(forKey: "khatm." + key) }
         }
@@ -54,6 +57,8 @@ enum ShotLaunch {
         case "tasbih": return .tasbih
         case "tasbihInsights": return .tasbihInsights
         case "khatm": return .khatm
+        case "prayerTracker": return .prayerTracker
+        case "prayerInsights": return .prayerInsights
         case "asma": return .asmaList
         case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)
@@ -67,3 +72,12 @@ enum ShotLaunch {
     }
 }
 #endif
+
+/// Debug builds: what a test marks is not kept (-shotDry).
+let shotDry: Bool = {
+    #if DEBUG
+    CommandLine.arguments.contains("-shotDry")
+    #else
+    false
+    #endif
+}()

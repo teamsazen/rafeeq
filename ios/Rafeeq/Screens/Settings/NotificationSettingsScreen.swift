@@ -33,6 +33,9 @@ struct NotificationSettingsScreen: View {
                 SettingsToggleRow(title: tr("dailyAyah"), subtitle: tr("dailyAyahNotificationSubtitle"), icon: .symbol("book"), isOn: { DailyAyah.shared.notify }) {
                     DailyAyah.shared.setNotify($0)
                 }
+                SettingsToggleRow(title: tr("prayerAsk"), subtitle: tr("prayerAskSubtitle"), icon: .symbol("checkmark.circle"), isOn: { PrayerTrackerStore.shared.asks }) {
+                    PrayerTrackerStore.shared.setAsks($0)
+                }
                 #if DEBUG
                 // Debug builds: hear the azan as a reminder without waiting for a prayer.
                 Button {
