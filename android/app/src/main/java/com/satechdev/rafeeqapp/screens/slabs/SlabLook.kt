@@ -1,5 +1,7 @@
 package com.satechdev.rafeeqapp.screens.slabs
 
+import com.satechdev.rafeeqapp.screens.gl.ROOM_LIGHT
+
 /** How marble and the wall take the light. The slabs and the wall are drawn with the same words; [SLAB] marks a side of 9 as the wall. */
 internal const val SLAB_VERTEX = """
 layout(location = 0) in vec3 point;
@@ -31,38 +33,14 @@ in vec3 at, out_;
 in vec2 spot;
 in vec4 shade;
 flat in int its;
-uniform sampler2D front, back, white, green, wall, wallNormal, room;
+uniform sampler2D front, back, white, green, wall, wallNormal;
 uniform sampler2DShadow shadow;
-uniform vec3 eye, sun, soft[9], gleamAt, tint;
+uniform vec3 eye, sun, gleamAt, tint;
 uniform vec4 edges; // top, foot, left, right: green or not
 uniform vec4 slabs[5]; // y, z, half the height as seen, how flat it lies
-uniform float sunLight, roomLight, gleam;
+uniform float sunLight, gleam;
 out vec4 color;
-const float PI = 3.14159265;
-
-vec3 around(vec3 n) {
-    vec3 s = soft[0] * 0.282095 + 0.488603 * (soft[1] * n.y + soft[2] * n.z + soft[3] * n.x)
-        + 1.092548 * (soft[4] * n.x * n.y + soft[5] * n.y * n.z + soft[7] * n.x * n.z)
-        + soft[6] * 0.315392 * (3.0 * n.z * n.z - 1.0) + soft[8] * 0.546274 * (n.x * n.x - n.y * n.y);
-    return max(s, 0.0) * roomLight;
-}
-vec3 mirrored(vec3 d, float blur) {
-    vec2 uv = vec2(atan(d.x, -d.z) / (2.0 * PI) + 0.5, acos(clamp(d.y, -1.0, 1.0)) / PI);
-    return textureLod(room, uv, blur).rgb * roomLight;
-}
-// The highlight of a light on a polish [a] rough.
-float shine(float nh, float nv, float nl, float a) {
-    float a2 = a * a, d = nh * nh * (a2 - 1.0) + 1.0, k = a * 0.5;
-    return a2 / (PI * d * d) * 0.25 / ((nv * (1.0 - k) + k) * (nl * (1.0 - k) + k));
-}
-float bounce(float vh, float f0) { return f0 + (1.0 - f0) * pow(1.0 - vh, 5.0); }
-// How much of the room a polish shows.
-float polish(float nv, float f0, float rough) {
-    vec4 r = rough * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);
-    float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y;
-    vec2 ab = vec2(-1.04, 1.04) * a + r.zw;
-    return f0 * ab.x + ab.y;
-}
+$ROOM_LIGHT
 float lit() {
     vec3 p = shade.xyz / shade.w * 0.5 + 0.5;
     if (any(lessThan(p.xy, vec2(0.0))) || any(greaterThan(p.xy, vec2(1.0)))) return 1.0;
@@ -123,8 +101,6 @@ void main() {
         light += e * (base + vec3(shine(dot(n, h), nv, nl, 0.3) * 0.04 * PI));
     }
     light = light * (1.0 - film) + top;
-    // Bright light rolls off as on film.
-    light = light * (1.0 + light * 0.06) / (1.0 + light * 0.28);
-    color = vec4(mix(12.92 * light, 1.055 * pow(max(light, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, light)), 1.0);
+    color = vec4(seen(light), 1.0);
 }
 """

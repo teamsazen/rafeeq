@@ -34,6 +34,10 @@ internal class TasbihFeel(context: Context, private val on: () -> Boolean = { Ta
     /** A slab of marble set down. */
     fun slab() = play(.9f)
 
+    /** A lantern catching light, and one touched or gone out. */
+    fun flame() = play(.7f)
+    fun touch() = play(.35f)
+
     fun close() = player.shutdown()
 
     private fun play(vararg clicks: Float) {

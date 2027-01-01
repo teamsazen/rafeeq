@@ -20,7 +20,10 @@ import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.prayertracker.MarkedPrayer
+import com.satechdev.rafeeqapp.data.fasting.Fast
+import com.satechdev.rafeeqapp.data.fasting.FastTracker
 import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
+import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import org.json.JSONObject
 import java.time.DayOfWeek
@@ -71,9 +74,15 @@ object Reminders {
     private const val ASK_IDS = 3_000
     private const val ASK_DAYS = 3
     private const val ASK_CHANNEL = "prayer_ask"
+
+    /** Ramadan's "Are you fasting today?" and the one after iftar: two for each day, by the day's number. */
+    private const val FAST_IDS = 3_100
+    private const val FAST_CHANNEL = "fast_ask"
+    private fun fastIds(day: LocalDate) = (day.toEpochDay() % 10).toInt().let { FAST_IDS + it * 2..FAST_IDS + it * 2 + 1 }
     private const val EXTRA_DAY = "day"
     private const val EXTRA_PRAYER = "prayer"
     private const val EXTRA_YES = "yes"
+    private const val EXTRA_NO = "no"
 
     /**
      * Reschedules when anything that changes the times has changed since last
@@ -84,6 +93,7 @@ object Reminders {
         try {
             scheduleReminders(app, force)
             scheduleQuestions(app)
+            scheduleFastQuestions(app)
         } finally {
             LivePrayer.render(app)
         }
@@ -92,6 +102,7 @@ object Reminders {
     private fun scheduleReminders(app: Context, force: Boolean) {
         clearFlutterAlarms(app)
         PrayerTracker.init(app)
+        FastTracker.init(app)
         val location = Settings.location
         val prefs = prefs(app)
         val signature = signature(app, location)
@@ -101,7 +112,7 @@ object Reminders {
         val settings = Settings.notifications
         val permitted = NotificationManagerCompat.from(app).areNotificationsEnabled()
         val ayahs = permitted && DailyAyah.notifyOn(app)
-        val questions = permitted && PrayerTracker.asks
+        val questions = permitted && (PrayerTracker.asks || (FastTracker.asks && location != null))
         val prayers = permitted && location != null && NotifKey.entries.any(settings::isEnabled)
         if (!ayahs && !prayers && !questions) {
             prefs.edit().putString(SIGNATURE, signature).apply()
@@ -141,7 +152,7 @@ object Reminders {
         PrayerTracker.init(app)
         if (!PrayerTracker.asks || !NotificationManagerCompat.from(app).areNotificationsEnabled()) return
         createChannels(app)
-        val words = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(Settings.language.code)) }).resources
+        val words = words(app)
         val now = LocalDateTime.now()
         val today = PrayerTracker.today
         for (ahead in 0 until ASK_DAYS) {
@@ -156,6 +167,49 @@ object Reminders {
                 }
             }
         }
+    }
+
+    /** What is said in notifications, in the app's language. */
+    private fun words(app: Context) =
+        app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(Settings.language.code)) }).resources
+
+    /** In Ramadan only, and without a sound: at the time set, and once more half an hour after iftar if it was not answered. */
+    @Synchronized
+    fun scheduleFastQuestions(app: Context) {
+        cancel(app, FAST_IDS until FAST_IDS + 20)
+        FastTracker.init(app)
+        val location = Settings.location ?: return
+        if (!FastTracker.asks || !NotificationManagerCompat.from(app).areNotificationsEnabled()) return
+        val month = FastTracker.ramadan
+        val now = LocalDateTime.now()
+        for (ahead in 0L until ASK_DAYS) {
+            val day = FastTracker.today.plusDays(ahead)
+            if (day !in month || FastTracker.log[day] != null) continue
+            createChannels(app)
+            val words = words(app)
+            val iftar = prayerTimes(location, day, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude).maghrib.local()
+            val times = listOfNotNull(day.atStartOfDay().plusMinutes(FastTracker.askAt.toLong()), if (FastTracker.asksAgain) iftar.plusMinutes(30) else null)
+            times.forEachIndexed { i, at ->
+                if (at <= now) return@forEachIndexed
+                val evening = at > iftar
+                val body = words.getString(R.string.fastDay, localNumber(month.number(day))) +
+                    if (evening) "" else " · " + words.getString(R.string.fastIftarAt, formatTime(iftar, Settings.timeFormat, Settings.language))
+                alarm(app, fastIds(day).first + i, at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), words.getString(if (evening) R.string.fastDidYouToday else R.string.fastAreYou), body, FAST_CHANNEL, open = FastTracker.OPEN_VALUE) {
+                    putExtra(EXTRA_DAY, day.toString())
+                        .putExtra(EXTRA_YES, words.getString(if (evening) R.string.fastYesDid else R.string.fastYes))
+                        .putExtra(EXTRA_NO, words.getString(if (evening) R.string.fastNo else R.string.fastNotToday))
+                }
+            }
+        }
+    }
+
+    /** Takes [day]'s questions down. */
+    fun clearFastQuestions(app: Context, day: LocalDate) = fastIds(day).forEach(NotificationManagerCompat.from(app)::cancel)
+
+    /** An answer on the question itself. */
+    internal fun fasted(context: Context, intent: Intent, fast: Fast) {
+        FastTracker.init(context)
+        FastTracker.set(runCatching { LocalDate.parse(intent.getStringExtra(EXTRA_DAY)) }.getOrNull() ?: return, fast)
     }
 
     /** The question's "Yes, I prayed". */
@@ -316,6 +370,11 @@ object Reminders {
                     setSound(null, null)
                     enableVibration(false)
                 },
+                NotificationChannel(FAST_CHANNEL, "Fasting Tracker", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Asks about the day's fast in Ramadan"
+                    setSound(null, null)
+                    enableVibration(false)
+                },
             ),
         )
     }
@@ -399,7 +458,8 @@ object Reminders {
         val target = Intent(context, AppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         intent.getStringExtra(EXTRA_OPEN)?.let { target.putExtra(DailyAyah.OPEN_EXTRA, it) }
         val open = PendingIntent.getActivity(context, id, target, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val quiet = channel == AYAH_CHANNEL || channel == ASK_CHANNEL
+        val question = channel == ASK_CHANNEL || channel == FAST_CHANNEL
+        val quiet = channel == AYAH_CHANNEL || question
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_rafeeq)
             .setColor(LivePrayer.ACCENT_LIGHT)
@@ -411,7 +471,7 @@ object Reminders {
             .setCategory(if (quiet) NotificationCompat.CATEGORY_RECOMMENDATION else NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
-            .apply { if (channel == ASK_CHANNEL) ask(context, id, intent) }
+            .apply { if (question) ask(context, id, intent, channel == FAST_CHANNEL) }
             .build()
         if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             runCatching { NotificationManagerCompat.from(context).notify(id, notification) }
@@ -420,11 +480,16 @@ object Reminders {
         }
     }
 
-    private fun NotificationCompat.Builder.ask(context: Context, id: Int, intent: Intent) {
+    /** The answers a question carries. */
+    private fun NotificationCompat.Builder.ask(context: Context, id: Int, intent: Intent, fast: Boolean) {
         setSilent(true)
-        val yes = Intent(context, ReminderReceiver::class.java).setAction("com.satechdev.rafeeqapp.PRAYED").putExtra(EXTRA_ID, id)
-            .putExtra(EXTRA_DAY, intent.getStringExtra(EXTRA_DAY)).putExtra(EXTRA_PRAYER, intent.getIntExtra(EXTRA_PRAYER, -1))
-        addAction(0, intent.getStringExtra(EXTRA_YES), PendingIntent.getBroadcast(context, id, yes, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        fun answer(words: String, action: String) {
+            val its = Intent(context, ReminderReceiver::class.java).setAction("com.satechdev.rafeeqapp.$action").putExtra(EXTRA_ID, id)
+                .putExtra(EXTRA_DAY, intent.getStringExtra(EXTRA_DAY)).putExtra(EXTRA_PRAYER, intent.getIntExtra(EXTRA_PRAYER, -1))
+            addAction(0, intent.getStringExtra(words), PendingIntent.getBroadcast(context, id, its, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        }
+        answer(EXTRA_YES, if (fast) "FASTED" else "PRAYED")
+        if (fast) answer(EXTRA_NO, "NOT_FASTED")
     }
 
     // ---------- Helpers ----------
@@ -441,7 +506,7 @@ object Reminders {
             Settings.highLatitude.stored, n.timing.stored, Settings.language.code, Settings.hijriCorrection.stored,
             n.enabled.toString(), n.sounds.toString(), n.volumes.toString(), LivePrayer.mutedDate(app),
             times?.fajr, times?.sunrise, times?.dhuhr, times?.asr, times?.maghrib, times?.isha, today,
-            DailyAyah.notifyOn(app), PrayerTracker.asks,
+            DailyAyah.notifyOn(app), PrayerTracker.asks, FastTracker.asks,
         ).joinToString("|")
     }
 
@@ -462,6 +527,10 @@ class ReminderReceiver : BroadcastReceiver() {
             "com.satechdev.rafeeqapp.PRAYED" -> {
                 Settings.load(context)
                 Reminders.prayed(context, intent)
+            }
+            "com.satechdev.rafeeqapp.FASTED", "com.satechdev.rafeeqapp.NOT_FASTED" -> {
+                Settings.load(context)
+                Reminders.fasted(context, intent, if (intent.action!!.endsWith("NOT_FASTED")) Fast.Missed else Fast.Ramadan)
             }
             "com.satechdev.rafeeqapp.REFRESH" -> {
                 Settings.load(context)

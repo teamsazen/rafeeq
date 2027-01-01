@@ -14,6 +14,7 @@ import com.satechdev.rafeeqapp.data.Insights
 import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.tasbih.Tasbih
+import com.satechdev.rafeeqapp.data.fasting.FastTracker
 import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import com.satechdev.rafeeqapp.data.prayer.Reminders
@@ -38,6 +39,7 @@ class AppActivity : ComponentActivity() {
         Insights.init(this)
         Tasbih.init(this)
         PrayerTracker.init(this)
+        FastTracker.init(this)
         opened(intent)
         AppFonts.init(this)
         setContent { AppRoot() }
@@ -66,11 +68,12 @@ class AppActivity : ComponentActivity() {
         opened(intent)
     }
 
-    /** The ayah of the day's notification opens the app at Home's ayah; the prayer tracker's question opens the tracker. */
+    /** The ayah of the day's notification opens the app at Home's ayah; the trackers' questions open theirs. */
     private fun opened(intent: Intent?) {
         when (intent?.getStringExtra(DailyAyah.OPEN_EXTRA)) {
             DailyAyah.OPEN_VALUE -> DailyAyah.request()
             PrayerTracker.OPEN_VALUE -> PrayerTracker.request()
+            FastTracker.OPEN_VALUE -> FastTracker.request()
             else -> return
         }
         intent.removeExtra(DailyAyah.OPEN_EXTRA)

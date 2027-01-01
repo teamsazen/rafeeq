@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import com.satechdev.rafeeqapp.screens.MoonPicture
+import com.satechdev.rafeeqapp.data.fasting.FastTracker
 import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import androidx.compose.runtime.ReadOnlyComposable
@@ -103,6 +104,8 @@ import com.satechdev.rafeeqapp.screens.AsmaListScreen
 import com.satechdev.rafeeqapp.screens.ChooseReciterScreen
 import com.satechdev.rafeeqapp.screens.HijriCalendarScreen
 import com.satechdev.rafeeqapp.screens.RamadanScreen
+import com.satechdev.rafeeqapp.screens.FastInsightsScreen
+import com.satechdev.rafeeqapp.screens.FastingScreen
 import com.satechdev.rafeeqapp.screens.PrayerInsightsScreen
 import com.satechdev.rafeeqapp.screens.PrayerTrackerScreen
 import com.satechdev.rafeeqapp.screens.TasbihInsightsScreen
@@ -167,6 +170,8 @@ sealed interface Route {
     data object TasbihInsights : Route { override val key = "tasbihInsights" }
     data object PrayerTracker : Route { override val key = "prayerTracker" }
     data object PrayerInsights : Route { override val key = "prayerInsights" }
+    data object Fasting : Route { override val key = "fasting" }
+    data object FastInsights : Route { override val key = "fastInsights" }
     data object AsmaList : Route { override val key = "asma-list" }
     // Each tab its own key, so opening Eid from search is not restored to the last tab seen.
     data class Namaz(val tab: Int = 0) : Route { override val key = "namaz-$tab" }
@@ -442,6 +447,8 @@ fun AppRoot() {
                                         Route.TasbihInsights -> TasbihInsightsScreen()
                                         Route.PrayerTracker -> PrayerTrackerScreen()
                                         Route.PrayerInsights -> PrayerInsightsScreen()
+                                        Route.Fasting -> FastingScreen()
+                                        Route.FastInsights -> FastInsightsScreen()
                                         Route.AsmaList -> AsmaListScreen()
                                         is Route.Namaz -> NamazScreen(route.tab)
                                         Route.Licences -> LicencesScreen()
@@ -514,11 +521,17 @@ fun AppRoot() {
                 }
             }
 
-            // "Did you pray Asr?": to the tracker.
+            // "Did you pray Asr?", "Are you fasting today?": to the tracker.
             LaunchedEffect(PrayerTracker.requests) {
                 if (PrayerTracker.requests > 0 && Settings.flag(ONBOARDING_DONE) && nav.stack.last() != Route.PrayerTracker) {
                     nav.listen(false)
                     nav.push(Route.PrayerTracker)
+                }
+            }
+            LaunchedEffect(FastTracker.requests) {
+                if (FastTracker.requests > 0 && Settings.flag(ONBOARDING_DONE) && nav.stack.last() != Route.Fasting) {
+                    nav.listen(false)
+                    nav.push(Route.Fasting)
                 }
             }
 

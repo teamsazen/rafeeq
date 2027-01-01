@@ -6,20 +6,14 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.SurfaceTexture
 import android.graphics.Typeface
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.opengl.GLES30.*
 import android.opengl.Matrix
-import android.os.Handler
-import android.os.HandlerThread
-import android.os.Looper
-import android.util.Log
-import android.view.Choreographer
-import android.view.TextureView
+import com.satechdev.rafeeqapp.screens.gl.GlStage
+import com.satechdev.rafeeqapp.screens.gl.Mesh
+import com.satechdev.rafeeqapp.screens.gl.Program
+import com.satechdev.rafeeqapp.screens.gl.RoomLight
+import com.satechdev.rafeeqapp.screens.gl.texture
 import com.satechdev.rafeeqapp.ui.AppFonts
 import java.util.concurrent.Executors
 import kotlin.math.PI
@@ -50,11 +44,8 @@ internal data class SlabPlace(val scale: Float, val pitch: Float, val middle: Fl
 /**
  * Five marble slabs on a wall, one for each prayer. Each turns over to show its other side: green
  * marble once the prayer is prayed. The same scene as the iOS app's.
- *
- * All of it lives on a thread of its own, [thread]; what the screen asks for is posted there. It
- * draws only while something moves.
  */
-internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener {
+internal class SlabStage(context: Context) : GlStage(context, "slabs") {
     companion object {
         /** A slab's size, in the scene's measure. */
         const val WIDTH = 3.62f
@@ -63,8 +54,6 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
         private const val SHADOW = 1536
         private const val PICTURE_WIDTH = 1200
         private const val PICTURE_HEIGHT = 292
-        /** Drawn no wider than this; finer is not seen, and costs. */
-        private const val MOST_WIDTH = 1080
     }
 
     private class Slab {
@@ -90,20 +79,13 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
         fun edge(done: Boolean, vararg at: Int) { for (i in at) edges[i] = if (done) 1f else 0f }
     }
 
-    /** Called on the main thread: the slabs are up; one has landed; the phone cannot draw them. */
-    var onReady = {}
+    /** Called on the main thread: a slab has landed. */
     var onLand = {}
-    var onFail = {}
 
-    private val app = context.applicationContext
-    private val main = Handler(Looper.getMainLooper())
-    private val thread = HandlerThread("slabs", android.os.Process.THREAD_PRIORITY_DISPLAY).apply { start() }
-    private val gl = Handler(thread.looper)
     /** Faces are drawn here, so that a turn waits for nothing. */
     private val drawing = Executors.newFixedThreadPool(2)
     private val stones = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
 
-    private var egl: Egl? = null
     private lateinit var look: Program
     private lateinit var dark: Program
     private lateinit var slab: Mesh
@@ -122,18 +104,10 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
     private val slabs = List(5) { Slab() }
     private var shown = false
     private var dim = false
-    private var width = 0
-    private var height = 0
     private var high = 800f
     private var place = SlabPlace(98f, 98f, 400f)
     private var shine = -1f
-    private var lean = floatArrayOf(0f, 0f)
-    private var toward = floatArrayOf(0f, 0f)
     private var drawn = floatArrayOf(9f, 9f)
-    private var level: FloatArray? = null
-    private var dirty = true
-    private var awake = false
-    private var last = 0L
     private val sunAt = floatArrayOf(-7f, 9f, 11f)
     private val sunView = FloatArray(16)
 
@@ -141,30 +115,22 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
 
     private fun image(name: String) = app.assets.open("slabs/$name.jpg").use { BitmapFactory.decodeStream(it) }
 
-    private fun open() {
-        try {
-            egl = Egl()
-            look = Program(SLAB_VERTEX, SLAB_FRAGMENT)
-            dark = Program(SLAB_VERTEX, SHADOW_FRAGMENT)
-            slab = Mesh.slab(WIDTH, HEIGHT, DEPTH, .035f)
-            wall = Mesh.wall(15f, 27f, -.13f, 15 / 5.2f, 27 / 9.2f)
-            light = app.assets.open("slabs/room.hdr").use(::RoomLight)
-            room = light.texture()
-            plaster = image("wall").let { texture(it) }
-            plasterNormal = texture(image("wall_n"), color = false)
-            listOf("white4", "green4").forEachIndexed { i, name -> edgeStone[i] = texture(stone(name)) }
-            shadowMap()
-            val look = FloatArray(16)
-            val lens = FloatArray(16)
-            Matrix.setLookAtM(look, 0, sunAt[0], sunAt[1], sunAt[2], 0f, 0f, 0f, 0f, 1f, 0f)
-            Matrix.perspectiveM(lens, 0, 46f, 1f, 8f, 26f)
-            Matrix.multiplyMM(sunView, 0, lens, 0, look, 0)
-        } catch (e: Exception) {
-            Log.e("SlabStage", "cannot draw", e)
-            egl?.close()
-            egl = null
-            main.post { onFail() }
-        }
+    override fun make() {
+        look = Program(SLAB_VERTEX, SLAB_FRAGMENT)
+        dark = Program(SLAB_VERTEX, SHADOW_FRAGMENT)
+        slab = Mesh.slab(WIDTH, HEIGHT, DEPTH, .035f)
+        wall = Mesh.wall(15f, 27f, -.13f, 15 / 5.2f, 27 / 9.2f)
+        light = app.assets.open("slabs/room.hdr").use(::RoomLight)
+        room = light.texture()
+        plaster = image("wall").let { texture(it) }
+        plasterNormal = texture(image("wall_n"), color = false)
+        listOf("white4", "green4").forEachIndexed { i, name -> edgeStone[i] = texture(stone(name)) }
+        shadowMap()
+        val look = FloatArray(16)
+        val lens = FloatArray(16)
+        Matrix.setLookAtM(look, 0, sunAt[0], sunAt[1], sunAt[2], 0f, 0f, 0f, 0f, 1f, 0f)
+        Matrix.perspectiveM(lens, 0, 46f, 1f, 8f, 26f)
+        Matrix.multiplyMM(sunView, 0, lens, 0, look, 0)
     }
 
     private fun shadowMap() {
@@ -188,39 +154,10 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
         glBindFramebuffer(GL_FRAMEBUFFER, 0)
     }
 
-    /** Ends it all; it cannot be used again. */
-    fun close() {
-        lively(false)
+    override fun close() {
         drawing.shutdown()
-        gl.post {
-            // The context goes, and all its pictures with it.
-            egl?.close()
-            egl = null
-            thread.quitSafely()
-        }
+        super.close()
     }
-
-    override fun onSurfaceTextureAvailable(its: SurfaceTexture, w: Int, h: Int) {
-        size(its, w, h)
-        gl.post { egl?.on(its); wake() }
-    }
-
-    override fun onSurfaceTextureSizeChanged(its: SurfaceTexture, w: Int, h: Int) = size(its, w, h)
-
-    private fun size(its: SurfaceTexture, w: Int, h: Int) {
-        val less = min(1f, MOST_WIDTH / min(w, h).toFloat())
-        val sizes = (w * less).toInt() to (h * less).toInt()
-        its.setDefaultBufferSize(sizes.first, sizes.second)
-        gl.post { width = sizes.first; height = sizes.second; wake() }
-    }
-
-    override fun onSurfaceTextureDestroyed(its: SurfaceTexture): Boolean {
-        // Let go of once nothing draws on it.
-        if (!gl.post { egl?.on(null); its.release() }) its.release()
-        return false
-    }
-
-    override fun onSurfaceTextureUpdated(its: SurfaceTexture) = Unit
 
     // ---------- The faces ----------
 
@@ -271,7 +208,7 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
         drawing.execute {
             val picture = draw(face)
             gl.post {
-                if (egl == null) return@post
+                if (!open) return@post
                 if (faces.size > 24) {
                     val used = slabs.flatMap { it.sides.toList() + it.next }
                     faces.keys.filter { it !in used }.take(8).forEach { glDeleteTextures(1, intArrayOf(faces.remove(it)!!), 0) }
@@ -282,8 +219,6 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
             }
         }
     }
-
-    private fun tell(its: () -> Unit) { gl.post { if (egl != null) { its(); wake() } } }
 
     /** Readies [its], so that turning to one of them waits for nothing. */
     fun ready(its: List<SlabFace>) = tell { its.forEach { have(it) } }
@@ -349,57 +284,17 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
 
     fun dim(on: Boolean) = tell { dim = on; dirty = true }
 
-    // ---------- Leaning the phone ----------
-
-    private val sensors = app.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    private val gravity = object : SensorEventListener {
-        override fun onSensorChanged(event: SensorEvent) {
-            // The light slides over the polish as the phone leans from how it is held.
-            val now = floatArrayOf(-event.values[0] / SensorManager.GRAVITY_EARTH, -event.values[1] / SensorManager.GRAVITY_EARTH)
-            val held = level ?: now.also { level = it }
-            for (i in 0..1) {
-                held[i] += (now[i] - held[i]) * .004f
-                toward[i] = (now[i] - held[i]).coerceIn(-.35f, .35f)
-            }
-            if (abs(toward[0] - lean[0]) + abs(toward[1] - lean[1]) > .004f) wake()
-        }
-
-        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
-    }
-
-    fun lively(on: Boolean) {
-        sensors.unregisterListener(gravity)
-        if (on) sensors.getDefaultSensor(Sensor.TYPE_GRAVITY)?.let { sensors.registerListener(gravity, it, SensorManager.SENSOR_DELAY_GAME, gl) }
-    }
-
     // ---------- Every frame ----------
 
-    private fun wake() {
-        if (awake || egl == null || width == 0) return
-        awake = true
-        last = 0
-        Choreographer.getInstance().postFrameCallback(::frame)
-    }
-
-    private fun frame(time: Long) {
-        awake = false
-        if (egl == null) return
-        val dt = if (last == 0L) 1 / 60f else ((time - last) / 1e9f).coerceIn(0f, .05f)
-        last = time
+    override fun move(dt: Float): Boolean {
         var moving = shine >= 0 || dirty
         slabs.forEachIndexed { i, s -> moving = s.moving || moving; move(s, i, dt) }
-        for (i in 0..1) lean[i] += (toward[i] - lean[i]) * (1 - .0035f.pow(dt))
         if (shine >= 0) { shine += dt / 1.3f; if (shine >= 1) shine = -1f }
-        if (moving || abs(lean[0] - drawn[0]) + abs(lean[1] - drawn[1]) > .0006f) {
-            if (shown) draw()
-        } else {
-            return
-        }
-        awake = true
-        Choreographer.getInstance().postFrameCallback(::frame)
+        // The light slides over the polish as the phone leans.
+        if (!moving && abs(lean[0] - drawn[0]) + abs(lean[1] - drawn[1]) <= .0006f) return false
+        if (shown) paint()
+        return true
     }
-
-    private fun Float.pow(by: Float) = Math.pow(toDouble(), by.toDouble()).toFloat()
 
     private fun move(s: Slab, i: Int, dt: Float) {
         if (s.wait > 0) {
@@ -436,8 +331,7 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
 
     private fun Program.turn(s: Slab) { val a = -PI * s.turns; glUniform4f(this["turn"], s.y, s.z, cos(a).toFloat(), sin(a).toFloat()) }
 
-    private fun draw() {
-        dirty = false
+    override fun draw() {
         lean.copyInto(drawn)
         glEnable(GL_DEPTH_TEST)
         // What the light does not reach.
@@ -488,16 +382,7 @@ internal class SlabStage(context: Context) : TextureView.SurfaceTextureListener 
         }
         glUniform4f(look["turn"], 0f, 0f, 1f, 0f)
         wall.draw()
-        egl?.show()
-        if (!told) { told = true; main.post { onReady() } }
     }
 
-    private var told = false
-
-    init { gl.post(::open) }
-
-    private fun bind(unit: Int, id: Int) {
-        glActiveTexture(GL_TEXTURE0 + unit)
-        glBindTexture(GL_TEXTURE_2D, id)
-    }
+    init { start() }
 }

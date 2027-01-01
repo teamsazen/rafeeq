@@ -10,7 +10,12 @@ import com.satechdev.rafeeqapp.data.prayer.times
 import com.satechdev.rafeeqapp.ui.Sheets
 import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
+import com.satechdev.rafeeqapp.data.fasting.FastTracker
+import com.satechdev.rafeeqapp.data.prayer.TimeFormat
 import android.Manifest
+import android.app.TimePickerDialog
+import android.content.Context
+import java.time.LocalTime
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings as AndroidSettings
@@ -392,6 +397,8 @@ fun NotificationSettingsScreen() {
     val context = LocalContext.current
     val ayahToggle = rememberPermittedToggle { DailyAyah.setNotify(context, it) }
     val askToggle = rememberPermittedToggle(PrayerTracker::ask)
+    val fastToggle = rememberPermittedToggle(FastTracker::ask)
+    val dark = palette.dark
     val language = Settings.language
     val settings = Settings.notifications
     val all = NotifKey.entries.all(settings::isEnabled)
@@ -440,7 +447,25 @@ fun NotificationSettingsScreen() {
         list("prayer", prayers)
         listTitle("others-title") { tr(R.string.notifOtherTimes) }
         list("other", others)
+        listTitle("fast-title") { tr(R.string.ramadan) }
+        whiteList("fast") {
+            row("ask") { SettingsCard(Glyph.Nightlight, tr(R.string.fastAsk), switch = FastTracker.asks) { fastToggle(!FastTracker.asks) } }
+            if (FastTracker.asks) {
+                row("at") {
+                    val at = LocalDateTime.of(now.toLocalDate(), LocalTime.of(FastTracker.askAt / 60, FastTracker.askAt % 60))
+                    SettingsCard(Glyph.Schedule, tr(R.string.fastAskTime), formatTime(at, Settings.timeFormat, language)) { pickTime(context, dark, FastTracker.askAt, FastTracker::askAt) }
+                }
+                row("again") { SettingsCard(Glyph.RestartAlt, tr(R.string.fastAskAgain), switch = FastTracker.asksAgain) { FastTracker.askAgain(!FastTracker.asksAgain) } }
+            }
+        }
+        item(key = "fast-note") { ListNote(tr(R.string.fastAskNote)) }
     }
+}
+
+/** The phone's own clock to pick a time on; [minutes] from midnight. */
+private fun pickTime(context: Context, dark: Boolean, minutes: Int, done: (Int) -> Unit) {
+    val theme = if (dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+    TimePickerDialog(context, theme, { _, hour, minute -> done(hour * 60 + minute) }, minutes / 60, minutes % 60, Settings.timeFormat == TimeFormat.TwentyFourHour).show()
 }
 
 /** Asks before every reminder goes off at once. */

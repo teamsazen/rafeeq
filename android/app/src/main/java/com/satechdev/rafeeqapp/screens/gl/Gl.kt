@@ -1,4 +1,4 @@
-package com.satechdev.rafeeqapp.screens.slabs
+package com.satechdev.rafeeqapp.screens.gl
 
 import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
@@ -101,11 +101,11 @@ private fun shorts(its: ShortArray): ShortBuffer = ByteBuffer.allocateDirect(its
 /** Points with a normal, a place in the picture and the side they are on. */
 internal class Mesh(points: FloatArray, corners: ShortArray) {
     private val array = IntArray(1).also { glGenVertexArrays(1, it, 0) }[0]
+    private val buffers = IntArray(2).also { glGenBuffers(2, it, 0) }
     private val count = corners.size
 
     init {
         glBindVertexArray(array)
-        val buffers = IntArray(2).also { glGenBuffers(2, it, 0) }
         glBindBuffer(GL_ARRAY_BUFFER, buffers[0])
         glBufferData(GL_ARRAY_BUFFER, points.size * 4, floats(points), GL_STATIC_DRAW)
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffers[1])
@@ -119,9 +119,20 @@ internal class Mesh(points: FloatArray, corners: ShortArray) {
         glBindVertexArray(0)
     }
 
+    fun free() {
+        glDeleteVertexArrays(1, intArrayOf(array), 0)
+        glDeleteBuffers(2, buffers, 0)
+    }
+
     fun draw() {
         glBindVertexArray(array)
         glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, 0)
+    }
+
+    /** [times] over, each told apart by its gl_InstanceID. */
+    fun draw(times: Int) {
+        glBindVertexArray(array)
+        glDrawElementsInstanced(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, 0, times)
     }
 
     companion object {
