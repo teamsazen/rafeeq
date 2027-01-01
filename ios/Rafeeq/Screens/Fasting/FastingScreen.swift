@@ -1,14 +1,14 @@
 import RafeeqCore
 import SwiftUI
 
-/// Ramadan's lanterns, one for each day of it: a fast kept lights its own. A tap on a lantern
-/// brings up its day, and the card under them asks about it. Outside Ramadan the card asks about
-/// a fast of one's own, and those to be made up are counted down the whole year.
+/// A Hijri month's lanterns, one for each day of it: a fast kept lights its own. A tap on a lantern
+/// brings up its day, and the card under them asks about it: in Ramadan whether it was fasted, in
+/// any other month about a fast of one's own. Those to be made up are counted down the whole year.
 struct FastingScreen: View {
     @State private var stage = LanternStage(room: Bundle.main.resourceURL!.appendingPathComponent("slabs/room.hdr"))
     @State private var store = FastStore.shared
     @State private var today = FastStore.shared.today
-    @State private var year: Int
+    @State private var month: FastMonth
     /// The day whose lantern was tapped, from 1.
     @State private var chosen: Int?
     @State private var shown = false
@@ -26,10 +26,9 @@ struct FastingScreen: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.scenePhase) private var phase
 
-    init() { _year = State(initialValue: RamadanMonth.coming(FastStore.shared.today)) }
+    init() { _month = State(initialValue: FastStore.shared.month) }
 
-    private var month: RamadanMonth { RamadanMonth(year) ?? RamadanMonth(1448)! }
-    private var length: Int { month.last.epochDay - month.first.epochDay + 1 }
+    private var length: Int { month.length }
     private var on: Bool { month.contains(today) }
     private var ahead: Bool { month.first > today }
     /// The lantern whose day the card is about: the one tapped, or today's.
@@ -55,7 +54,7 @@ struct FastingScreen: View {
         .navigationTitle(tr("fastTracker"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) { years.opacity(close ? 0 : 1) }
+            ToolbarItem(placement: .principal) { months.opacity(close ? 0 : 1) }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(tr("fastInsights"), systemImage: "chart.bar.xaxis") { nav.push(.fastInsights) }
             }
@@ -63,18 +62,18 @@ struct FastingScreen: View {
         .tint(.white)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .haptic(.selection, trigger: year)
-        .onChange(of: year) { chosen = nil; blessed = false; show(wave: true) }
+        .haptic(.selection, trigger: month)
+        .onChange(of: month) { chosen = nil; blessed = false; fit(); show(wave: true) }
         .onChange(of: at) { show(wave: false) }
         .onChange(of: store.log) { show(wave: false) }
         .onChange(of: language) { fit(); show(wave: false) }
-        .onChange(of: phase) { if phase == .active { today = store.today } }
+        .onChange(of: phase) { if phase == .active { turn() } }
         .onAppear {
             SkyUnderClock.shared.now = true
             stage.lively(!still)
             stage.onReady = { withAnimation(.easeOut(duration: 0.25)) { shown = true } }
             stage.onLight = { lit in if Haptics.on { flame.impactOccurred(intensity: lit ? 0.9 : 0.4) } }
-            today = store.today
+            turn()
             show(wave: false)
         }
         .onDisappear {
@@ -85,15 +84,25 @@ struct FastingScreen: View {
 
     // MARK: - Over the lanterns
 
-    private var years: some View {
-        let coming = RamadanMonth.coming(today)
-        return Menu {
-            Picker(tr("fastTracker"), selection: $year) {
-                ForEach(Array((max(coming - 12, RamadanMonth.years.lowerBound)...coming).reversed()), id: \.self) { Text(tr("ramadanOfYear", localNumber($0))).tag($0) }
+    /// A new day has come, and a new month with it if the last one was being shown.
+    private func turn() {
+        let was = on
+        today = store.today
+        if was, !on { month = store.month }
+    }
+
+    private func name(_ its: FastMonth) -> String {
+        its.isRamadan ? tr("ramadanOfYear", localNumber(its.year)) : "\(hijriMonth(its.month)) \(localNumber(its.year))"
+    }
+
+    private var months: some View {
+        Menu {
+            Picker(tr("fastTracker"), selection: $month) {
+                ForEach(store.months, id: \.self) { Text(verbatim: name($0)).tag($0) }
             }
         } label: {
             HStack(spacing: 5) {
-                Text(tr("ramadanOfYear", localNumber(year))).settingsFont(.headline)
+                Text(verbatim: name(month)).settingsFont(.headline)
                 Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).opacity(0.75)
             }
             .foregroundStyle(.white)
@@ -106,15 +115,16 @@ struct FastingScreen: View {
     }
 
     private var head: some View {
-        let n = store.kept(month), dates = DateWords(language)
+        let n = store.kept(from: month.first, to: month.last), dates = DateWords(language), toGo = RamadanMonth(RamadanMonth.coming(today)).map { $0.first.epochDay - today.epochDay } ?? 0
+        let fasts = month.isRamadan ? n.kept : store.log.fasted(from: month.first, to: month.last)
         return HStack(alignment: .firstTextBaseline) {
-            Text(ahead ? trCount("fastDaysToGo", month.first.epochDay - today.epochDay) : tr("fastKeptOf", localNumber(n.kept), localNumber(n.of)))
+            Text(ahead ? trCount("fastDaysToGo", toGo) : month.isRamadan ? tr("fastKeptOf", localNumber(n.kept), localNumber(n.of)) : trCount("fastsInMonth", fasts))
                 .homeFont(29, urdu: 30, .semibold, relativeTo: .title)
                 .monospacedDigit()
                 .contentTransition(.numericText())
-                .animation(still ? nil : .snappy(duration: 0.35), value: n.kept)
+                .animation(still ? nil : .snappy(duration: 0.35), value: fasts)
             Spacer(minLength: 10)
-            Text(verbatim: on ? trCount("fastDaysToEid", month.last.epochDay - today.epochDay + 1) : dates.span(month.first, month.last))
+            Text(verbatim: on ? (month.isRamadan ? trCount("fastDaysToEid", month.last.epochDay - today.epochDay + 1) : trCount("fastDaysToGo", toGo)) : dates.span(month.first, month.last))
                 .homeFont(15, urdu: 17, relativeTo: .subheadline)
                 .opacity(0.8)
         }
@@ -147,7 +157,7 @@ struct FastingScreen: View {
                     .frame(width: place.across, height: place.down)
                     .position(x: hook.x, y: hook.y + place.scale * 0.58)
                     .accessibilityLabel(Text(verbatim: "\(localNumber(n)), \(DateWords(language).weekday(day))"))
-                    .accessibilityValue(store.log[day] == .ramadan ? tr("fastKept") : store.log[day] == .missed ? tr("fastMissed") : tr("prayerNotPrayed"))
+                    .accessibilityValue(lit(day) ? tr("fastKept") : store.log[day] == .missed ? tr("fastMissed") : tr("prayerNotPrayed"))
                     .accessibilityAddTraits(n == at ? .isSelected : [])
             }
         }
@@ -165,7 +175,7 @@ struct FastingScreen: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
-                if let at { about(at) } else if ahead { ownFast } else { past }
+                if let at { about(at) } else if ahead { own(today, DateWords(language).weekday(today)) } else { past }
             }
             .transition(.opacity)
             Rectangle().fill(.white.opacity(0.16)).frame(height: 0.7).padding(.top, 14)
@@ -191,30 +201,38 @@ struct FastingScreen: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
     private func about(_ n: Int) -> some View {
-        let day = month.first.plusDays(n - 1), fast = store.log[day]
+        let day = month.first.plusDays(n - 1)
+        if month.isRamadan { ofRamadan(n, day) } else { own(day, "\(localNumber(n)) \(hijriMonth(month.month)) · \(DateWords(language).weekday(day))", n) }
+    }
+
+    private func ofRamadan(_ n: Int, _ day: LocalDate) -> some View {
+        let fast = store.log[day]
         return VStack(spacing: 12) {
             titles("\(tr("fastDay", localNumber(n))) · \(DateWords(language).weekday(day))",
                    day > today ? trCount("fastInDays", day.epochDay - today.epochDay) : tr(day == today ? "fastAreYou" : "fastDidYou"))
             if day <= today {
                 HStack(spacing: 8) {
-                    answer(tr(day == today ? "fastYes" : "fastYesDid"), fast == .ramadan) { mark(fast == .ramadan ? nil : .ramadan, n) }
-                    answer(tr(day == today ? "fastNotToday" : "fastNo"), fast == .missed) { mark(fast == .missed ? nil : .missed, n) }
+                    answer(tr(day == today ? "fastYes" : "fastYesDid"), fast == .ramadan) { mark(fast == .ramadan ? nil : .ramadan, day, n) }
+                    answer(tr(day == today ? "fastNotToday" : "fastNo"), fast == .missed) { mark(fast == .missed ? nil : .missed, day, n) }
                 }
             }
         }
     }
 
-    /// Before Ramadan: a fast of today's, if there is one.
-    private var ownFast: some View {
-        let fast = store.log[today], over = DateWords(language).weekday(today)
+    /// Outside Ramadan: a fast of one's own on [day], whose lantern is the [n]th if it is shown.
+    private func own(_ day: LocalDate, _ over: String, _ n: Int? = nil) -> some View {
+        let fast = store.log[day], now = day == today
         return VStack(spacing: 12) {
-            if store.barred(today) { titles(over, tr("fastNoneToday")) } else {
-                titles(over, tr("fastAreYou"))
-                HStack(spacing: 8) {
-                    answer(tr("fastVoluntary"), fast == .voluntary) { store.set(fast == .voluntary ? nil : .voluntary, on: today); tick() }
-                    if store.log.toMakeUp > 0 || fast == .madeUp {
-                        answer(tr("fastMakingUp"), fast == .madeUp) { store.set(fast == .madeUp ? nil : .madeUp, on: today); tick() }
+            if store.barred(day) { titles(over, tr(now ? "fastNoneToday" : "fastNoneThatDay")) } else {
+                titles(over, day > today ? trCount("fastInDays", day.epochDay - today.epochDay) : tr(now ? "fastAreYou" : "fastDidYou"))
+                if day <= today {
+                    HStack(spacing: 8) {
+                        answer(tr("fastVoluntary"), fast == .voluntary) { mark(fast == .voluntary ? nil : .voluntary, day, n) }
+                        if store.log.toMakeUp > 0 || fast == .madeUp {
+                            answer(tr("fastMakingUp"), fast == .madeUp) { mark(fast == .madeUp ? nil : .madeUp, day, n) }
+                        }
                     }
                 }
             }
@@ -224,9 +242,9 @@ struct FastingScreen: View {
     private var past: some View {
         VStack(spacing: 12) {
             titles(DateWords(language).span(month.first, month.last), tr("fastTapLantern"))
-            if (0..<length).contains(where: { store.log[month.first.plusDays($0)] == nil }) {
+            if month.isRamadan, (0..<length).contains(where: { store.log[month.first.plusDays($0)] == nil }) {
                 answer(tr("fastKeptAll"), false) {
-                    store.keepAll(month)
+                    store.keepAll(from: month.first, to: month.last)
                     show(wave: true)
                     bless()
                 }
@@ -284,10 +302,17 @@ struct FastingScreen: View {
 
     // MARK: - Marking
 
-    private func mark(_ fast: Fast?, _ n: Int) {
+    /// Whether [day]'s lantern burns.
+    private func lit(_ day: LocalDate) -> Bool {
+        let fast = store.log[day]
+        return month.isRamadan ? fast == .ramadan : fast != nil && fast != .missed
+    }
+
+    private func mark(_ fast: Fast?, _ day: LocalDate, _ n: Int?) {
+        let was = lit(day)
         blessed = false
-        store.set(fast, on: month.first.plusDays(n - 1))
-        if fast == .ramadan {
+        store.set(fast, on: day)
+        if let n, !was, lit(day) {
             if !still {
                 stage.lookAt(n - 1)
                 withAnimation(.easeOut(duration: 0.2)) { close = true } completion: { withAnimation(.easeIn(duration: 0.35).delay(1.35)) { close = false } }
@@ -298,10 +323,10 @@ struct FastingScreen: View {
 
     /// The last of the month's fasts was marked: all its lanterns swing.
     private func bless() {
-        guard store.kept(month).kept == length else { return }
+        guard month.isRamadan, store.kept(from: month.first, to: month.last).kept == length else { return }
         Task {
             try? await Task.sleep(for: .seconds(still ? 0.2 : 2))
-            guard store.kept(month).kept == length else { return }
+            guard month.isRamadan, store.kept(from: month.first, to: month.last).kept == length else { return }
             withAnimation(.smooth(duration: 0.4)) { blessed = true }
             if Haptics.on { done.notificationOccurred(.success) }
             UIAccessibility.post(notification: .announcement, argument: tr("fastWholeMonth"))
@@ -321,7 +346,7 @@ struct FastingScreen: View {
     private func show(wave: Bool) {
         let its = (1...length).map { n -> LanternState in
             let day = month.first.plusDays(n - 1)
-            return LanternState(kind: store.log[day] == .ramadan ? .lit : day > today ? .toCome : .dark, chosen: n == at)
+            return LanternState(kind: lit(day) ? .lit : day > today ? .toCome : .dark, chosen: n == at)
         }
         stage.show(its, numbers: its.enumerated().map { NightPicture.number($0 + 1, $1) }, wave: wave, moving: !still)
     }

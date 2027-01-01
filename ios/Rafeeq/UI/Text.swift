@@ -30,7 +30,7 @@ func localNumber(_ n: Int) -> String { String(n) }
 /// A plural string by its Android quantity keys (name_one, name_other), as English counts them.
 @MainActor
 func trCount(_ key: String, _ count: Int) -> String {
-    count == 1 ? tr("\(key)_one") : tr("\(key)_other", localNumber(count))
+    count == 1 ? tr("\(key)_one", localNumber(count)) : tr("\(key)_other", localNumber(count))
 }
 
 @MainActor

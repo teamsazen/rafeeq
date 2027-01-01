@@ -36,6 +36,10 @@ public struct FastLog: Equatable, Sendable {
     public func count(_ kind: Fast, from first: LocalDate, to last: LocalDate) -> Int {
         days.count { $0.value == kind && $0.key >= first.epochDay && $0.key <= last.epochDay }
     }
+    /// Days fasted from [first] to [last], whatever the fast was.
+    public func fasted(from first: LocalDate, to last: LocalDate) -> Int {
+        days.count { $0.value != .missed && $0.key >= first.epochDay && $0.key <= last.epochDay }
+    }
     /// Every fast kept.
     public var kept: Int { days.values.count { $0 != .missed } }
     public var toMakeUp: Int { max(0, count(.missed) + owed - count(.madeUp)) }

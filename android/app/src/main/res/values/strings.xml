@@ -623,6 +623,7 @@
     <string name="fastVoluntary">Voluntary fast</string>
     <string name="fastMakingUp">Making one up</string>
     <string name="fastNoneToday">There is no fast today</string>
+    <string name="fastNoneThatDay">There is no fast on this day</string>
     <string name="fastTapLantern">Tap a lantern to mark its day</string>
     <string name="fastKeptAll">I kept them all</string>
     <string name="fastWholeMonth">MashaAllah, a whole Ramadan kept.\nMay Allah accept it.</string>
@@ -645,6 +646,7 @@
     <string name="fastAskTime">Time</string>
     <string name="fastAskAgain">Ask again after iftar</string>
     <string name="fastAskNote">Without a sound, and only in Ramadan. Once you have answered, it does not come again that day.</string>
+    <plurals name="fastsInMonth"><item quantity="one">%1$s fast</item><item quantity="other">%1$s fasts</item></plurals>
     <plurals name="fastDaysToGo"><item quantity="one">%1$s day to Ramadan</item><item quantity="other">%1$s days to Ramadan</item></plurals>
     <plurals name="fastDaysToEid"><item quantity="one">%1$s day to Eid</item><item quantity="other">%1$s days to Eid</item></plurals>
     <plurals name="fastInDays"><item quantity="one">In %1$s day</item><item quantity="other">In %1$s days</item></plurals>

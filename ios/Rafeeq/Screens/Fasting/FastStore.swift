@@ -40,9 +40,16 @@ final class FastStore {
         Reminders.shared.fastAnswered(day)
     }
 
-    /// Every day of [month] up to today kept, but for those marked already.
-    func keepAll(_ month: RamadanMonth) {
-        for n in month.first.epochDay...month.last.epochDay where n <= today.epochDay {
+    /// The Hijri month it is, and all there are to see.
+    var month: FastMonth {
+        let by = RafeeqCore.Settings.shared.hijriCorrection
+        return FastMonth.of(today, by) ?? FastMonth(1448, 9, by)!
+    }
+    var months: [FastMonth] { FastMonth.all(today, RafeeqCore.Settings.shared.hijriCorrection) }
+
+    /// Every day from [first] to [last] up to today kept, but for those marked already.
+    func keepAll(from first: LocalDate, to last: LocalDate) {
+        for n in first.epochDay...last.epochDay where n <= today.epochDay {
             let day = LocalDate(epochDay: n)
             if log[day] == nil { log[day] = .ramadan }
         }
@@ -69,9 +76,10 @@ final class FastStore {
         store.set(log.owed, forKey: "fast.owed")
     }
 
-    /// The days of [month] gone by and how many were kept; today is one of them once it is answered.
-    func kept(_ month: RamadanMonth) -> (kept: Int, of: Int) {
-        (log.count(.ramadan, from: month.first, to: month.last), max(0, min(log[today] == nil ? today.epochDay - 1 : today.epochDay, month.last.epochDay) - month.first.epochDay + 1))
+    /// The days of a Ramadan gone by and how many were kept; today is one of them once it is answered.
+    func kept(_ month: RamadanMonth) -> (kept: Int, of: Int) { kept(from: month.first, to: month.last) }
+    func kept(from first: LocalDate, to last: LocalDate) -> (kept: Int, of: Int) {
+        (log.count(.ramadan, from: first, to: last), max(0, min(log[today] == nil ? today.epochDay - 1 : today.epochDay, last.epochDay) - first.epochDay + 1))
     }
 
     /// The two Eids and the three days after Eid al-Adha have no fast.

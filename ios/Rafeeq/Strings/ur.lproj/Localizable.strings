@@ -241,6 +241,7 @@
 "fastMissed" = "روزہ نہیں رکھا";
 "fastMondays" = "پیر اور جمعرات";
 "fastNo" = "نہیں";
+"fastNoneThatDay" = "اس دن روزہ نہیں ہوتا";
 "fastNoneToday" = "آج روزہ نہیں ہوتا";
 "fastNotToday" = "آج نہیں";
 "fastOfRamadan" = "رمضان";
@@ -260,6 +261,8 @@
 "fastingProgress" = "روزے کی پیشرفت";
 "fastingStatus" = "روزہ کی حالت";
 "fastingTracker" = "روزہ ٹریکر";
+"fastsInMonth_one" = "%1$@ روزہ";
+"fastsInMonth_other" = "%1$@ روزے";
 "feedback" = "تبصرہ";
 "feedbackAbout" = "یہ کس بارے میں ہے؟";
 "feedbackAppVersion" = "ایپ ورژن";

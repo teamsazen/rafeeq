@@ -622,6 +622,7 @@
     <string name="fastVoluntary">نفلی روزہ</string>
     <string name="fastMakingUp">قضا روزہ</string>
     <string name="fastNoneToday">آج روزہ نہیں ہوتا</string>
+    <string name="fastNoneThatDay">اس دن روزہ نہیں ہوتا</string>
     <string name="fastTapLantern">کسی دن کے فانوس کو چھوئیں</string>
     <string name="fastKeptAll">میں نے سب روزے رکھے</string>
     <string name="fastWholeMonth">ماشاءاللہ، پورے رمضان کے روزے مکمل ہوئے۔\nاللہ قبول فرمائے۔</string>
@@ -644,6 +645,7 @@
     <string name="fastAskTime">وقت</string>
     <string name="fastAskAgain">افطار کے بعد دوبارہ پوچھیں</string>
     <string name="fastAskNote">بغیر آواز کے، اور صرف رمضان میں۔ جواب دینے کے بعد اس دن دوبارہ نہیں پوچھا جائے گا۔</string>
+    <plurals name="fastsInMonth"><item quantity="one">%1$s روزہ</item><item quantity="other">%1$s روزے</item></plurals>
     <plurals name="fastDaysToGo"><item quantity="one">رمضان میں %1$s دن</item><item quantity="other">رمضان میں %1$s دن</item></plurals>
     <plurals name="fastDaysToEid"><item quantity="one">عید میں %1$s دن</item><item quantity="other">عید میں %1$s دن</item></plurals>
     <plurals name="fastInDays"><item quantity="one">%1$s دن بعد</item><item quantity="other">%1$s دن بعد</item></plurals>

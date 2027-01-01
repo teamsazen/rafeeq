@@ -241,6 +241,7 @@
 "fastMissed" = "Did not fast";
 "fastMondays" = "Mondays and Thursdays";
 "fastNo" = "No";
+"fastNoneThatDay" = "There is no fast on this day";
 "fastNoneToday" = "There is no fast today";
 "fastNotToday" = "Not today";
 "fastOfRamadan" = "Ramadan";
@@ -260,6 +261,8 @@
 "fastingProgress" = "Fasting Progress";
 "fastingStatus" = "Fasting Status";
 "fastingTracker" = "Fasting Tracker";
+"fastsInMonth_one" = "%1$@ fast";
+"fastsInMonth_other" = "%1$@ fasts";
 "feedback" = "Feedback";
 "feedbackAbout" = "What is it about?";
 "feedbackAppVersion" = "App version";
