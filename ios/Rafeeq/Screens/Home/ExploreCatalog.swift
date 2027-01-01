@@ -15,6 +15,7 @@ import SwiftUI
         ("ramadan", .symbol("moon.stars.fill")),
         ("tasbih", .symbol("circle.hexagonpath.fill")),
         ("prayerTracker", .symbol("checkmark.circle.fill")),
+        ("fastTracker", .symbol("moon.fill")),
     ]
 }
 
@@ -38,6 +39,7 @@ func exploreRoute(_ id: String) -> Route? {
     case "ramadan": .ramadan
     case "tasbih": .tasbih
     case "prayerTracker": .prayerTracker
+    case "fastTracker": .fasting
     default: .sixteenLineHome
     }
 }

@@ -105,10 +105,10 @@ struct ExploreGrid: View {
         }
     }
 
-    /// Where the ten cards go, from the leading top corner: two, three, two and three in a row.
+    /// Where the eleven cards go, from the leading top corner: two, three, three and three in a row.
     static func places(_ width: CGFloat, _ tall: CGFloat) -> [CGRect] {
         var y: CGFloat = 0
-        return [(2, 136), (3, 160), (2, 136), (3, 160)].flatMap { (count: Int, height: CGFloat) in
+        return [(2, 136), (3, 160), (3, 160), (3, 160)].flatMap { (count: Int, height: CGFloat) in
             let each = max(0, (width - HomeStyle.gap * CGFloat(count - 1)) / CGFloat(count))
             defer { y += height * tall + HomeStyle.gap }
             return (0..<count).map { CGRect(x: CGFloat($0) * (each + HomeStyle.gap), y: y, width: each, height: height * tall) }
@@ -116,7 +116,7 @@ struct ExploreGrid: View {
     }
 
     /// The places in the rows of two; the others are narrow.
-    private static func wide(_ at: Int) -> Bool { at < 2 || at == 5 || at == 6 }
+    private static func wide(_ at: Int) -> Bool { at < 2 }
 
     private func subtitle(_ id: String) -> String {
         switch id {
@@ -129,8 +129,16 @@ struct ExploreGrid: View {
         case "ramadan": tr("exploreSuhoorAndIftar")
         case "tasbih": tr("exploreCountDhikr")
         case "prayerTracker": tr("prayerOfFiveToday", localNumber(PrayerTrackerStore.shared.log.count(on: PrayerTrackerStore.shared.today)))
+        case "fastTracker": fasting
         default: tr("exploreMakeAndShare")
         }
+    }
+
+    private var fasting: String {
+        let store = FastStore.shared
+        guard let month = RamadanMonth(RamadanMonth.coming(date)) else { return "" }
+        if month.contains(date) { return tr("fastKeptOf", localNumber(store.kept(month).kept), localNumber(store.kept(month).of)) }
+        return trCount("fastInDays", month.first.epochDay - date.epochDay)
     }
 
     private func open(_ id: String) {
@@ -198,6 +206,7 @@ struct ExploreArt {
         case "ramadan": ExploreArt(image: .exploreLantern, trailing: -10, mirrored: -10, bottom: -22, light: 0xF6DDEC, deep: 0x8A3F7C)
         case "tasbih": ExploreArt(image: .exploreTasbih, trailing: 6, mirrored: 6, bottom: -20, light: 0xE8EBCF, deep: 0x6E7A24)
         case "prayerTracker": ExploreArt(image: .exploreSlabs, trailing: -14, mirrored: -14, bottom: -14, light: 0xD5EBE4, deep: 0x0E6656)
+        case "fastTracker": ExploreArt(image: .exploreLanterns, trailing: -2, mirrored: -2, bottom: -4, light: 0xDCE4F8, deep: 0x24407F)
         default: ExploreArt(image: .explorePicture, trailing: -12, mirrored: -23, bottom: -26, light: 0xD8EFF3, deep: 0x1D7F93)
         }
     }

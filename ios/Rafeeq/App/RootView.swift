@@ -55,6 +55,10 @@ struct RootView: View {
             guard nav.onboarded, nav.path.last != .prayerTracker else { return }
             nav.push(.prayerTracker)
         }
+        .onChange(of: FastStore.shared.requests) {
+            guard nav.onboarded, nav.path.last != .fasting else { return }
+            nav.push(.fasting)
+        }
         .environment(nav)
         .environment(\.palette, palette)
         .environment(\.appLanguage, language)
@@ -109,7 +113,7 @@ struct RootView: View {
     private func systemBar(_ route: Route) -> Bool {
         switch route {
         case .customizeToday, .notificationSettings, .notificationEditor,
-             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .khatm, .prayerTracker, .prayerInsights, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
+             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .khatm, .prayerTracker, .prayerInsights, .fasting, .fastInsights, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
              .quranReader, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
         default:
@@ -135,6 +139,8 @@ struct RootView: View {
         case .khatm: KhatmScreen()
         case .prayerTracker: PrayerTrackerScreen()
         case .prayerInsights: PrayerInsightsScreen()
+        case .fasting: FastingScreen()
+        case .fastInsights: FastInsightsScreen()
         case .asmaList: AsmaListScreen()
         case .asmaDetail(let refs, let index): AsmaDetailScreen(refs: refs, start: index)
         case .namaz(let tab): NamazScreen(tab: tab)

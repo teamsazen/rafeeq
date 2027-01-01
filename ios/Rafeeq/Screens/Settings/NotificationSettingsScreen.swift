@@ -60,6 +60,7 @@ struct NotificationSettingsScreen: View {
             } header: {
                 SettingsSectionHeader(title: tr("notifOtherTimes"))
             }
+            FastQuestionSection()
         }
         .confirmationDialog(tr("notifAllOffTitle"), isPresented: $confirmOff, titleVisibility: .visible) {
             Button(tr("notifAllOffConfirm"), role: .destructive) {
@@ -75,6 +76,32 @@ struct NotificationSettingsScreen: View {
 
     private func row(_ key: NotifKey, _ at: LocalDateTime?) -> some View {
         NotificationRow(key: key, at: at) { nav.push(.notificationEditor(key.stored)) }
+    }
+}
+
+/// Ramadan's question about the day's fast: whether it comes, when, and again after iftar.
+private struct FastQuestionSection: View {
+    @State private var store = FastStore.shared
+
+    var body: some View {
+        Section {
+            SettingsToggleRow(title: tr("fastAsk"), icon: .symbol("moon.stars"), isOn: { store.asks }) { store.setAsks($0) }
+            if store.asks {
+                DatePicker(selection: Binding {
+                    Calendar.current.date(bySettingHour: store.askAt / 60, minute: store.askAt % 60, second: 0, of: .now) ?? .now
+                } set: {
+                    let its = Calendar.current.dateComponents([.hour, .minute], from: $0)
+                    store.setAskAt((its.hour ?? 11) * 60 + (its.minute ?? 0))
+                }, displayedComponents: .hourAndMinute) {
+                    Label { Text(tr("fastAskTime")).settingsFont(.body) } icon: { SettingsIcon(kind: .symbol("clock")) }
+                }
+                SettingsToggleRow(title: tr("fastAskAgain"), icon: .symbol("arrow.clockwise"), isOn: { store.asksAgain }) { store.setAsksAgain($0) }
+            }
+        } header: {
+            SettingsSectionHeader(title: tr("ramadan"))
+        } footer: {
+            Text(tr("fastAskNote")).settingsFont(.footnote)
+        }
     }
 }
 

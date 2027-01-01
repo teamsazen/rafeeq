@@ -605,4 +605,46 @@
     <string name="prayerRestDay">اس دن کا وقفہ کریں</string>
     <string name="prayerRestDayOff">اس دن کا وقفہ ہٹائیں</string>
     <string name="prayerResting">وقفہ</string>
+
+    <!-- Fasting tracker -->
+    <string name="fastTracker">روزہ ٹریکر</string>
+    <string name="fastDay">%1$s رمضان</string>
+    <string name="fastKeptOf">%2$s میں سے %1$s روزے</string>
+    <string name="fastKept">روزہ رکھا</string>
+    <string name="fastMissed">روزہ نہیں رکھا</string>
+    <string name="fastAreYou">کیا آج آپ کا روزہ ہے؟</string>
+    <string name="fastDidYou">کیا آپ نے روزہ رکھا؟</string>
+    <string name="fastDidYouToday">کیا آج آپ نے روزہ رکھا؟</string>
+    <string name="fastYes">جی، روزہ ہے</string>
+    <string name="fastYesDid">جی، رکھا</string>
+    <string name="fastNotToday">آج نہیں</string>
+    <string name="fastNo">نہیں</string>
+    <string name="fastVoluntary">نفلی روزہ</string>
+    <string name="fastMakingUp">قضا روزہ</string>
+    <string name="fastNoneToday">آج روزہ نہیں ہوتا</string>
+    <string name="fastTapLantern">کسی دن کے فانوس کو چھوئیں</string>
+    <string name="fastKeptAll">میں نے سب روزے رکھے</string>
+    <string name="fastWholeMonth">ماشاءاللہ، پورے رمضان کے روزے مکمل ہوئے۔\nاللہ قبول فرمائے۔</string>
+    <string name="fastToMakeUp">قضا روزے باقی</string>
+    <string name="fastOneLess">ایک کم</string>
+    <string name="fastOneMore">ایک زیادہ</string>
+    <string name="fastIftarAt">افطار %1$s</string>
+    <string name="fastInsights">روزوں کا جائزہ</string>
+    <string name="fastSeeAll">روزوں کا پورا جائزہ دیکھیں</string>
+    <string name="fastAllTime">کل روزے</string>
+    <string name="fastEveryRamadan">ہر رمضان</string>
+    <string name="fastOfRamadan">رمضان</string>
+    <string name="fastOwn">نفلی</string>
+    <string name="fastMadeUp">قضا</string>
+    <string name="fastSunnah">سنت روزے</string>
+    <string name="fastMondays">پیر اور جمعرات</string>
+    <string name="fastWhiteDays">ایامِ بیض، 13 سے 15</string>
+    <string name="fastAshura">عاشورہ اور عرفہ</string>
+    <string name="fastAsk">آج کے روزے کا پوچھیں</string>
+    <string name="fastAskTime">وقت</string>
+    <string name="fastAskAgain">افطار کے بعد دوبارہ پوچھیں</string>
+    <string name="fastAskNote">بغیر آواز کے، اور صرف رمضان میں۔ جواب دینے کے بعد اس دن دوبارہ نہیں پوچھا جائے گا۔</string>
+    <plurals name="fastDaysToGo"><item quantity="one">رمضان میں %1$s دن</item><item quantity="other">رمضان میں %1$s دن</item></plurals>
+    <plurals name="fastDaysToEid"><item quantity="one">عید میں %1$s دن</item><item quantity="other">عید میں %1$s دن</item></plurals>
+    <plurals name="fastInDays"><item quantity="one">%1$s دن بعد</item><item quantity="other">%1$s دن بعد</item></plurals>
 </resources>

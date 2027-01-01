@@ -606,4 +606,46 @@
     <string name="prayerRestDay">Pause this day</string>
     <string name="prayerRestDayOff">Do not pause this day</string>
     <string name="prayerResting">Paused</string>
+
+    <!-- Fasting tracker -->
+    <string name="fastTracker">Fasting tracker</string>
+    <string name="fastDay">%1$s Ramadan</string>
+    <string name="fastKeptOf">%1$s of %2$s kept</string>
+    <string name="fastKept">Fasted</string>
+    <string name="fastMissed">Did not fast</string>
+    <string name="fastAreYou">Are you fasting today?</string>
+    <string name="fastDidYou">Did you fast?</string>
+    <string name="fastDidYouToday">Did you fast today?</string>
+    <string name="fastYes">Yes, fasting</string>
+    <string name="fastYesDid">Yes, I did</string>
+    <string name="fastNotToday">Not today</string>
+    <string name="fastNo">No</string>
+    <string name="fastVoluntary">Voluntary fast</string>
+    <string name="fastMakingUp">Making one up</string>
+    <string name="fastNoneToday">There is no fast today</string>
+    <string name="fastTapLantern">Tap a lantern to mark its day</string>
+    <string name="fastKeptAll">I kept them all</string>
+    <string name="fastWholeMonth">MashaAllah, a whole Ramadan kept.\nMay Allah accept it.</string>
+    <string name="fastToMakeUp">Fasts to make up</string>
+    <string name="fastOneLess">One less</string>
+    <string name="fastOneMore">One more</string>
+    <string name="fastIftarAt">Iftar at %1$s</string>
+    <string name="fastInsights">Fasting insights</string>
+    <string name="fastSeeAll">See all fasting insights</string>
+    <string name="fastAllTime">Fasts kept in all</string>
+    <string name="fastEveryRamadan">Every Ramadan</string>
+    <string name="fastOfRamadan">Ramadan</string>
+    <string name="fastOwn">Voluntary</string>
+    <string name="fastMadeUp">Made up</string>
+    <string name="fastSunnah">Sunnah fasts</string>
+    <string name="fastMondays">Mondays and Thursdays</string>
+    <string name="fastWhiteDays">White days, 13 to 15</string>
+    <string name="fastAshura">Ashura and Arafah</string>
+    <string name="fastAsk">Ask about today\'s fast</string>
+    <string name="fastAskTime">Time</string>
+    <string name="fastAskAgain">Ask again after iftar</string>
+    <string name="fastAskNote">Without a sound, and only in Ramadan. Once you have answered, it does not come again that day.</string>
+    <plurals name="fastDaysToGo"><item quantity="one">%1$s day to Ramadan</item><item quantity="other">%1$s days to Ramadan</item></plurals>
+    <plurals name="fastDaysToEid"><item quantity="one">%1$s day to Eid</item><item quantity="other">%1$s days to Eid</item></plurals>
+    <plurals name="fastInDays"><item quantity="one">In %1$s day</item><item quantity="other">In %1$s days</item></plurals>
 </resources>

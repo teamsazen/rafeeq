@@ -13,7 +13,8 @@ import UIKit
  *   -shotTasbihClear         the tasbih as if never used
  *   -shotKhatmClear          the khatm as if never begun
  *   -shotPrayerClear         no prayer marked
- *   -shotDry                 prayers marked are not kept
+ *   -shotDry                 prayers and fasts marked are not kept
+ *   -shotFastDay yyyy-MM-dd  the fasting tracker's today
  */
 @MainActor
 enum ShotLaunch {
@@ -59,6 +60,8 @@ enum ShotLaunch {
         case "khatm": return .khatm
         case "prayerTracker": return .prayerTracker
         case "prayerInsights": return .prayerInsights
+        case "fasting": return .fasting
+        case "fastInsights": return .fastInsights
         case "asma": return .asmaList
         case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)

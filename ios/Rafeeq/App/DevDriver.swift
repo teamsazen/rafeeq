@@ -192,6 +192,8 @@ enum DevDriver {
         case "khatm": return .khatm
         case "prayerTracker": return .prayerTracker
         case "prayerInsights": return .prayerInsights
+        case "fasting": return .fasting
+        case "fastInsights": return .fastInsights
         case "asma": return .asmaList
         case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)

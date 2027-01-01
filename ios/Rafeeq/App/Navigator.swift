@@ -12,6 +12,8 @@ enum Route: Hashable {
     case khatm
     case prayerTracker
     case prayerInsights
+    case fasting
+    case fastInsights
     case asmaList
     case asmaDetail(refs: [String], index: Int)
     case namaz(tab: Int)

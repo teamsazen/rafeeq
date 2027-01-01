@@ -85,7 +85,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     func schedule() async {
         await refreshPermission()
         let waiting = await center.pendingNotificationRequests().map(\.identifier)
-            .filter { $0.hasPrefix(Self.prefix) || $0.hasPrefix(Self.ayahPrefix) || $0.hasPrefix(Self.askPrefix) }
+            .filter { $0.hasPrefix(Self.prefix) || $0.hasPrefix(Self.ayahPrefix) || $0.hasPrefix(Self.askPrefix) || $0.hasPrefix(Self.fastPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: waiting)
         let settings = RafeeqCore.Settings.shared
         guard allowed == true else { return }
@@ -98,6 +98,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             return
         }
         Self.setCategories(center)
+        if FastStore.shared.asks { room -= await scheduleFastQuestions(location) }
         if PrayerTrackerStore.shared.asks { room -= await scheduleQuestions() }
         let plan = ReminderPlan.make(
             location: location,
@@ -119,13 +120,53 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     /// The days ahead "Did you pray Asr?" is scheduled for.
     private static let askDays = 3
 
+    nonisolated private static let fastPrefix = "fast-"
+    nonisolated private static let fastedAction = "fasted"
+    nonisolated private static let notFastedAction = "notFasted"
+
     /// The answers the questions carry.
     private static func setCategories(_ center: UNUserNotificationCenter) {
         func action(_ id: String, _ key: String) -> UNNotificationAction { UNNotificationAction(identifier: id, title: tr(key), options: []) }
         func category(_ id: String, _ its: [UNNotificationAction]) -> UNNotificationCategory { UNNotificationCategory(identifier: id, actions: its, intentIdentifiers: []) }
         center.setNotificationCategories([
             category(prayedAction, [action(prayedAction, "prayerAskYes")]),
+            category("fast0", [action(fastedAction, "fastYes"), action(notFastedAction, "fastNotToday")]),
+            category("fast1", [action(fastedAction, "fastYesDid"), action(notFastedAction, "fastNo")]),
         ])
+    }
+
+    /// In Ramadan only, and without a sound: "Are you fasting today?" at the time set, and once
+    /// more half an hour after iftar if it was not answered. Returns how many.
+    private func scheduleFastQuestions(_ location: UserLocation) async -> Int {
+        let fasts = FastStore.shared, s = RafeeqCore.Settings.shared, now = LocalDateTime.now(), today = now.date
+        guard let month = RamadanMonth(RamadanMonth.coming(today)) else { return 0 }
+        var added = 0
+        for day in (0..<Self.askDays).map(today.plusDays) where month.contains(day) && fasts.log[day] == nil {
+            let iftar = LocalDateTime(epochMillis: prayerTimes(location, day, s.calcMethod, s.asrMethod, s.highLatitude).maghrib)
+            let times = [day.atTime(fasts.askAt / 60, fasts.askAt % 60)] + (fasts.asksAgain ? [iftar.plusMillis(1_800_000)] : [])
+            for (i, at) in times.enumerated() where now < at {
+                let evening = at > iftar ? 1 : 0, content = UNMutableNotificationContent()
+                content.title = tr(evening == 1 ? "fastDidYouToday" : "fastAreYou")
+                content.body = tr("fastDay", localNumber(day.epochDay - month.first.epochDay + 1)) + (evening == 1 ? "" : " · " + tr("fastIftarAt", time(iftar)))
+                content.threadIdentifier = "fasting"
+                content.categoryIdentifier = "fast\(evening)"
+                content.userInfo = ["open": "fasting", "day": day.epochDay]
+                let parts = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: .current,
+                                           year: at.date.year, month: at.date.month, day: at.date.day, hour: at.hour, minute: at.minute)
+                try? await center.add(UNNotificationRequest(identifier: "\(Self.fastPrefix)\(day)-\(i)", content: content,
+                                                            trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+                added += 1
+            }
+        }
+        return added
+    }
+
+    /// [day]'s fast has been answered: it is not asked about again.
+    func fastAnswered(_ day: LocalDate) {
+        let its = (0...1).map { "\(Self.fastPrefix)\(day)-\($0)" }
+        center.removePendingNotificationRequests(withIdentifiers: its)
+        center.removeDeliveredNotifications(withIdentifiers: its)
+        scheduleSoon()
     }
 
     /// "Did you pray Asr?", an hour after each prayer not marked yet, without a sound; its button
@@ -242,7 +283,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     }
 
     /// The ayah of the day's notification opens the app at Home's ayah; the question about a
-    /// prayer opens the tracker, or marks it from its button. UIKit must be told it is done on the main thread, or it stops the app.
+    /// prayer or a fast opens its tracker, or marks it from its button. UIKit must be told it is done on the main thread, or it stops the app.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
         let info = response.notification.request.content.userInfo, action = response.actionIdentifier
@@ -251,6 +292,10 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         nonisolated(unsafe) let done = completionHandler
         Task { @MainActor in
             switch open {
+            case "fasting":
+                if let day, action == Self.fastedAction || action == Self.notFastedAction {
+                    FastStore.shared.set(action == Self.fastedAction ? .ramadan : .missed, on: day)
+                } else { FastStore.shared.request() }
             case "prayerTracker":
                 if let day, let prayer, action == Self.prayedAction { PrayerTrackerStore.shared.set(prayer, on: day, true) } else { PrayerTrackerStore.shared.request() }
             case "dailyAyah": DailyAyah.shared.request()
