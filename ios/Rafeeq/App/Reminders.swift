@@ -200,11 +200,14 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         [.banner, .list, .sound]
     }
 
-    /// The ayah of the day's notification opens the app at Home's ayah.
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    /// The ayah of the day's notification opens the app at Home's ayah. UIKit must be told it is done on the main thread, or it stops the app.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
         let open = response.notification.request.content.userInfo["open"] as? String
-        if open == "dailyAyah" {
-            await MainActor.run { DailyAyah.shared.request() }
+        nonisolated(unsafe) let done = completionHandler
+        Task { @MainActor in
+            if open == "dailyAyah" { DailyAyah.shared.request() }
+            done()
         }
     }
 }
