@@ -544,4 +544,35 @@
     <string name="bead_pearl">Pearl</string>
     <string name="bead_onyx">Onyx</string>
     <string name="bead_olive">Olive wood</string>
+
+    <!-- Khatm-e-Quran -->
+    <string name="khatm">Khatm-e-Quran</string>
+    <string name="khatmYouAreOn">You are on</string>
+    <string name="khatmPageOf">Page %1$s of %2$s</string>
+    <string name="khatmJuzRead">%1$s of 30 juz read</string>
+    <string name="khatmStart">Start reading</string>
+    <string name="khatmContinue">Continue reading</string>
+    <string name="khatmFinishedJuz">I finished juz %1$s</string>
+    <string name="khatmJuzComplete">Juz %1$s complete</string>
+    <string name="khatmMarkerAt">%1$s of 30 done. Your marker is at page %2$s.</string>
+    <string name="khatmMark">Mark as read</string>
+    <string name="khatmMarkNote">Read it somewhere else? Tick it here. Your marker goes to the first page you have not read.</string>
+    <string name="khatmMarkerHere">Move my marker here</string>
+    <string name="khatmMarkJuz">Mark juz %1$s as read</string>
+    <string name="khatmMarkSurah">Mark %1$s as read</string>
+    <string name="khatmUpToPage">I have read up to page %1$s</string>
+    <string name="khatmOpen">Open my khatm</string>
+    <string name="khatmDone">Alhamdulillah</string>
+    <string name="khatmDoneText">MashaAllah, you have completed the Quran. May Allah accept it from you.</string>
+    <string name="khatmFrom">From all of us at Rafeeq</string>
+    <string name="khatmNew">Start a new khatm</string>
+    <string name="khatmStartOver">Start over</string>
+    <string name="khatmStartOverText">This clears what you have read in this khatm. Khatms you have finished stay.</string>
+    <string name="khatmCompleted">Khatms completed</string>
+    <string name="khatmCardNew">Read the whole Quran, page by page</string>
+    <string name="khatmBookHint">Opens the page to read</string>
+    <string name="khatmOptions">Khatm options</string>
+    <string name="khatmZoomOut">Back to the book</string>
+    <string name="khatmNext">Next page</string>
+    <string name="khatmPrevious">Previous page</string>
 </resources>

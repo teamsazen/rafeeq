@@ -104,7 +104,7 @@ struct RootView: View {
     private func systemBar(_ route: Route) -> Bool {
         switch route {
         case .customizeToday, .notificationSettings, .notificationEditor,
-             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
+             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .khatm, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
              .quranReader, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
         default:
@@ -127,6 +127,7 @@ struct RootView: View {
         case .ramadan: RamadanScreen()
         case .tasbih: TasbihScreen()
         case .tasbihInsights: TasbihInsightsScreen()
+        case .khatm: KhatmScreen()
         case .asmaList: AsmaListScreen()
         case .asmaDetail(let refs, let index): AsmaDetailScreen(refs: refs, start: index)
         case .namaz(let tab): NamazScreen(tab: tab)

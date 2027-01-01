@@ -18,6 +18,17 @@ struct GlassSurface<S: Shape>: ViewModifier {
 }
 
 extension View {
+    /// The clearest of the system's glass, so what is behind shows through it; before
+    /// iOS 26, a thin blur.
+    @ViewBuilder
+    func clearGlass(_ shape: some Shape) -> some View {
+        if #available(iOS 26, macCatalyst 26, *) {
+            glassEffect(.clear.tint(.black.opacity(0.22)), in: shape)
+        } else {
+            background(.ultraThinMaterial, in: shape).overlay { shape.stroke(.white.opacity(0.14)) }
+        }
+    }
+
     func glassSurface(_ shape: some Shape) -> some View {
         modifier(GlassSurface(shape: shape))
     }

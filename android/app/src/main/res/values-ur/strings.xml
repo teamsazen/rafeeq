@@ -543,4 +543,35 @@
     <string name="bead_pearl">موتی</string>
     <string name="bead_onyx">سلیمانی</string>
     <string name="bead_olive">زیتون</string>
+
+    <!-- Khatm-e-Quran -->
+    <string name="khatm">ختم قرآن</string>
+    <string name="khatmYouAreOn">آپ یہاں ہیں</string>
+    <string name="khatmPageOf">صفحہ %1$s از %2$s</string>
+    <string name="khatmJuzRead">30 میں سے %1$s جز پڑھ لیے</string>
+    <string name="khatmStart">پڑھنا شروع کریں</string>
+    <string name="khatmContinue">پڑھنا جاری رکھیں</string>
+    <string name="khatmFinishedJuz">جز %1$s مکمل ہو گیا</string>
+    <string name="khatmJuzComplete">جز %1$s مکمل</string>
+    <string name="khatmMarkerAt">30 میں سے %1$s مکمل۔ آپ کی نشانی صفحہ %2$s پر ہے۔</string>
+    <string name="khatmMark">پڑھا ہوا نشان زد کریں</string>
+    <string name="khatmMarkNote">کہیں اور پڑھا ہے؟ یہاں نشان لگائیں۔ آپ کی نشانی پہلے نہ پڑھے ہوئے صفحے پر چلی جائے گی۔</string>
+    <string name="khatmMarkerHere">میری نشانی یہاں رکھیں</string>
+    <string name="khatmMarkJuz">جز %1$s پڑھا ہوا نشان زد کریں</string>
+    <string name="khatmMarkSurah">سورۃ %1$s پڑھی ہوئی نشان زد کریں</string>
+    <string name="khatmUpToPage">صفحہ %1$s تک پڑھ لیا</string>
+    <string name="khatmOpen">میرا ختم قرآن کھولیں</string>
+    <string name="khatmDone">الحمد للہ</string>
+    <string name="khatmDoneText">ماشاء اللہ، آپ نے قرآن مکمل کر لیا۔ اللہ تعالیٰ آپ سے قبول فرمائے۔</string>
+    <string name="khatmFrom">رفیق کی جانب سے</string>
+    <string name="khatmNew">نیا ختم شروع کریں</string>
+    <string name="khatmStartOver">شروع سے کریں</string>
+    <string name="khatmStartOverText">اس ختم میں اب تک پڑھا ہوا مٹ جائے گا۔ مکمل کیے ہوئے ختم باقی رہیں گے۔</string>
+    <string name="khatmCompleted">مکمل کیے گئے ختم</string>
+    <string name="khatmCardNew">پورا قرآن، صفحہ بہ صفحہ پڑھیں</string>
+    <string name="khatmBookHint">پڑھنے کے لیے صفحہ کھولتا ہے</string>
+    <string name="khatmOptions">ختم کے اختیارات</string>
+    <string name="khatmZoomOut">کتاب پر واپس</string>
+    <string name="khatmNext">اگلا صفحہ</string>
+    <string name="khatmPrevious">پچھلا صفحہ</string>
 </resources>

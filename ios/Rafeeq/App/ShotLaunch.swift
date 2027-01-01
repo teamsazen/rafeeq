@@ -11,6 +11,7 @@ import UIKit
  *   -shotRoute <name> [n]    prayerTimes, hijri, ramadan, asma, name <n>, namaz, wudu, reader, sixteen, insights
  *   -shotPage <n>            the 16 line page to open on
  *   -shotTasbihClear         the tasbih as if never used
+ *   -shotKhatmClear          the khatm as if never begun
  */
 @MainActor
 enum ShotLaunch {
@@ -25,6 +26,9 @@ enum ShotLaunch {
             settings.setLocation(UserLocation(latitude: 31.5204, longitude: 74.3587, city: "Lahore", country: "Pakistan", countryCode: "PK", source: "manual"))
             settings.setFlag(onboardingDone)
             settings.setFlag(filmSeen)
+        }
+        if args.contains("-shotKhatmClear") {
+            for key in ["read", "finished", "page", "juz"] { UserDefaults.standard.removeObject(forKey: "khatm." + key) }
         }
         if args.contains("-shotTasbihClear") {
             for key in UserDefaults.standard.dictionaryRepresentation().keys where key.hasPrefix("tasbih.") { UserDefaults.standard.removeObject(forKey: key) }
@@ -49,6 +53,7 @@ enum ShotLaunch {
         case "ramadan": return .ramadan
         case "tasbih": return .tasbih
         case "tasbihInsights": return .tasbihInsights
+        case "khatm": return .khatm
         case "asma": return .asmaList
         case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)

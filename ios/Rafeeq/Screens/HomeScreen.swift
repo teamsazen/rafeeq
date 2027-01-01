@@ -82,6 +82,7 @@ struct HomeScreen: View {
                         correctHijri: correctHijri)
                 .homeRise(0)
             ExploreGrid(date: date).padding(.top, HomeStyle.gap).homeRise(1)
+            KhatmCard().padding(.top, HomeStyle.gap).homeRise(2)
             nameOfDay(date)
             HomeSectionTitle(title: tr("dailyAyah"))
             DailyAyahCard(date: date, glow: glow).id(dailyAyahID)

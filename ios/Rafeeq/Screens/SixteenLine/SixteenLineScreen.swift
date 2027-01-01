@@ -82,9 +82,14 @@ struct SixteenLineScreen: View {
                 }
                 .buttonStyle(.plain)
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(tr("sixteenLineGoTo"), systemImage: "list.bullet") {
                     if quran != nil { nav.push(.sixteenLineIndex(page: page)) }
+                }
+                if let quran {
+                    Menu(tr("khatm"), systemImage: "bookmark") {
+                        KhatmMarks(section: .juz(quran.juzForPage(page)), surah: quran.surahForPage(page), page: page)
+                    }
                 }
             }
         }

@@ -10,6 +10,7 @@ struct ReaderMenu: View {
     var body: some View {
         Menu {
             ReaderMenuItems(open: open)
+            KhatmMarks(section: section)
         } label: {
             Label(tr("moreOptions"), systemImage: "ellipsis")
         }

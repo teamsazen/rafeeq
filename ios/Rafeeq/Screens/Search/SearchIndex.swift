@@ -79,6 +79,7 @@ func appEntries() -> [AppEntry] {
             $0.push(.tasbih)
         },
         AppEntry(title: Bi("Tasbih beads", "تسبیح کے دانے"), place: Bi("Tasbih", "تسبیح"), icon: .palette, keys: "tasbih beads style stone colour color amber jade lapis carnelian turquoise tiger eye rose quartz pearl onyx olive wood vertical horizontal haptics vibration count 33 100 تسبیح دانے پتھر عنبر یشب لاجورد عقیق فیروزہ موتی زیتون انداز") { $0.push(.tasbih) },
+        AppEntry(title: Bi("Khatm-e-Quran", "ختم قرآن"), place: Bi("Explore", "دریافت کریں"), icon: .apps, keys: "khatm khatam khatme quran complete finish para juz surah mark as read tracker marker progress mushaf ختم قرآن پارہ جز سورت نشانی پڑھا ہوا") { $0.push(.khatm) },
         AppEntry(title: Bi("Tasbih insights", "تسبیح کا جائزہ"), place: Bi("Insights", "جائزہ"), icon: .tag, keys: "tasbih insights total count counter all time today streak best day rounds statistics stats dhikr تسبیح کل گنتی اعداد و شمار آج") { $0.push(.tasbihInsights) },
         AppEntry(title: Bi("Asma ul Husna", "اسماء الحسنیٰ"), place: Bi("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), icon: .allahSolid, keys: "asma ul husna asmaul allah names 99 beautiful meaning favourite share اسماء الحسنی اللہ نام معنی") { $0.push(.asmaList) },
         AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن story status whatsapp instagram post square wide size شیئر اسٹیٹس") { $0.push(.ayahPicture(surah: nil, ayah: nil)) },
