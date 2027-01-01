@@ -102,6 +102,8 @@ import com.satechdev.rafeeqapp.screens.AsmaListScreen
 import com.satechdev.rafeeqapp.screens.ChooseReciterScreen
 import com.satechdev.rafeeqapp.screens.HijriCalendarScreen
 import com.satechdev.rafeeqapp.screens.RamadanScreen
+import com.satechdev.rafeeqapp.screens.TasbihInsightsScreen
+import com.satechdev.rafeeqapp.screens.TasbihScreen
 import com.satechdev.rafeeqapp.screens.NamazGuideScreen
 import com.satechdev.rafeeqapp.screens.NamazScreen
 import com.satechdev.rafeeqapp.screens.WuduScreen
@@ -158,6 +160,8 @@ sealed interface Route {
     data object QuranSettings : Route { override val key = "quran-settings" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
     data object Ramadan : Route { override val key = "ramadan" }
+    data object Tasbih : Route { override val key = "tasbih" }
+    data object TasbihInsights : Route { override val key = "tasbihInsights" }
     data object AsmaList : Route { override val key = "asma-list" }
     // Each tab its own key, so opening Eid from search is not restored to the last tab seen.
     data class Namaz(val tab: Int = 0) : Route { override val key = "namaz-$tab" }
@@ -429,6 +433,8 @@ fun AppRoot() {
                                         Route.QuranSettings -> QuranSettingsScreen()
                                         Route.HijriCalendar -> HijriCalendarScreen()
                                         Route.Ramadan -> RamadanScreen()
+                                        Route.Tasbih -> TasbihScreen()
+                                        Route.TasbihInsights -> TasbihInsightsScreen()
                                         Route.AsmaList -> AsmaListScreen()
                                         is Route.Namaz -> NamazScreen(route.tab)
                                         Route.Licences -> LicencesScreen()

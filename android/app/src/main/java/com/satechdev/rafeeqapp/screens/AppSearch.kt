@@ -76,6 +76,8 @@ import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.LastRead
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.tasbih.Tasbih
+import com.satechdev.rafeeqapp.data.tasbih.TasbihDhikr
 import com.satechdev.rafeeqapp.data.ThemeMode
 import com.satechdev.rafeeqapp.data.prayer.PrayerDay
 import com.satechdev.rafeeqapp.data.prayer.SUHOOR_BEFORE_FAJR
@@ -166,6 +168,13 @@ private fun appEntries(): List<AppEntry> = listOf(
     AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year moon phase chand tonight کیلنڈر ہجری چاند") { push(Route.HijriCalendar) },
     AppEntry(Both("Ramadan calendar", "رمضان کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.Nightlight, "ramadan ramzan ramadhan calendar timetable suhoor sehri sahur iftar iftari times fast fasting roza year past next 1447 1448 1449 laylatul qadr odd nights رمضان کیلنڈر سحری افطار روزہ اوقات شب قدر طاق راتیں") { push(Route.Ramadan) },
     AppEntry(Both("Suhoor and iftar duas", "سحری اور افطار کی دعائیں"), Both("Ramadan calendar", "رمضان کیلنڈر"), Glyph.MenuBook, "dua duas suhoor sehri niyyah niyat intention fast fasting roza iftar iftari breaking break ramadan ramzan سحری افطار دعا دعائیں نیت روزہ رمضان") { push(Route.Ramadan) },
+    AppEntry(Both("Tasbih", "تسبیح"), Both("Explore", "دریافت کریں"), Glyph.Apps, "tasbih tasbeeh tasbeh counter count digital beads misbaha subha dhikr zikr azkar free mode تسبیح ذکر گنتی کاؤنٹر دانے") { push(Route.Tasbih) },
+    AppEntry(Both("Tasbih Fatimah", "تسبیح فاطمہ"), Both("Tasbih", "تسبیح"), Glyph.Apps, "tasbih fatimah fatima tasbihat zahra 33 33 34 after namaz salah bed dhikr zikr تسبیح فاطمہ تسبیحات زہرا نماز کے بعد") { Tasbih.choose(TasbihDhikr.Fatimah); push(Route.Tasbih) },
+    AppEntry(Both("SubhanAllah, Alhamdulillah, Allahu Akbar", "سبحان اللہ، الحمد للہ، اللہ اکبر"), Both("Tasbih", "تسبیح"), Glyph.Apps, "subhanallah subhan allah alhamdulillah alhamdu lillah allahu akbar allah hu akbar takbir tahmid dhikr zikr سبحان اللہ الحمد للہ اللہ اکبر") { push(Route.Tasbih) },
+    AppEntry(Both("La hawla wa la quwwata", "لا حول ولا قوۃ"), Both("Tasbih", "تسبیح"), Glyph.Apps, "la hawla haula wala quwwata illa billah lahaula dhikr zikr لا حول ولا قوۃ الا باللہ") { Tasbih.choose(TasbihDhikr.LaHawla); push(Route.Tasbih) },
+    AppEntry(Both("First Kalima", "پہلا کلمہ"), Both("Tasbih", "تسبیح"), Glyph.Apps, "first pehla kalma kalima tayyiba tayyab la ilaha illallah muhammadur rasulullah dhikr zikr پہلا کلمہ طیبہ لا الہ الا اللہ") { Tasbih.choose(TasbihDhikr.Kalima); push(Route.Tasbih) },
+    AppEntry(Both("Tasbih beads", "تسبیح کے دانے"), Both("Tasbih", "تسبیح"), Glyph.Palette, "tasbih beads style stone colour color amber jade lapis carnelian turquoise tiger eye rose quartz pearl onyx olive wood vertical horizontal haptics vibration count 33 100 تسبیح دانے پتھر عنبر یشب لاجورد عقیق فیروزہ موتی زیتون انداز") { push(Route.Tasbih) },
+    AppEntry(Both("Tasbih insights", "تسبیح کا جائزہ"), Both("Insights", "جائزہ"), Glyph.Insights, "tasbih insights total count counter all time today streak best day rounds statistics stats dhikr تسبیح کل گنتی اعداد و شمار آج") { push(Route.TasbihInsights) },
     AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 favourite favorite references hadith tirmidhi اسماء الحسنی اللہ پسندیدہ حوالہ") { push(Route.AsmaList) },
     AppEntry(Both("Ayah picture", "آیت کی تصویر"), Both("Explore", "دریافت کریں"), Glyph.PhotoOnRectangle, "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن story status whatsapp instagram post square wide size شیئر اسٹیٹس") { push(Route.AyahPicture()) },
     AppEntry(Both("Ayah picture designs", "آیت کی تصویر کے ڈیزائن"), Both("Explore › Ayah Picture", "دریافت کریں › آیت کی تصویر"), Glyph.Palette, "share ayah design customize style pattern safha jali mehrab zellige sona gold multani kashi ajrak chandni raat night shamsa saada plain dark light surah name calligraphy translation text size شیئر ڈیزائن نقش صفحہ جالی محراب زلیج سونا ملتانی اجرک چاندنی شمسہ سادہ") { push(Route.AyahPicture()) },

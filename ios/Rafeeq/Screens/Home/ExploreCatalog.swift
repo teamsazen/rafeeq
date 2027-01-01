@@ -13,6 +13,7 @@ import SwiftUI
         ("prayerTimes", .symbol("clock.fill")),
         ("homeAyahPicture", .symbol("photo.on.rectangle.angled")),
         ("ramadan", .symbol("moon.stars.fill")),
+        ("tasbih", .symbol("circle.hexagonpath.fill")),
     ]
 }
 
@@ -34,6 +35,7 @@ func exploreRoute(_ id: String) -> Route? {
     case "homeAllahsNames": .asmaList
     case "homeAyahPicture": .ayahPicture(surah: nil, ayah: nil)
     case "ramadan": .ramadan
+    case "tasbih": .tasbih
     default: .sixteenLineHome
     }
 }

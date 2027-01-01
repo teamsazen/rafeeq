@@ -187,6 +187,8 @@ enum DevDriver {
         case "prayerTimes": return .prayerTimes
         case "hijri": return .hijriCalendar
         case "ramadan": return .ramadan
+        case "tasbih": return .tasbih
+        case "tasbihInsights": return .tasbihInsights
         case "asma": return .asmaList
         case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)

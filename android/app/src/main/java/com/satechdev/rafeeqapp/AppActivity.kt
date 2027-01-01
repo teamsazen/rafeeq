@@ -13,6 +13,7 @@ import com.satechdev.rafeeqapp.data.HomeLayout
 import com.satechdev.rafeeqapp.data.Insights
 import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.tasbih.Tasbih
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import com.satechdev.rafeeqapp.data.prayer.Reminders
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,7 @@ class AppActivity : ComponentActivity() {
         LauncherIcon.load(this)
         DailyAyah.init(this)
         Insights.init(this)
+        Tasbih.init(this)
         opened(intent)
         AppFonts.init(this)
         setContent { AppRoot() }

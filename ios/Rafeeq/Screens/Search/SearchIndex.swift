@@ -64,6 +64,22 @@ func appEntries() -> [AppEntry] {
         AppEntry(title: Bi("Islamic calendar", "اسلامی کیلنڈر"), place: explore, icon: .islamicCalendar, keys: "calendar hijri islamic date month events ramadan eid ashura arafah shab e barat rabi ul awwal new year moon phase chand tonight کیلنڈر ہجری چاند") { $0.push(.hijriCalendar) },
         AppEntry(title: Bi("Ramadan calendar", "رمضان کیلنڈر"), place: Bi("Explore", "دریافت کریں"), icon: .nightlight, keys: "ramadan ramzan ramadhan calendar timetable suhoor sehri sahur iftar iftari times fast fasting roza year past next 1447 1448 1449 laylatul qadr odd nights رمضان کیلنڈر سحری افطار روزہ اوقات شب قدر طاق راتیں") { $0.push(.ramadan) },
         AppEntry(title: Bi("Suhoor and iftar duas", "سحری اور افطار کی دعائیں"), place: Bi("Ramadan calendar", "رمضان کیلنڈر"), icon: .menuBook, keys: "dua duas suhoor sehri niyyah niyat intention fast fasting roza iftar iftari breaking break ramadan ramzan سحری افطار دعا دعائیں نیت روزہ رمضان") { $0.push(.ramadan) },
+        AppEntry(title: Bi("Tasbih", "تسبیح"), place: Bi("Explore", "دریافت کریں"), icon: .apps, keys: "tasbih tasbeeh tasbeh counter count digital beads misbaha subha dhikr zikr azkar free mode تسبیح ذکر گنتی کاؤنٹر دانے") { $0.push(.tasbih) },
+        AppEntry(title: Bi("Tasbih Fatimah", "تسبیح فاطمہ"), place: Bi("Tasbih", "تسبیح"), icon: .apps, keys: "tasbih fatimah fatima tasbihat zahra 33 33 34 after namaz salah bed dhikr zikr تسبیح فاطمہ تسبیحات زہرا نماز کے بعد") {
+            TasbihStore.shared.choose(.fatimah)
+            $0.push(.tasbih)
+        },
+        AppEntry(title: Bi("SubhanAllah, Alhamdulillah, Allahu Akbar", "سبحان اللہ، الحمد للہ، اللہ اکبر"), place: Bi("Tasbih", "تسبیح"), icon: .apps, keys: "subhanallah subhan allah alhamdulillah alhamdu lillah allahu akbar allah hu akbar takbir tahmid dhikr zikr سبحان اللہ الحمد للہ اللہ اکبر") { $0.push(.tasbih) },
+        AppEntry(title: Bi("La hawla wa la quwwata", "لا حول ولا قوۃ"), place: Bi("Tasbih", "تسبیح"), icon: .apps, keys: "la hawla haula wala quwwata illa billah lahaula dhikr zikr لا حول ولا قوۃ الا باللہ") {
+            TasbihStore.shared.choose(.lahawla)
+            $0.push(.tasbih)
+        },
+        AppEntry(title: Bi("First Kalima", "پہلا کلمہ"), place: Bi("Tasbih", "تسبیح"), icon: .apps, keys: "first pehla kalma kalima tayyiba tayyab la ilaha illallah muhammadur rasulullah dhikr zikr پہلا کلمہ طیبہ لا الہ الا اللہ") {
+            TasbihStore.shared.choose(.kalima)
+            $0.push(.tasbih)
+        },
+        AppEntry(title: Bi("Tasbih beads", "تسبیح کے دانے"), place: Bi("Tasbih", "تسبیح"), icon: .palette, keys: "tasbih beads style stone colour color amber jade lapis carnelian turquoise tiger eye rose quartz pearl onyx olive wood vertical horizontal haptics vibration count 33 100 تسبیح دانے پتھر عنبر یشب لاجورد عقیق فیروزہ موتی زیتون انداز") { $0.push(.tasbih) },
+        AppEntry(title: Bi("Tasbih insights", "تسبیح کا جائزہ"), place: Bi("Insights", "جائزہ"), icon: .tag, keys: "tasbih insights total count counter all time today streak best day rounds statistics stats dhikr تسبیح کل گنتی اعداد و شمار آج") { $0.push(.tasbihInsights) },
         AppEntry(title: Bi("Asma ul Husna", "اسماء الحسنیٰ"), place: Bi("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), icon: .allahSolid, keys: "asma ul husna asmaul allah names 99 beautiful meaning favourite share اسماء الحسنی اللہ نام معنی") { $0.push(.asmaList) },
         AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن story status whatsapp instagram post square wide size شیئر اسٹیٹس") { $0.push(.ayahPicture(surah: nil, ayah: nil)) },
         AppEntry(title: Bi("Ayah picture designs", "آیت کی تصویر کے ڈیزائن"), place: Bi("Explore › Ayah Picture", "دریافت کریں › آیت کی تصویر"), icon: .palette, keys: "share ayah design customize style pattern safha jali mehrab zellige sona gold multani kashi ajrak chandni raat night shamsa saada plain dark light surah name calligraphy translation text size شیئر ڈیزائن نقش صفحہ جالی محراب زلیج سونا ملتانی اجرک چاندنی شمسہ سادہ") { $0.push(.ayahPicture(surah: nil, ayah: nil)) },

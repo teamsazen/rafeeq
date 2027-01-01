@@ -39,7 +39,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
+import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.InsightMetric
 import com.satechdev.rafeeqapp.data.Insights
 import com.satechdev.rafeeqapp.data.Settings
@@ -96,6 +98,7 @@ private val InsightMetric.ink: Color
  */
 @Composable
 fun InsightsScreen() {
+    val nav = LocalNavigator.current
     var metric by rememberSaveable { mutableStateOf(InsightMetric.App) }
     PushedScreen(tr(R.string.insights)) {
         item(key = "rings") {
@@ -107,6 +110,7 @@ fun InsightsScreen() {
         }
         listTitle("periodsTitle") { tr(metric.title) }
         periods(metric)
+        tasbihTotals { nav.push(Route.TasbihInsights) }
         activity()
         item(key = "notes") {
             ListNote(tr(R.string.insightsRingsNote))
@@ -207,7 +211,7 @@ private fun MetricRow(metric: InsightMetric, chosen: Boolean, onClick: () -> Uni
 
 /** A title with its value at the end, and a softer [note] after it when given. */
 @Composable
-private fun ValueRow(title: String, value: String, icon: Glyph? = null, note: String? = null) {
+internal fun ValueRow(title: String, value: String, icon: Glyph? = null, note: String? = null) {
     Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             AppIcon(icon, palette.accent, 22.dp)
@@ -261,7 +265,7 @@ private fun LazyListScope.activity() {
 
 /** A count on a plain card, under its large icon. */
 @Composable
-private fun CountTile(title: String, count: Int, icon: Glyph, color: Color, modifier: Modifier) {
+internal fun CountTile(title: String, count: Int, icon: Glyph, color: Color, modifier: Modifier) {
     Column(modifier.homeCard().padding(horizontal = 16.dp, vertical = 15.dp)) {
         AppIcon(icon, if (palette.dark) lerp(color, Color.White, .35f) else color, 31.dp)
         Spacer(Modifier.height(12.dp))

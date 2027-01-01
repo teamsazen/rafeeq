@@ -52,6 +52,9 @@ targets:
       - path: ../android/app/src/main/assets/legal.json
         buildPhase: resources
         buildPhase: resources
+      - path: ../android/app/src/main/assets/beads
+        type: folder
+        buildPhase: resources
       - path: ../android/app/src/main/assets/releases.json
         buildPhase: resources
       - path: ../android/app/src/main/assets/logo.png

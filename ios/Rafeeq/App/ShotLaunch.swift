@@ -10,6 +10,7 @@ import UIKit
  *   -shotTab home|quran|qibla|settings
  *   -shotRoute <name> [n]    prayerTimes, hijri, ramadan, asma, name <n>, namaz, wudu, reader, sixteen, insights
  *   -shotPage <n>            the 16 line page to open on
+ *   -shotTasbihClear         the tasbih as if never used
  */
 @MainActor
 enum ShotLaunch {
@@ -24,6 +25,9 @@ enum ShotLaunch {
             settings.setLocation(UserLocation(latitude: 31.5204, longitude: 74.3587, city: "Lahore", country: "Pakistan", countryCode: "PK", source: "manual"))
             settings.setFlag(onboardingDone)
             settings.setFlag(filmSeen)
+        }
+        if args.contains("-shotTasbihClear") {
+            for key in UserDefaults.standard.dictionaryRepresentation().keys where key.hasPrefix("tasbih.") { UserDefaults.standard.removeObject(forKey: key) }
         }
         if let theme = value("-shotTheme").flatMap(ThemeMode.init(rawValue:)) { settings.setThemeMode(theme) }
         if let language = value("-shotLang").flatMap(AppLanguage.init(rawValue:)) { settings.setLanguage(language) }
@@ -43,6 +47,8 @@ enum ShotLaunch {
         case "prayerTimes": return .prayerTimes
         case "hijri": return .hijriCalendar
         case "ramadan": return .ramadan
+        case "tasbih": return .tasbih
+        case "tasbihInsights": return .tasbihInsights
         case "asma": return .asmaList
         case "name": return .asmaDetail(refs: AsmaName.allRefs, index: (number ?? 1) - 1)
         case "namaz": return .namaz(tab: number ?? 0)

@@ -205,8 +205,14 @@ private fun HomeHeader(date: LocalDate, scrolled: Boolean) {
 /** A round button at the top of a screen, white (or a shade over the night) with a soft shadow; [mirrored] turns its icon around in Urdu. */
 @Composable
 internal fun HomeButton(icon: Glyph, label: String, modifier: Modifier = Modifier, mirrored: Boolean = false, onClick: () -> Unit) {
-    val shade = if (palette.dark) Color.Transparent else Color.Black.copy(alpha = .35f)
     val flip = mirrored && Settings.language.rtl
+    HomeButton(label, modifier, onClick) { AppIcon(icon, homeInk, 21.dp, Modifier.graphicsLayer { scaleX = if (flip) -1f else 1f }) }
+}
+
+/** The same button with any picture in it. */
+@Composable
+internal fun HomeButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit, icon: @Composable () -> Unit) {
+    val shade = if (palette.dark) Color.Transparent else Color.Black.copy(alpha = .35f)
     Box(
         modifier
             .size(44.dp)
@@ -215,7 +221,7 @@ internal fun HomeButton(icon: Glyph, label: String, modifier: Modifier = Modifie
             .background(homeCardColor, CircleShape)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { AppIcon(icon, homeInk, 21.dp, Modifier.graphicsLayer { scaleX = if (flip) -1f else 1f }) }
+    ) { icon() }
 }
 
 /** The location in the prayer times app bar: a clear pill with a light outline. */
