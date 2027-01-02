@@ -649,4 +649,25 @@
     <plurals name="fastDaysToGo"><item quantity="one">رمضان میں %1$s دن</item><item quantity="other">رمضان میں %1$s دن</item></plurals>
     <plurals name="fastDaysToEid"><item quantity="one">عید میں %1$s دن</item><item quantity="other">عید میں %1$s دن</item></plurals>
     <plurals name="fastInDays"><item quantity="one">%1$s دن بعد</item><item quantity="other">%1$s دن بعد</item></plurals>
+    <string name="duas">دعائیں</string>
+    <string name="duasAtHome">گھر کی دعائیں</string>
+    <string name="duasForHeart">دل کے لیے</string>
+    <string name="duasSaved">محفوظ</string>
+    <string name="duasNoneSaved">کسی دعا پر دل کا نشان دبائیں، وہ یہاں محفوظ ہو جائے گی۔</string>
+    <string name="duasCard">کمرے پر ٹیپ کریں اور وہاں کی دعائیں دیکھیں۔</string>
+    <string name="duasOpenHouse">گھر کھولیں</string>
+    <string name="duasNext">اگلی دعا</string>
+    <string name="duasDone">ہو گیا</string>
+    <string name="duasSave">دعا محفوظ کریں</string>
+    <string name="duasUnsave">محفوظ سے ہٹائیں</string>
+    <string name="duasTextSize">لکھائی کا سائز</string>
+    <string name="duasRollUp">کاغذ لپیٹیں</string>
+    <string name="duasPlace">%2$s میں سے %1$s</string>
+    <string name="duasTimes">%1$s دفعہ پڑھیں</string>
+    <string name="duasCount">ایک گنیں</string>
+    <string name="duasNoUrdu">اس دعا کا مستند اردو ترجمہ ابھی دستیاب نہیں۔</string>
+    <string name="duasByIslamHouse">ترجمہ: حصن المسلم، ڈاکٹر سعید بن علی القحطانی، IslamHouse.com</string>
+    <string name="duasByJalandhari">ترجمہ: فتح محمد جالندھری</string>
+    <string name="duasByHadeethEnc">ترجمہ: HadeethEnc.com</string>
+    <string name="shareDua">دعا شیئر کریں</string>
 </resources>

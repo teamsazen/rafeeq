@@ -23,6 +23,7 @@ import androidx.annotation.StringRes
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.duas.Dua
 import com.satechdev.rafeeqapp.data.quran.Editions
 import com.satechdev.rafeeqapp.data.quran.IndoPakText
 import com.satechdev.rafeeqapp.data.quran.QuranStore
@@ -97,17 +98,27 @@ class ShareWords(
     val translation: String?,
     /** The translation's language. */
     val language: String,
+    /** Where a dua is from: then it is no ayah, and [name] is what it is for. */
+    val dua: String? = null,
 ) {
     /** "67:14", or "67:14-15". */
-    val reference = "$surah:$first" + if (last > first) "-$last" else ""
+    val reference = dua ?: ("$surah:$first" + if (last > first) "-$last" else "")
 
     fun plain(translated: Boolean) = listOfNotNull(
-        ayahs.joinToString(" ") { (text, mark) -> "$text $mark" },
+        ayahs.joinToString(" ") { (text, mark) -> "$text $mark".trim() },
         translation.takeIf { translated },
         "$name $reference",
     ).joinToString("\n\n")
 
     companion object {
+        /** A dua, in the app's language; its meaning too where there is one. */
+        fun of(context: Context, dua: Dua): ShareWords {
+            val urdu = Settings.language.rtl
+            // The first of its references: there is no room for more.
+            val from = dua.reference(urdu).split(", ", "، ").first()
+            return ShareWords(0, 0, 0, dua.title(urdu), appName(context), urdu, listOf(dua.arabic.replace('\n', ' ') to ""), dua.meaning(urdu), if (urdu) "ur" else "en", from)
+        }
+
         private fun appName(context: Context): String {
             val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(Settings.language.code)) }
             return context.createConfigurationContext(config).getString(R.string.appTitle)
@@ -165,7 +176,7 @@ internal object ShareCard {
         val to = page.layout
 
         when (look.name) {
-            ShareName.Calligraphy -> {
+            ShareName.Calligraphy -> if (words.dua == null) {
                 val text = "surah" + words.surah.toString().padStart(3, '0')
                 val paint = paint(AppFonts.surahFace, to.nameSize, to.name)
                 val ink = Rect().also { paint.getTextBounds(text, 0, text.length, it) }
@@ -184,7 +195,7 @@ internal object ShareCard {
                 on.restore()
             }
             ShareName.Plain -> {
-                val text = if (words.urdu) "سورۃ ${words.name}" else "Surah ${words.name}"
+                val text = if (words.dua != null) words.name else if (words.urdu) "سورۃ ${words.name}" else "Surah ${words.name}"
                 val paint = paint(if (words.urdu) AppFonts.urduFace else AppFonts.sansFace, if (words.urdu) 27f else 21f, to.name, bold = !words.urdu)
                 paint.textSize *= min(1f, to.nameRoom / paint.measureText(text))
                 line(on, text, paint, w / 2, to.nameTop + to.nameSize / 2, Paint.Align.CENTER)
@@ -223,9 +234,9 @@ internal object ShareCard {
         if (look.number) {
             if (words.urdu) {
                 line(on, words.reference, small, left, middle, Paint.Align.LEFT)
-                line(on, words.name, urdu, left + small.measureText(words.reference) + 6, middle, Paint.Align.LEFT)
+                if (words.dua == null) line(on, words.name, urdu, left + small.measureText(words.reference) + 6, middle, Paint.Align.LEFT)
             } else {
-                line(on, "${words.name} ${words.reference}", small, right, middle, Paint.Align.RIGHT)
+                line(on, if (words.dua != null) words.reference else "${words.name} ${words.reference}", small, right, middle, Paint.Align.RIGHT)
             }
         }
     }
@@ -266,7 +277,7 @@ internal object ShareCard {
                 if (i > 0) append(' ')
                 append(text)
                 // Several ayahs keep their marks: without them one would run into the next.
-                if (look.number || words.ayahs.size > 1) {
+                if (mark.isNotEmpty() && (look.number || words.ayahs.size > 1)) {
                     // The mark stays with the ayah's last word.
                     append('\u00A0')
                     append(mark, RelativeSizeSpan(1.12f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

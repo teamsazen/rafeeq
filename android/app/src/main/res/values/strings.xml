@@ -650,4 +650,25 @@
     <plurals name="fastDaysToGo"><item quantity="one">%1$s day to Ramadan</item><item quantity="other">%1$s days to Ramadan</item></plurals>
     <plurals name="fastDaysToEid"><item quantity="one">%1$s day to Eid</item><item quantity="other">%1$s days to Eid</item></plurals>
     <plurals name="fastInDays"><item quantity="one">In %1$s day</item><item quantity="other">In %1$s days</item></plurals>
+    <string name="duas">Duas</string>
+    <string name="duasAtHome">Duas at home</string>
+    <string name="duasForHeart">For the heart</string>
+    <string name="duasSaved">Saved</string>
+    <string name="duasNoneSaved">Tap the heart on a dua to keep it here.</string>
+    <string name="duasCard">Tap a room, see what is said there.</string>
+    <string name="duasOpenHouse">Open the house</string>
+    <string name="duasNext">Next dua</string>
+    <string name="duasDone">Done</string>
+    <string name="duasSave">Save this dua</string>
+    <string name="duasUnsave">Remove from saved</string>
+    <string name="duasTextSize">Text size</string>
+    <string name="duasRollUp">Roll up the paper</string>
+    <string name="duasPlace">%1$s of %2$s</string>
+    <string name="duasTimes">Say it %1$s times</string>
+    <string name="duasCount">Count one</string>
+    <string name="duasNoUrdu">The meaning is not available in Urdu yet.</string>
+    <string name="duasByIslamHouse">Translation: Hisnul Muslim, Dr Saeed bin Ali al-Qahtani, IslamHouse.com</string>
+    <string name="duasByJalandhari">Translation: Fateh Muhammad Jalandhari</string>
+    <string name="duasByHadeethEnc">Translation: HadeethEnc.com</string>
+    <string name="shareDua">Share dua</string>
 </resources>

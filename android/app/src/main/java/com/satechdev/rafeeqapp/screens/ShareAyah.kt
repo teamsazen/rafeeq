@@ -76,6 +76,7 @@ import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.ShareKind
+import com.satechdev.rafeeqapp.data.duas.Dua
 import com.satechdev.rafeeqapp.data.shareCounted
 import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.AppMotion
@@ -97,22 +98,27 @@ private const val SHARE_TEXT = "Shared From Rafeeq - Muslim Companion, Islamic A
     "You Can Also Install The App: https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
 
 /** Opens the share sheet for an ayah: its picture, ready to send. */
-fun shareAyah(nav: Navigator, surah: Int, ayah: Int) = Sheets.show { ShareAyahSheet(nav, surah, ayah) }
+fun shareAyah(nav: Navigator, surah: Int, ayah: Int) = Sheets.show {
+    ShareSheet(tr(R.string.shareAyah), { ShareWords.load(it, surah, ayah, ayah, Settings.quranView.translationEditionId) }) { nav.push(Route.AyahPicture(surah, ayah, it.encode())) }
+}
+
+/** The same for a dua: its name stands where a surah's would. */
+internal fun shareDua(dua: Dua) = Sheets.show { ShareSheet(tr(R.string.shareDua), { ShareWords.of(it, dua) }, { it.copy(name = ShareName.Plain, number = true, translation = true) }) }
 
 /**
- * An ayah's picture, ready to send in the design chosen last for good or in the first one. A swipe
+ * An ayah's or a dua's picture, ready to send in the design chosen last for good or in the first one. A swipe
  * shows the next design; Customize opens the picture with everything that can be changed.
  */
 @Composable
-private fun ShareAyahSheet(nav: Navigator, surah: Int, ayah: Int) {
+private fun ShareSheet(title: String, load: suspend (Context) -> ShareWords, dress: (ShareLook) -> ShareLook = { it }, customize: ((ShareLook) -> Unit)? = null) {
     val p = palette
     val context = LocalContext.current
     val sender = rememberPictureSender()
     var words by remember { mutableStateOf<ShareWords?>(null) }
-    var look by remember { mutableStateOf(ShareLook.kept ?: ShareLook()) }
+    var look by remember { mutableStateOf(dress(ShareLook.kept ?: ShareLook())) }
     LaunchedEffect(Unit) {
-        val loaded = ShareWords.load(context, surah, ayah, ayah, Settings.quranView.translationEditionId)
-        if (ShareLook.kept == null) look = look.copy(shape = ShareCard.shapeFor(look, loaded))
+        val loaded = load(context)
+        if (ShareLook.kept == null || loaded.dua != null) look = look.copy(shape = ShareCard.shapeFor(look, loaded))
         words = loaded
     }
     // The designs go round without an end, so that there is one on either side of each.
@@ -123,7 +129,7 @@ private fun ShareAyahSheet(nav: Navigator, surah: Int, ayah: Int) {
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(tr(R.string.shareAyah), style(20.sp, p.title, FontWeight.Bold), Modifier.weight(1f), maxLines = 1)
+            Txt(title, style(20.sp, p.title, FontWeight.Bold), Modifier.weight(1f), maxLines = 1)
             val close = tr(R.string.shareClose)
             Box(
                 Modifier.size(34.dp).pressable(Sheets::close, scale = .9f).background(p.fill, CircleShape).semantics { contentDescription = close },
@@ -165,9 +171,9 @@ private fun ShareAyahSheet(nav: Navigator, surah: Int, ayah: Int) {
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PillButton(LineIcon.Sliders, tr(R.string.shareCustomize), filled = false, Modifier.weight(1f)) {
+            if (customize != null) PillButton(LineIcon.Sliders, tr(R.string.shareCustomize), filled = false, Modifier.weight(1f)) {
                 Sheets.close()
-                nav.push(Route.AyahPicture(surah, ayah, chosen.encode()))
+                customize(chosen)
             }
             PillButton(LineIcon.Share, tr(R.string.share), filled = true, Modifier.weight(1.12f), busy = sender.busy) { words?.let { sender.share(chosen, it) } }
         }
@@ -286,6 +292,7 @@ internal enum class LineIcon(data: String) {
     Download("M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"),
     Sliders("M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM9 14.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"),
     Minus("M6 12h12"),
+    Heart("M12 20.2C5.6 15.8 3 12.6 3 9a4.7 4.7 0 0 1 9-2.2A4.7 4.7 0 0 1 21 9c0 3.6-2.6 6.8-9 11.2z"),
     Plus("M6 12h12M12 6v12");
 
     val path = PathParser().parsePathString(data).toPath()

@@ -131,6 +131,7 @@ fun HomeScreen() {
                 item(key = "prayers") { HomeTopCard(day, { now }, Modifier.homeRise(0)) }
                 item(key = "explore") { Box(Modifier.padding(top = HomeGap).homeRise(1)) { ExploreGrid(date, list) } }
                 item(key = "khatm") { KhatmCard(Modifier.padding(top = HomeGap).homeRise(2)) }
+                item(key = "duas") { DuaHouseCard(Modifier.padding(top = HomeGap).homeRise(3)) }
                 item(key = "name") {
                     val name = names?.getOrNull(NameOfDay.of(date) - 1)
                     Column {

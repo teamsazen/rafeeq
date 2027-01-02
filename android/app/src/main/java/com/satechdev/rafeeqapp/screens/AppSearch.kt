@@ -75,6 +75,9 @@ import com.satechdev.rafeeqapp.Navigator
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.LastRead
+import com.satechdev.rafeeqapp.data.duas.Dua
+import com.satechdev.rafeeqapp.data.duas.DuaBook
+import com.satechdev.rafeeqapp.data.duas.Duas
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.tasbih.Tasbih
 import com.satechdev.rafeeqapp.data.tasbih.TasbihDhikr
@@ -182,6 +185,10 @@ private fun appEntries(): List<AppEntry> = listOf(
     AppEntry(Both("Fasts to make up", "قضا روزے"), Both("Fasting tracker", "روزہ ٹریکر"), Glyph.RestartAlt, "qaza roza make up missed fasts owed count قضا روزے باقی گنتی") { push(Route.Fasting) },
     AppEntry(Both("Ask about today's fast", "آج کے روزے کا پوچھیں"), Both("Notifications", "اطلاعات"), Glyph.NotificationsActive, "ramadan fasting question silent notification reminder time iftar roza رمضان روزہ سوال اطلاع") { push(Route.NotificationSettings) },
     AppEntry(Both("Khatm-e-Quran", "ختم قرآن"), Both("Explore", "دریافت کریں"), Glyph.AutoStories, "khatm khatam khatme quran complete finish para juz surah mark as read tracker marker progress mushaf ختم قرآن پارہ جز سورت نشانی پڑھا ہوا") { push(Route.Khatm) },
+    AppEntry(Both("Duas at home", "گھر کی دعائیں"), Both("Home", "ہوم"), Glyph.MenuBook, "dua duas dua'a supplication supplications masnoon hisnul muslim fortress adhkar azkar house rooms دعا دعائیں مسنون حصن المسلم اذکار گھر") { push(Route.Duas()) },
+    AppEntry(Both("Morning duas", "صبح کی دعائیں"), Both("Duas", "دعائیں"), Glyph.Twilight, "morning adhkar azkar subh dua duas fajr صبح کے اذکار دعا") { push(Route.Duas("morning")) },
+    AppEntry(Both("Evening duas", "شام کی دعائیں"), Both("Duas", "دعائیں"), Glyph.Nightlight, "evening adhkar azkar shaam dua duas asr maghrib شام کے اذکار دعا") { push(Route.Duas("evening")) },
+    AppEntry(Both("Saved duas", "محفوظ دعائیں"), Both("Duas", "دعائیں"), Glyph.Favorite, "saved favourite favorite duas dua heart محفوظ پسندیدہ دعائیں") { push(Route.Duas("saved")) },
     AppEntry(Both("Fasting insights", "روزوں کا جائزہ"), Both("Insights", "جائزہ"), Glyph.Insights, "fasting insights roza every ramadan monday thursday white days ashura arafah statistics روزے جائزہ پیر جمعرات ایام بیض عاشورہ عرفہ") { push(Route.FastInsights) },
     AppEntry(Both("Tasbih insights", "تسبیح کا جائزہ"), Both("Insights", "جائزہ"), Glyph.Insights, "tasbih insights total count counter all time today streak best day rounds statistics stats dhikr تسبیح کل گنتی اعداد و شمار آج") { push(Route.TasbihInsights) },
     AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 favourite favorite references hadith tirmidhi اسماء الحسنی اللہ پسندیدہ حوالہ") { push(Route.AsmaList) },
@@ -260,6 +267,7 @@ private sealed interface Hit {
     /** An ayah found by its numbers (index into the Quran), and where its card says it is. */
     class QuranAyah(val index: Int, val place: AyahPlace) : Hit
     class Name(val name: AsmaName) : Hit
+    class DuaHit(val dua: Dua) : Hit
     class Verse(val index: Int, val field: QuranSearch.Field) : Hit
 }
 
@@ -397,16 +405,18 @@ private fun SearchContent(onClose: () -> Unit) {
             keyboard?.show()
         }
         if (allah == null) allah = AsmaStore.get(context)
+        Duas.load()
         val q = quran ?: QuranStore.get(context).also { quran = it }
         if (texts == null) {
             QuranSearch.load(context, q)
             texts = QuranSearch.texts
         }
     }
-    LaunchedEffect(query, quran, texts, allah) {
+    LaunchedEffect(query, quran, texts, allah, Duas.book) {
         if (query.isBlank()) { sections = emptyList(); resultsFor = null; return@LaunchedEffect }
         if (resultsFor != null) delay(60)
-        sections = withContext(Dispatchers.Default) { search(query, entries, quran, texts, allah.orEmpty()) }
+        val duas = Duas.book
+        sections = withContext(Dispatchers.Default) { search(query, entries, quran, texts, allah.orEmpty(), duas) }
         resultsFor = query
     }
     // A sheet (theme, language…) opened from a result closes the keyboard.
@@ -511,6 +521,7 @@ private fun hitKey(section: ResultSection, hit: Hit): String = section.title.en 
     is Hit.Juz -> "j${hit.number}"
     is Hit.QuranAyah -> "q${hit.index}-${hit.place}"
     is Hit.Name -> hit.name.ref
+    is Hit.DuaHit -> "d${hit.dua.id}"
     is Hit.Verse -> "v${hit.index}"
 }
 
@@ -537,7 +548,7 @@ private fun Heading(text: String, count: String? = null) {
 
 // ---------- Finding ----------
 
-private fun search(query: String, entries: List<AppEntry>, quran: QuranText?, texts: QuranSearch.Texts?, allah: List<AsmaName>): List<ResultSection> {
+private fun search(query: String, entries: List<AppEntry>, quran: QuranText?, texts: QuranSearch.Texts?, allah: List<AsmaName>, duas: DuaBook?): List<ResultSection> {
     val q = query.trim()
     val numbers = QuranNumberQuery.parse(q) ?: surahNameAndAyah(q, quran)
     val number = numbers?.takeIf { it.second == null && it.kind == QuranNumberQuery.Kind.Any }?.first
@@ -572,6 +583,9 @@ private fun search(query: String, entries: List<AppEntry>, quran: QuranText?, te
     if (q.isNotBlank() && (numbers == null || number != null)) {
         AsmaSearch.search(allah, q).let { if (it.isNotEmpty()) out += ResultSection(Both("Asma ul Husna ﷻ", "اسماء الحسنیٰ ﷻ"), it.take(6).map { n -> Hit.Name(n) }, it.size) }
     }
+
+    // Duas by their names, or the words in them.
+    if (numbers == null) duas?.search(q)?.let { if (it.isNotEmpty()) out += ResultSection(Both("Duas", "دعائیں"), it.take(8).map { d -> Hit.DuaHit(d) }, it.size) }
 
     if (featureSection != null) {
         // A feature that matches well leads; a loose one, or any after numbers, follows the Quran.
@@ -724,6 +738,10 @@ private fun HitRow(hit: Hit, query: String, quran: QuranText?, texts: QuranSearc
                 // Among all the names, so the ones beside it are a swipe away.
                 AsmaStore.cached()?.let { all -> go.push(Route.AsmaDetail(all.map { it.ref }, n.number - 1, "search")) }
             }
+        }
+        is Hit.DuaHit -> {
+            val part = Duas.book?.partOf(hit.dua.id) ?: return
+            IconRow(Glyph.MenuBook, hit.dua.title(urdu), "${if (urdu) "دعائیں" else "Duas"}  ·  ${part.name(urdu)}") { go.push(Route.Duas(part.id, hit.dua.id)) }
         }
         is Hit.Verse -> {
             val ayah = quran?.ayahs?.getOrNull(hit.index) ?: return
