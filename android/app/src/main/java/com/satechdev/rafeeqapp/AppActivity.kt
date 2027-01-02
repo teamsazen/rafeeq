@@ -23,6 +23,7 @@ import com.satechdev.rafeeqapp.data.prayer.Reminders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.satechdev.rafeeqapp.ui.AppFonts
+import com.satechdev.rafeeqapp.widgets.Widgets
 
 /** The app's one activity. The home screen opens it by its icon's name (LauncherIcon), .MainActivity at first. */
 class AppActivity : ComponentActivity() {
@@ -72,14 +73,15 @@ class AppActivity : ComponentActivity() {
         opened(intent)
     }
 
-    /** The ayah of the day's notification opens the app at Home's ayah; the trackers' questions open theirs. */
+    /** The ayah of the day's notification opens the app at Home's ayah; the trackers' questions and the widgets open theirs. */
     private fun opened(intent: Intent?) {
         when (intent?.getStringExtra(DailyAyah.OPEN_EXTRA)) {
             DailyAyah.OPEN_VALUE -> DailyAyah.request()
             PrayerTracker.OPEN_VALUE -> PrayerTracker.request()
             FastTracker.OPEN_VALUE -> FastTracker.request()
-            else -> return
+            null -> return
+            else -> Widgets.opened(intent.getStringExtra(DailyAyah.OPEN_EXTRA))
         }
-        intent.removeExtra(DailyAyah.OPEN_EXTRA)
+        intent?.removeExtra(DailyAyah.OPEN_EXTRA)
     }
 }

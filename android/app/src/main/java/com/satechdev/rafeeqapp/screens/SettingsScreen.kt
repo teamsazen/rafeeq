@@ -119,6 +119,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         Row("hijri", Glyph.Calendar, tr(R.string.hijriCorrection), hijriShort(Settings.hijriCorrection.hijri(today))) { Analytics.event("settings_hijri_correction_screen_opened"); showHijriCorrectionSheet(scope) },
         Row("bar", Glyph.Apps, tr(R.string.tabBarStyle), tr(if (HomeLayout.tabIconsOnly) R.string.tabBarIconsOnly else R.string.tabBarLabels)) { showTabBarSheet(scope) },
         Row("icon", Glyph.Apps, tr(R.string.appIcon), tr(LauncherIcon.current.title), mark = LauncherIcon.current.picture, markColors = true) { Analytics.event("settings_app_icon_opened"); showAppIconSheet(scope) },
+        Row("widgets", Glyph.ViewCarousel, tr(R.string.widgets)) { Analytics.event("settings_widgets_opened"); nav.push(Route.Widgets) },
         Row("haptics", Glyph.Vibration, tr(R.string.haptics), switch = Haptics.on) { Haptics.set(!Haptics.on) },
     )
     val support = listOf(

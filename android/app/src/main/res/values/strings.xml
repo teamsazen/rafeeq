@@ -670,4 +670,21 @@
     <string name="duasByJalandhari">Translation: Fateh Muhammad Jalandhari</string>
     <string name="duasByHadeethEnc">Translation: HadeethEnc.com</string>
     <string name="shareDua">Share dua</string>
+    <!-- The home screen's widgets. -->
+    <string name="widgets">Widgets</string>
+    <string name="widgetsSubtitle">Prayer times and the ayah of the day on your home screen</string>
+    <string name="widgetNext">Next prayer</string>
+    <string name="widgetNextAbout">The next prayer and the time left until it</string>
+    <string name="widgetToday">Today\'s prayers</string>
+    <string name="widgetTodayAbout">The five prayers of the day, the next one in green</string>
+    <string name="widgetRamadan">Ramadan</string>
+    <string name="widgetRamadanAbout">Suhoor and iftar, and the days to Ramadan before it</string>
+    <string name="widgetAyah">Ayah of the Day</string>
+    <string name="widgetAyahAbout">A new ayah every day, with its meaning</string>
+    <string name="widgetAdd">Add to home screen</string>
+    <string name="widgetHow">To add one yourself, hold an empty part of your home screen, choose Widgets, then Rafeeq.</string>
+    <string name="widgetOpenApp">Open Rafeeq and set your location to see the times here.</string>
+    <string name="widgetRamadanIn">Ramadan in</string>
+    <string name="widgetDays">days</string>
+    <plurals name="widgetDaysToRamadan"><item quantity="one">day to Ramadan</item><item quantity="other">days to Ramadan</item></plurals>
 </resources>

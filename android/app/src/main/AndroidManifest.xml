@@ -85,5 +85,32 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- The home screen's widgets (widgets/Widgets.kt). -->
+        <receiver android:name=".widgets.NextPrayerWidget" android:exported="false" android:label="@string/widgetNext">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next" />
+        </receiver>
+        <receiver android:name=".widgets.TodayPrayersWidget" android:exported="false" android:label="@string/widgetToday">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today" />
+        </receiver>
+        <receiver android:name=".widgets.RamadanWidget" android:exported="false" android:label="@string/widgetRamadan">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ramadan" />
+        </receiver>
+        <receiver android:name=".widgets.AyahWidget" android:exported="false" android:label="@string/widgetAyah">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ayah" />
+        </receiver>
+        <receiver android:name=".widgets.WidgetRefresh" android:exported="false" />
     </application>
 </manifest>

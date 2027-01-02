@@ -669,4 +669,21 @@
     <string name="duasByJalandhari">ترجمہ: فتح محمد جالندھری</string>
     <string name="duasByHadeethEnc">ترجمہ: HadeethEnc.com</string>
     <string name="shareDua">دعا شیئر کریں</string>
+    <!-- The home screen's widgets. -->
+    <string name="widgets">ویجٹس</string>
+    <string name="widgetsSubtitle">نماز کے اوقات اور آج کی آیت، آپ کی ہوم اسکرین پر</string>
+    <string name="widgetNext">اگلی نماز</string>
+    <string name="widgetNextAbout">اگلی نماز اور اس میں باقی وقت</string>
+    <string name="widgetToday">آج کی نمازیں</string>
+    <string name="widgetTodayAbout">دن کی پانچوں نمازیں، اگلی نماز سبز رنگ میں</string>
+    <string name="widgetRamadan">رمضان</string>
+    <string name="widgetRamadanAbout">رمضان میں سحری اور افطار، اور اس سے پہلے باقی دن</string>
+    <string name="widgetAyah">آج کی آیت</string>
+    <string name="widgetAyahAbout">ہر دن ایک نئی آیت، ترجمے کے ساتھ</string>
+    <string name="widgetAdd">ہوم اسکرین پر لگائیں</string>
+    <string name="widgetHow">خود لگانے کے لیے ہوم اسکرین کی خالی جگہ دبا کر رکھیں، ویجٹس چنیں، پھر رفیق۔</string>
+    <string name="widgetOpenApp">یہاں اوقات دیکھنے کے لیے رفیق کھول کر اپنا مقام چنیں۔</string>
+    <string name="widgetRamadanIn">رمضان میں</string>
+    <string name="widgetDays">دن</string>
+    <plurals name="widgetDaysToRamadan"><item quantity="one">رمضان میں دن</item><item quantity="other">رمضان میں دن</item></plurals>
 </resources>

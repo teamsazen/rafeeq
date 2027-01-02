@@ -27,6 +27,7 @@ import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import org.json.JSONObject
 import java.time.DayOfWeek
+import com.satechdev.rafeeqapp.widgets.Widgets
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -96,6 +97,7 @@ object Reminders {
             scheduleFastQuestions(app)
         } finally {
             LivePrayer.render(app)
+            Widgets.refresh(app)
         }
     }
 

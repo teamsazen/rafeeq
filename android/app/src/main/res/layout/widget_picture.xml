@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget: its picture (widgets/WidgetPaint.kt), and on it the time left, which the home screen
+     runs by itself. One of the three is shown, whose side its words start from. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr">
+
+    <ImageView
+        android:id="@+id/widget_picture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY" />
+
+    <Chronometer
+        android:id="@+id/widget_time_left"
+        style="@style/WidgetTime"
+        android:gravity="left" />
+
+    <Chronometer
+        android:id="@+id/widget_time_center"
+        style="@style/WidgetTime"
+        android:gravity="center_horizontal" />
+
+    <Chronometer
+        android:id="@+id/widget_time_right"
+        style="@style/WidgetTime"
+        android:gravity="right" />
+</FrameLayout>

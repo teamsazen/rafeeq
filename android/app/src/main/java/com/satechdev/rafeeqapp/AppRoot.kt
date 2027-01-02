@@ -110,6 +110,8 @@ import com.satechdev.rafeeqapp.screens.KhatmScreen
 import com.satechdev.rafeeqapp.screens.duas.DuaScreen
 import com.satechdev.rafeeqapp.screens.PrayerInsightsScreen
 import com.satechdev.rafeeqapp.screens.PrayerTrackerScreen
+import com.satechdev.rafeeqapp.screens.WidgetsScreen
+import com.satechdev.rafeeqapp.widgets.Widgets
 import com.satechdev.rafeeqapp.screens.TasbihInsightsScreen
 import com.satechdev.rafeeqapp.screens.TasbihScreen
 import com.satechdev.rafeeqapp.screens.NamazGuideScreen
@@ -175,6 +177,7 @@ sealed interface Route {
     data object Fasting : Route { override val key = "fasting" }
     data object Khatm : Route { override val key = "khatm" }
     /** The house of duas, or straight into its [part] and the paper of [dua] there. */
+    data object Widgets : Route { override val key = "widgets" }
     data class Duas(val part: String? = null, val dua: Int? = null) : Route { override val key = "duas-$part-$dua" }
     data object FastInsights : Route { override val key = "fastInsights" }
     data object AsmaList : Route { override val key = "asma-list" }
@@ -455,6 +458,7 @@ fun AppRoot() {
                                         Route.Fasting -> FastingScreen()
                                         Route.Khatm -> KhatmScreen()
                                         is Route.Duas -> DuaScreen(route)
+                                        Route.Widgets -> WidgetsScreen()
                                         Route.FastInsights -> FastInsightsScreen()
                                         Route.AsmaList -> AsmaListScreen()
                                         is Route.Namaz -> NamazScreen(route.tab)
@@ -539,6 +543,16 @@ fun AppRoot() {
                 if (FastTracker.requests > 0 && Settings.flag(ONBOARDING_DONE) && nav.stack.last() != Route.Fasting) {
                     nav.listen(false)
                     nav.push(Route.Fasting)
+                }
+            }
+
+            // A widget's tap: to its screen.
+            LaunchedEffect(Widgets.asked) {
+                val route = Widgets.asked ?: return@LaunchedEffect
+                Widgets.asked = null
+                if (Settings.flag(ONBOARDING_DONE) && nav.stack.last() != route) {
+                    nav.listen(false)
+                    nav.push(route)
                 }
             }
 

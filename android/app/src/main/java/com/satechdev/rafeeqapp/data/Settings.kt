@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.satechdev.rafeeqapp.widgets.Widgets
 import com.satechdev.rafeeqapp.data.hijri.HijriCorrection
 import com.satechdev.rafeeqapp.data.prayer.AsrMethod
 import com.satechdev.rafeeqapp.data.quran.AyahEnd
@@ -201,6 +202,7 @@ object Settings {
         Analytics.themeChanged(mode.stored)
         themeMode = mode
         update(APP_SETTINGS) { put("themeMode", mode.stored) }
+        if (::app.isInitialized) Widgets.refresh(app)
     }
 
     fun setLanguage(value: AppLanguage) {
@@ -241,7 +243,7 @@ object Settings {
     fun setTimeFormat(value: TimeFormat) {
         timeFormat = value
         update(PRAYER_SETTINGS) { put("timeFormat", value.stored) }
-        if (::app.isInitialized) LivePrayer.render(app)
+        if (::app.isInitialized) { LivePrayer.render(app); Widgets.refresh(app) }
     }
 
     fun setLiveNotification(enabled: Boolean) {
