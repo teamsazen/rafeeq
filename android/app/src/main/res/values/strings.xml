@@ -661,7 +661,6 @@
     <string name="duasDone">Done</string>
     <string name="duasSave">Save this dua</string>
     <string name="duasUnsave">Remove from saved</string>
-    <string name="duasTextSize">Text size</string>
     <string name="duasRollUp">Roll up the paper</string>
     <string name="duasPlace">%1$s of %2$s</string>
     <string name="duasTimes">Say it %1$s times</string>

@@ -6,13 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** The duas, those saved and how large they are read, kept on the device under the same keys as the iOS app's. */
 object Duas {
     /** In percent. */
-    val SIZES = 80..160
+    private val SIZES = 80..200
     private lateinit var app: Context
     private lateinit var prefs: SharedPreferences
 
@@ -37,8 +38,11 @@ object Duas {
         prefs.edit().putString("saved", saved.joinToString(",")).apply()
     }
 
-    fun resize(to: Int) {
-        size = to.coerceIn(SIZES)
+    /** How much smaller and bigger two fingers can make them. */
+    fun limits() = SIZES.first / size.toFloat() to SIZES.last / size.toFloat()
+
+    fun zoom(factor: Float) {
+        size = (size * factor).roundToInt().coerceIn(SIZES)
         prefs.edit().putInt("size", size).apply()
     }
 }

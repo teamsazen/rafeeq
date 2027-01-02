@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -79,19 +81,18 @@ import com.satechdev.rafeeqapp.data.duas.Dua
 import com.satechdev.rafeeqapp.data.duas.DuaSource
 import com.satechdev.rafeeqapp.data.duas.Duas
 import com.satechdev.rafeeqapp.screens.HomeSide
+import com.satechdev.rafeeqapp.screens.HeldWords
 import com.satechdev.rafeeqapp.screens.LineIcon
 import com.satechdev.rafeeqapp.screens.TasbihFeel
-import com.satechdev.rafeeqapp.screens.homeInk
-import com.satechdev.rafeeqapp.screens.homeSoft
 import com.satechdev.rafeeqapp.screens.homeStyle
+import com.satechdev.rafeeqapp.screens.readerZoom
+import com.satechdev.rafeeqapp.screens.rememberReaderZoom
 import com.satechdev.rafeeqapp.screens.shareDua
 import com.satechdev.rafeeqapp.screens.tabularFigures
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppFonts
 import com.satechdev.rafeeqapp.ui.AppIcon
-import com.satechdev.rafeeqapp.ui.AppSlider
 import com.satechdev.rafeeqapp.ui.Glyph
-import com.satechdev.rafeeqapp.ui.Sheets
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
@@ -101,6 +102,7 @@ import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private val Teal = Color(0xFF125E5C)
@@ -114,7 +116,8 @@ private class Paper(val top: ImageBitmap, val sheet: ImageBitmap, val foot: Imag
 
 /**
  * A dua on a paper that unrolls from its upper roll. The next one comes when this has been rolled
- * up; a swipe turns to it too. A long one is moved up and down between the hands.
+ * up; a swipe turns to it too. A long one is moved up and down between the hands, and two fingers
+ * make the words bigger or smaller.
  */
 @Composable
 internal fun DuaPaper(duas: List<Dua>, first: Int, onShow: (Dua) -> Unit, onClose: () -> Unit) {
@@ -134,6 +137,8 @@ internal fun DuaPaper(duas: List<Dua>, first: Int, onShow: (Dua) -> Unit, onClos
     val laid = remember { Animatable(0f) }
     val open = remember { Animatable(0f) }
     val scroll = rememberScrollState()
+    val held = remember(scroll) { HeldWords(scroll) }
+    val zoom = rememberReaderZoom(limits = Duas::limits, save = Duas::zoom, words = held)
     var busy = remember { false }
 
     suspend fun unroll() {
@@ -184,10 +189,11 @@ internal fun DuaPaper(duas: List<Dua>, first: Int, onShow: (Dua) -> Unit, onClos
                         if (duas.size > 1) Txt(tr(R.string.duasPlace, localNumber(duas.indexOf(it) + 1), localNumber(duas.size)), homeStyle(13, 14, Color.White.copy(alpha = .7f)).merge(tabularFigures), maxLines = 1)
                     }
                 }
-                Round(tr(R.string.duasTextSize), { Sheets.show { SizeSheet() } }) { AppIcon(Glyph.FormatSize, Teal, 21.dp) }
+                // As wide as the button across from it, so that the title is in the middle.
+                Spacer(Modifier.width(44.dp))
             }
             BoxWithConstraints(
-                Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth().clipToBounds().pointerInput(urdu) {
+                Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth().clipToBounds().readerZoom(zoom).pointerInput(urdu) {
                     var by = 0f
                     detectHorizontalDragGestures(onDragStart = { by = 0f }, onDragEnd = { if (abs(by) > 56.dp.toPx()) swiped(if ((by < 0) != urdu) 1 else -1) }) { change, x -> change.consume(); by += x }
                 },
@@ -196,7 +202,14 @@ internal fun DuaPaper(duas: List<Dua>, first: Int, onShow: (Dua) -> Unit, onClos
                 val seen = constraints.maxHeight.toFloat()
                 // As much of the picture as the rolls take at its top and foot.
                 val k = maxWidth / 1170
-                Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+                with(LocalDensity.current) { held.above = (k * 236).toPx(); held.below = (k * 240).toPx() }
+                Column(
+                    Modifier.fillMaxSize().layout { words, room ->
+                        val its = words.measure(room)
+                        if (zoom.holding) Snapshot.withoutReadObservation { held.keep() }
+                        layout(its.width, its.height) { its.place(0, 0) }
+                    }.verticalScroll(scroll),
+                ) {
                     Box(
                         Modifier.fillMaxWidth().heightIn(min = room).drawWithContent {
                             val its = paper ?: return@drawWithContent
@@ -219,7 +232,7 @@ internal fun DuaPaper(duas: List<Dua>, first: Int, onShow: (Dua) -> Unit, onClos
                         Column(
                             Modifier.fillMaxWidth().padding(start = k * 146, end = k * 146, top = k * 236, bottom = k * 240),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                        ) { PaperWords(dua, urdu, feel) }
+                        ) { PaperWords(dua, urdu, (Duas.size * zoom.factor).roundToInt() / 100f, feel) }
                     }
                 }
             }
@@ -259,8 +272,7 @@ private fun DrawScope.sheet(its: Paper, scale: Float, tall: Float, dim: ColorFil
 }
 
 @Composable
-private fun PaperWords(dua: Dua, urdu: Boolean, feel: TasbihFeel) {
-    val z = Duas.size / 100f
+private fun PaperWords(dua: Dua, urdu: Boolean, z: Float, feel: TasbihFeel) {
     val long = dua.arabic.length
     val arabic = (if (long < 90) 33 else if (long < 260) 29 else 26) * z
     val centre = TextAlign.Center
@@ -313,14 +325,3 @@ private fun Times(dua: Dua, feel: TasbihFeel) {
 private fun Round(label: String, onClick: () -> Unit, size: Int = 44, icon: @Composable () -> Unit) = Box(
     Modifier.size(size.dp).pressable(onClick, scale = .9f).background(Cream, CircleShape).semantics { contentDescription = label }, contentAlignment = Alignment.Center,
 ) { icon() }
-
-@Composable
-private fun SizeSheet() = Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Txt(tr(R.string.duasTextSize), homeStyle(20, 23, homeInk, FontWeight.Bold), Modifier.weight(1f), maxLines = 1)
-        Txt("${localNumber(Duas.size)}%", homeStyle(16, 16, homeSoft).merge(tabularFigures), maxLines = 1)
-    }
-    Spacer(Modifier.height(18.dp))
-    AppSlider(Duas.size / 10f, Duas.SIZES.first / 10f, Duas.SIZES.last / 10f, { Duas.resize((it * 10).toInt()) })
-    Spacer(Modifier.height(18.dp))
-}

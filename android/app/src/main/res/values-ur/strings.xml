@@ -660,7 +660,6 @@
     <string name="duasDone">ہو گیا</string>
     <string name="duasSave">دعا محفوظ کریں</string>
     <string name="duasUnsave">محفوظ سے ہٹائیں</string>
-    <string name="duasTextSize">لکھائی کا سائز</string>
     <string name="duasRollUp">کاغذ لپیٹیں</string>
     <string name="duasPlace">%2$s میں سے %1$s</string>
     <string name="duasTimes">%1$s دفعہ پڑھیں</string>

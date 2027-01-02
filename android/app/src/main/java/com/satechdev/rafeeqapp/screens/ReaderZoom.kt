@@ -3,6 +3,7 @@ package com.satechdev.rafeeqapp.screens
 import android.animation.ValueAnimator
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateZoom
@@ -46,6 +47,7 @@ class ReaderZoom(
     private val haptics: HapticFeedback,
     private val limits: () -> Pair<Float, Float>,
     private val save: (Float) -> Unit,
+    private val words: HeldWords? = null,
 ) {
     /** What the fingers have made of the kept sizes, 1 when they are off the page. */
     var factor by mutableFloatStateOf(1f)
@@ -69,6 +71,7 @@ class ReaderZoom(
         target = 1f
         atLimit = false
         holding = true
+        words?.take(y)
         val layout = list?.layoutInfo ?: return
         fingers = y - layout.beforeContentPadding
         val held = layout.visibleItemsInfo.firstOrNull { fingers < it.offset + it.size } ?: layout.visibleItemsInfo.lastOrNull() ?: return
@@ -116,6 +119,28 @@ class ReaderZoom(
     }
 }
 
+/**
+ * The words of a page that is not a list but one long piece on a [scroll], [above] and [below]
+ * which nothing grows. What is under the fingers stays there when [keep] is called each time the
+ * page is measured: its words then move in the very frame they grow.
+ */
+class HeldWords(private val scroll: ScrollState) {
+    var above = 0f
+    var below = 0f
+    private var fraction = 0f
+    private var fingers = 0f
+    private val tall get() = scroll.maxValue + scroll.viewportSize - above - below
+
+    fun take(y: Float) {
+        fingers = y
+        fraction = if (tall > 0) ((scroll.value + y - above) / tall).coerceIn(0f, 1f) else 0f
+    }
+
+    fun keep() {
+        scroll.dispatchRawDelta(above + fraction * tall - fingers - scroll.value)
+    }
+}
+
 /** How much smaller and bigger the reader's words can get than [view] has them. */
 private fun quranLimits(view: QuranViewSettings): Pair<Float, Float> {
     var least = ARABIC_SIZES.start / view.arabicFontSize
@@ -144,10 +169,11 @@ fun rememberReaderZoom(
     list: LazyListState? = null,
     limits: () -> Pair<Float, Float> = { quranLimits(Settings.quranView) },
     save: (Float) -> Unit = { Settings.setQuranView(Settings.quranView.zoomed(it)) },
+    words: HeldWords? = null,
 ): ReaderZoom {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    val zoom = remember(list) { ReaderZoom(list, scope, haptics, limits, save) }
+    val zoom = remember(list) { ReaderZoom(list, scope, haptics, limits, save, words) }
     LaunchedEffect(zoom.holding) { while (zoom.holding) withFrameNanos { zoom.hold() } }
     return zoom
 }
