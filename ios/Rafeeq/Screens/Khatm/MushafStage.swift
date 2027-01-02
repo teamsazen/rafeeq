@@ -29,6 +29,8 @@ final class MushafStage: NSObject, SCNSceneRendererDelegate, @unchecked Sendable
     private let drawn = NSLock()
     private var pictures: [Int: (CGFloat, SCNMaterial)] = [:]
     private var paint: MushafPaint?
+    /// The bismillah's hand on its pages; set before it is opened.
+    var hand = BismillahStyle.thuluth
 
     /// 0: the whole book on its stand; 1: a page to read.
     private var zoom = Glide(0)
@@ -297,7 +299,7 @@ final class MushafStage: NSObject, SCNSceneRendererDelegate, @unchecked Sendable
     /// Opens the book so that [page] can be turned either way; [arrive] also goes to it.
     func open(_ page: Int, quran: SixteenLineQuran, arrive: Bool) {
         drawing.async { [self] in
-            if paint == nil, let paper = image("paper")?.cgImage { paint = MushafPaint(quran: quran, paper: paper) }
+            if paint == nil, let paper = image("paper")?.cgImage { paint = MushafPaint(quran: quran, paper: paper, hand: hand) }
             guard paint != nil else { return }
             let r = Self.odd(page)
             forget(around: r)

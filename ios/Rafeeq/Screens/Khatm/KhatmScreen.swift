@@ -258,6 +258,7 @@ struct KhatmScreen: View {
 
     private func open() async {
         await store.load()
+        stage.hand = RafeeqCore.Settings.shared.quranView.bismillah
         if store.log.isComplete { store.finish(); show(count); return celebrateAll() }
         guard !shown else { return }
         show(store.marker)

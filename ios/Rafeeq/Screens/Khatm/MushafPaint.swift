@@ -7,6 +7,8 @@ import UIKit
 struct MushafPaint: @unchecked Sendable {
     let quran: SixteenLineQuran
     let paper: CGImage
+    /// The bismillah's hand, as chosen in the reader.
+    let hand: BismillahStyle
     private static let size = CGSize(width: 1000, height: 1440)
     private static let frame = CGRect(x: 86, y: 112, width: 828, height: 1226)
     private static let band: CGFloat = 34
@@ -126,14 +128,19 @@ struct MushafPaint: @unchecked Sendable {
                 c.setLineWidth(3)
                 c.addPath(CGPath(roundedRect: inner, cornerWidth: inner.height / 2, cornerHeight: inner.height / 2, transform: nil))
                 c.strokePath()
+                let (size, drawn) = title(surah, height), name = Self.surah(surah, size, layer.gold)
                 if quran.bismillahInBanner(n, i) {
-                    name(c, surah, height * 0.72, layer.gold, middle: right - 150, y: y + height * 0.68)
-                    text(c, bismillah, height * 0.44, layer.gold, middle: left + room * 0.36, y: y + height * 0.63)
+                    // Side by side, with as much room between them as at the ends. The tall hands are too small to read here.
+                    let hand = self.hand == .script ? self.hand : .long, tall = height - 28, wide = tall * Calligraphy.bismillah(hand).box.width / Calligraphy.bismillah(hand).box.height
+                    let gap = (room - wide - drawn.width) / 3
+                    bismillah(c, hand, CGRect(x: left + gap, y: box.midY - tall / 2, width: wide, height: tall), layer.gold)
+                    put(c, name, right - gap - drawn.maxX, box.midY + drawn.midY)
                 } else {
-                    name(c, surah, height * 0.74, layer.gold, middle: 500, y: y + height * 0.68)
+                    put(c, name, 500 - drawn.midX, box.midY + drawn.midY)
                 }
             case .bismillah:
-                if let ink = layer.ink { text(c, bismillah, height * 0.6, ink, middle: 500, y: y + height * 0.66) }
+                let hand = self.hand == .nastaleeq ? .thuluth : self.hand
+                if let ink = layer.ink { bismillah(c, hand, CGRect(x: 500 - room * 0.35, y: y + height * 0.09, width: room * 0.7, height: height * 0.82), ink) }
             case .ayahs(let l):
                 guard let ink = layer.ink else { continue }
                 let w = widths[i].map { $0 * size }, total = w.reduce(0, +), between = CGFloat(max(1, w.count - 1)), least = 0.17 * size
@@ -154,10 +161,22 @@ struct MushafPaint: @unchecked Sendable {
 
     private func color(_ layer: Layer) -> Bool { layer == .color }
 
-    /// As the Fatiha opens, without its end mark.
-    private var bismillah: String {
-        for case .ayahs(let l) in quran.pages[0] { return l.words.prefix { !$0.end }.map(\.text).joined(separator: " ") }
-        return ""
+    /// The bismillah, fitted and centred in [rect].
+    private func bismillah(_ c: CGContext, _ hand: BismillahStyle, _ rect: CGRect, _ color: CGColor) {
+        c.addPath(BismillahShape(style: hand).path(in: rect).cgPath)
+        c.setFillColor(color)
+        c.fillPath()
+    }
+
+    /// A surah's name for a band [height] high, and where its ink lies about its start, up being positive.
+    private func title(_ surah: Int, _ height: CGFloat) -> (size: CGFloat, drawn: CGRect) {
+        func drawn(_ size: CGFloat) -> CGRect { CTLineGetBoundsWithOptions(Self.surah(surah, size, nil), .useGlyphPathBounds) }
+        let size = height * 0.84, ink = drawn(size), less = min(1, (height - 24) / max(ink.height, 1))
+        return (size * less, drawn(size * less))
+    }
+
+    private static func surah(_ surah: Int, _ size: CGFloat, _ color: CGColor?) -> CTLine {
+        line(String(format: "surah%03d", surah), CTFontCreateWithName("surah-name-v2" as CFString, size, nil), color, rtl: false)
     }
 
     private func arabic(_ n: Int) -> String { String(n).unicodeScalars.map { String(UnicodeScalar(0x660 + $0.value - 48)!) }.joined() }
@@ -185,8 +204,8 @@ struct MushafPaint: @unchecked Sendable {
         put(c, l, left ?? (middle ?? 0) - w / 2, y)
     }
 
-    private func name(_ c: CGContext, _ surah: Int, _ size: CGFloat, _ color: CGColor, right: CGFloat? = nil, middle: CGFloat? = nil, y: CGFloat) {
-        let l = Self.line(String(format: "surah%03d", surah), CTFontCreateWithName("surah-name-v2" as CFString, size, nil), color, rtl: false), w = CTLineGetTypographicBounds(l, nil, nil, nil)
-        put(c, l, right.map { $0 - w } ?? (middle ?? 0) - w / 2, y)
+    private func name(_ c: CGContext, _ surah: Int, _ size: CGFloat, _ color: CGColor, right: CGFloat, y: CGFloat) {
+        let l = Self.surah(surah, size, color)
+        put(c, l, right - CTLineGetTypographicBounds(l, nil, nil, nil), y)
     }
 }
