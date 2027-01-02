@@ -16,22 +16,32 @@
   </p>
 </div>
 
-<p align="center">
-  <b>Android</b><br><br>
-  <img src=".github/readme/screens/android/home.png" alt="Android. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="19%">
-  <img src=".github/readme/screens/android/quran.png" alt="Android. The Quran tab: continue reading, surahs to open quickly and the list of surahs" width="19%">
-  <img src=".github/readme/screens/android/sixteen-line.png" alt="Android. The 16 Line IndoPak Quran, a page of Surah Al-Baqara" width="19%">
-  <img src=".github/readme/screens/android/ramadan.png" alt="Android. The Ramadan page: suhoor and iftar for every day of the month" width="19%">
-  <img src=".github/readme/screens/android/qibla.png" alt="Android. The Qibla, with the Kaaba ahead" width="19%">
-</p>
+<h3 align="center">Android - Kotlin <img src="https://cdn.simpleicons.org/kotlin" alt="Kotlin logo" width="20" height="20"></h3>
 
 <p align="center">
-  <b>iPhone</b><br><br>
-  <img src=".github/readme/screens/iphone/home.png" alt="iPhone. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="19%">
-  <img src=".github/readme/screens/iphone/quran.png" alt="iPhone. The Quran tab: continue reading, surahs to open quickly and the list of surahs" width="19%">
-  <img src=".github/readme/screens/iphone/sixteen-line.png" alt="iPhone. The 16 Line IndoPak Quran, a page of Surah Al-Baqara" width="19%">
-  <img src=".github/readme/screens/iphone/ramadan.png" alt="iPhone. The Ramadan page: suhoor and iftar for every day of the month" width="19%">
-  <img src=".github/readme/screens/iphone/qibla.png" alt="iPhone. The Qibla, with the Kaaba ahead" width="19%">
+  <img src=".github/readme/screens/android/home.png" alt="Android. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="24%">
+  <img src=".github/readme/screens/android/quran.png" alt="Android. The Quran tab: continue reading, surahs to open quickly and the list of surahs" width="24%">
+  <img src=".github/readme/screens/android/sixteen-line.png" alt="Android. The 16 Line IndoPak Quran, a page of Surah Al-Baqara" width="24%">
+  <img src=".github/readme/screens/android/prayer-tracker.png" alt="Android. The prayer tracker: the day's five prayers as marble slabs, green once prayed" width="24%">
+  <br>
+  <img src=".github/readme/screens/android/ramadan.png" alt="Android. The Ramadan page: suhoor and iftar for every day of the month" width="24%">
+  <img src=".github/readme/screens/android/tasbih.png" alt="Android. The tasbih: amber beads to count with" width="24%">
+  <img src=".github/readme/screens/android/duas.png" alt="Android. The duas, in a house of rooms" width="24%">
+  <img src=".github/readme/screens/android/qibla.png" alt="Android. The Qibla, with the Kaaba ahead" width="24%">
+</p>
+
+<h3 align="center">iPhone - Swift <img src="https://cdn.simpleicons.org/swift" alt="Swift logo" width="20" height="20"></h3>
+
+<p align="center">
+  <img src=".github/readme/screens/iphone/home.png" alt="iPhone. Home: the time until the next prayer, the day's prayers, the countdown to Ramadan and Explore" width="24%">
+  <img src=".github/readme/screens/iphone/quran.png" alt="iPhone. The Quran tab: continue reading, surahs to open quickly and the list of surahs" width="24%">
+  <img src=".github/readme/screens/iphone/sixteen-line.png" alt="iPhone. The 16 Line IndoPak Quran, a page of Surah Al-Baqara" width="24%">
+  <img src=".github/readme/screens/iphone/prayer-tracker.png" alt="iPhone. The prayer tracker: the day's five prayers as marble slabs, green once prayed" width="24%">
+  <br>
+  <img src=".github/readme/screens/iphone/ramadan.png" alt="iPhone. The Ramadan page: suhoor and iftar for every day of the month" width="24%">
+  <img src=".github/readme/screens/iphone/hijri-calendar.png" alt="iPhone. The Hijri calendar, with the moon of each day" width="24%">
+  <img src=".github/readme/screens/iphone/duas.png" alt="iPhone. The duas, in a house of rooms" width="24%">
+  <img src=".github/readme/screens/iphone/qibla.png" alt="iPhone. The Qibla, with the Kaaba ahead" width="24%">
 </p>
 
 <p align="center"><sub>This is the new design. It reaches the stores with the next update.</sub></p>
@@ -45,6 +55,11 @@
 - **16 Line IndoPak Quran**, as printed in Pakistan and India: tap any ayah to
   hear it, highlighted as it plays
 - **Qibla compass** that says how far to turn, and when you face the Kaaba
+- **Ramadan**: suhoor and iftar for every day, of this year and any other
+- **Prayer and fasting trackers**, and **Khatm-e-Quran**, which keeps your place
+  through the whole Quran
+- **Tasbih** with beads to pull, and **duas** for every part of the day
+- **Home screen widgets** on Android
 - **Namaz & Wudu guide**: every step in Arabic with its meaning
 - **Hijri calendar**, with a countdown to Ramadan, Eid and the other Islamic days on Home
 - **99 Names of Allah** with their meanings
