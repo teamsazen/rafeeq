@@ -56,6 +56,11 @@ struct HomeHitRow: View {
             HomeHitButton(icon: .allahSolid, title: n.transliteration, subtitle: n.meaning(urdu: urdu), trailing: localNumber(n.number)) {
                 go.push(.asmaDetail(refs: AsmaName.allRefs, index: n.number - 1))
             }
+        case .dua(let dua):
+            let part = DuaStore.shared.book?.part(of: dua.id)
+            HomeHitButton(icon: .menuBook, title: dua.title(urdu: urdu), subtitle: [tr("duas"), part?.name(urdu: urdu)].compactMap { $0 }.joined(separator: " · ")) {
+                go.push(.duas(part: part?.id, dua: dua.id))
+            }
         case .verse(let index, let field):
             if let quran, index < quran.ayahs.count {
                 let ayah = quran.ayahs[index]

@@ -1,20 +1,22 @@
 import RafeeqCore
 import SwiftUI
 
-/// The ayah whose picture is being shared; the sheet is the root's, as the row that opened it can
+/// The ayah or dua whose picture is being shared; the sheet is the root's, as the row that opened it can
 /// scroll away behind it.
 @MainActor @Observable
 final class ShareAyah {
     struct Place: Identifiable {
         let surah: Int
         let ayah: Int
-        var id: Int { surah * 1000 + ayah }
+        var dua: Dua?
+        var id: Int { dua.map { -$0.id } ?? surah * 1000 + ayah }
     }
 
     static let shared = ShareAyah()
     var place: Place?
 
     static func open(_ ayah: Ayah) { shared.place = Place(surah: ayah.surahNumber, ayah: ayah.numberInSurah) }
+    static func open(_ dua: Dua) { shared.place = Place(surah: 0, ayah: 0, dua: dua) }
 }
 
 extension View {
@@ -29,7 +31,7 @@ private struct ShareAyahHost: ViewModifier {
     }
 }
 
-/// An ayah's picture, ready to send in the design chosen last for good or in the first one. A swipe
+/// An ayah's or a dua's picture, ready to send in the design chosen last for good or in the first one. A swipe
 /// shows the next design; Customize opens the picture with everything that can be changed.
 private struct ShareAyahSheet: View {
     let place: ShareAyah.Place
@@ -50,7 +52,7 @@ private struct ShareAyahSheet: View {
         let design = page.map { Self.designs[$0 % Self.designs.count] } ?? look.design
         VStack(spacing: 0) {
             HStack {
-                Text(tr("shareAyah")).homeFont(20, urdu: 25, .bold, relativeTo: .title3).lineLimit(1).accessibilityAddTraits(.isHeader)
+                Text(tr(place.dua == nil ? "shareAyah" : "shareDua")).homeFont(20, urdu: 25, .bold, relativeTo: .title3).lineLimit(1).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.secondary)
@@ -87,9 +89,11 @@ private struct ShareAyahSheet: View {
                 }
             }
             HStack(spacing: 10) {
-                PillButton(symbol: "slider.horizontal.3", title: tr("shareCustomize"), filled: false) {
-                    dismiss()
-                    Navigator.shared.push(.ayahPicture(surah: place.surah, ayah: place.ayah, look: chosen(design)))
+                if place.dua == nil {
+                    PillButton(symbol: "slider.horizontal.3", title: tr("shareCustomize"), filled: false) {
+                        dismiss()
+                        Navigator.shared.push(.ayahPicture(surah: place.surah, ayah: place.ayah, look: chosen(design)))
+                    }
                 }
                 PillButton(symbol: "square.and.arrow.up", title: tr("share"), filled: true, busy: sender.busy && sender.done == nil) {
                     if let words { sender.share(chosen(design), words, dark: look.dark(p.dark)) }
@@ -110,6 +114,16 @@ private struct ShareAyahSheet: View {
         .haptic(.selection, trigger: design)
         .sharesPicture(sender)
         .task {
+            if let dua = place.dua {
+                // Its name stands where a surah's would.
+                look.name = .plain
+                look.number = true
+                look.translation = true
+                let loaded = ShareWords.of(dua)
+                look.shape = await ShareCard.shape(for: look, loaded)
+                words = loaded
+                return
+            }
             let loaded = await ShareWords.load(surah: place.surah, first: place.ayah, last: place.ayah, edition: RafeeqCore.Settings.shared.quranView.translationEditionId)
             if ShareLook.kept == nil, let loaded { look.shape = await ShareCard.shape(for: look, loaded) }
             words = loaded

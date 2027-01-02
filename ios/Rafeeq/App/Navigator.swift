@@ -10,6 +10,8 @@ enum Route: Hashable {
     case tasbih
     case tasbihInsights
     case khatm
+    /// The house of duas, or straight into a part and the paper of a dua there.
+    case duas(part: String? = nil, dua: Int? = nil)
     case prayerTracker
     case prayerInsights
     case fasting

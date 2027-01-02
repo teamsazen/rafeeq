@@ -45,10 +45,10 @@ enum ShareCard {
         let page = SharePage(look, words, dark: dark), to = page.layout
         let middle = CGPoint(x: size.width / 2, y: to.nameTop + to.nameSize / 2)
         switch look.name {
-        case .calligraphy: calligraphy(on, words.surah, to, middle)
+        case .calligraphy: if words.dua == nil { calligraphy(on, words.surah, to, middle) }
         case .plain:
             let font = words.urdu ? CTFontCreateWithName(AppFont.urduName as CFString, 27, nil) : sans(20, .semibold)
-            line(on, words.urdu ? "سورۃ \(words.name)" : "Surah \(words.name)", font, to.name, middle, 0.5, room: to.nameRoom)
+            line(on, words.dua != nil ? words.name : words.urdu ? "سورۃ \(words.name)" : "Surah \(words.name)", font, to.name, middle, 0.5, room: to.nameRoom)
         case .none: break
         }
         page.draw(on)
@@ -107,9 +107,9 @@ enum ShareCard {
         if look.number {
             if words.urdu {
                 let long = line(on, words.reference, small, quiet, CGPoint(x: left, y: middle), 0)
-                line(on, words.name, CTFontCreateWithName(AppFont.urduName as CFString, 15, nil), quiet, CGPoint(x: left + long + 6, y: middle), 0)
+                if words.dua == nil { line(on, words.name, CTFontCreateWithName(AppFont.urduName as CFString, 15, nil), quiet, CGPoint(x: left + long + 6, y: middle), 0) }
             } else {
-                line(on, "\(words.name) \(words.reference)", small, quiet, CGPoint(x: right, y: middle), 1)
+                line(on, words.dua ?? "\(words.name) \(words.reference)", small, quiet, CGPoint(x: right, y: middle), 1)
             }
         }
     }
@@ -162,7 +162,7 @@ struct SharePage {
             runs.append(((i > 0 ? " " : "") + ayah.text, 1))
             // Several ayahs keep their marks: without them one would run into the next.
             // The mark stays with the ayah's last word.
-            if look.number || words.ayahs.count > 1 { runs.append(("\u{00A0}", 1)); runs.append((ayah.mark, 1.12)) }
+            if !ayah.mark.isEmpty, look.number || words.ayahs.count > 1 { runs.append(("\u{00A0}", 1)); runs.append((ayah.mark, 1.12)) }
         }
         let arabic = ShareText(runs, font: khatt, size: arabicSize, line: 1.86, color: layout.ink, rtl: true)
         let translation = shown.map { text in

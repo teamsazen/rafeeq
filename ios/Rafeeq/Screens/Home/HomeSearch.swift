@@ -27,14 +27,15 @@ import SwiftUI
             names = try? await AppData.shared.asma()
             quran = try? await AppData.shared.quran()
             texts = try? await AppData.shared.quranSearch()
+            await DuaStore.shared.load()
             loaded = true
             if Task.isCancelled { return }
         }
         let entries = appEntries()
         let allah = names ?? []
-        let quran = quran, texts = texts
+        let quran = quran, texts = texts, duas = DuaStore.shared.book
         let found = await Task.detached(priority: .userInitiated) {
-            searchEverything(query, entries, quran, texts, allah)
+            searchEverything(query, entries, quran, texts, allah, duas)
         }.value
         if Task.isCancelled { return }
         sections = found

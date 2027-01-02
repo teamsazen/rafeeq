@@ -58,6 +58,7 @@ enum ShotLaunch {
         case "tasbih": return .tasbih
         case "tasbihInsights": return .tasbihInsights
         case "khatm": return .khatm
+        case "duas": return .duas()
         case "prayerTracker": return .prayerTracker
         case "prayerInsights": return .prayerInsights
         case "fasting": return .fasting

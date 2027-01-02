@@ -51,6 +51,11 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/assets/legal.json
         buildPhase: resources
+      - path: ../android/app/src/main/assets/duas.json
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/duas
+        type: folder
+        buildPhase: resources
         buildPhase: resources
       - path: ../android/app/src/main/assets/beads
         type: folder

@@ -190,6 +190,7 @@ enum DevDriver {
         case "tasbih": return .tasbih
         case "tasbihInsights": return .tasbihInsights
         case "khatm": return .khatm
+        case "duas": return .duas(part: args.count > 2 ? args[2] : nil, dua: args.count > 3 ? Int(args[3]) : nil)
         case "prayerTracker": return .prayerTracker
         case "prayerInsights": return .prayerInsights
         case "fasting": return .fasting

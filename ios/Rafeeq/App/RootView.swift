@@ -113,7 +113,7 @@ struct RootView: View {
     private func systemBar(_ route: Route) -> Bool {
         switch route {
         case .customizeToday, .notificationSettings, .notificationEditor,
-             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .khatm, .prayerTracker, .prayerInsights, .fasting, .fastInsights, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
+             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .ramadan, .tasbih, .tasbihInsights, .khatm, .duas, .prayerTracker, .prayerInsights, .fasting, .fastInsights, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLineHome, .sixteenLine, .sixteenLineIndex,
              .quranReader, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
             return true
         default:
@@ -137,6 +137,7 @@ struct RootView: View {
         case .tasbih: TasbihScreen()
         case .tasbihInsights: TasbihInsightsScreen()
         case .khatm: KhatmScreen()
+        case .duas(let part, let dua): DuaScreen(part: part, dua: dua)
         case .prayerTracker: PrayerTrackerScreen()
         case .prayerInsights: PrayerInsightsScreen()
         case .fasting: FastingScreen()

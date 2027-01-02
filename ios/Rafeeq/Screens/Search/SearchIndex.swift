@@ -85,6 +85,10 @@ func appEntries() -> [AppEntry] {
         AppEntry(title: Bi("Pause prayers", "نمازوں میں وقفہ"), place: Bi("Prayer tracker", "نماز ٹریکر"), icon: .apps, keys: "pause prayers period menses women haiz days off streak excused وقفہ حیض ایام خواتین نماز") { $0.push(.prayerTracker) },
         AppEntry(title: Bi("Fasting tracker", "روزہ ٹریکر"), place: Bi("Explore", "دریافت کریں"), icon: .apps, keys: "fasting tracker fast fasts roza rozay sawm siyam ramadan ramzan kept missed make up qaza lantern voluntary nafl روزہ ٹریکر روزے رمضان قضا نفلی فانوس") { $0.push(.fasting) },
         AppEntry(title: Bi("Fasts to make up", "قضا روزے"), place: Bi("Fasting tracker", "روزہ ٹریکر"), icon: .apps, keys: "qaza roza make up missed fasts owed count قضا روزے باقی گنتی") { $0.push(.fasting) },
+        AppEntry(title: Bi("Duas at home", "گھر کی دعائیں"), place: Bi("Home", "ہوم"), icon: .menuBook, keys: "dua duas dua'a supplication supplications masnoon hisnul muslim fortress adhkar azkar house rooms دعا دعائیں مسنون حصن المسلم اذکار گھر") { $0.push(.duas()) },
+        AppEntry(title: Bi("Morning duas", "صبح کی دعائیں"), place: Bi("Duas", "دعائیں"), icon: .twilight, keys: "morning adhkar azkar subh dua duas fajr صبح کے اذکار دعا") { $0.push(.duas(part: "morning")) },
+        AppEntry(title: Bi("Evening duas", "شام کی دعائیں"), place: Bi("Duas", "دعائیں"), icon: .nightlight, keys: "evening adhkar azkar shaam dua duas asr maghrib شام کے اذکار دعا") { $0.push(.duas(part: "evening")) },
+        AppEntry(title: Bi("Saved duas", "محفوظ دعائیں"), place: Bi("Duas", "دعائیں"), icon: .favorite, keys: "saved favourite favorite duas dua heart محفوظ پسندیدہ دعائیں") { $0.push(.duas(part: "saved")) },
         AppEntry(title: Bi("Fasting insights", "روزوں کا جائزہ"), place: Bi("Insights", "جائزہ"), icon: .tag, keys: "fasting insights roza every ramadan monday thursday white days ashura arafah statistics روزے جائزہ پیر جمعرات ایام بیض عاشورہ عرفہ") { $0.push(.fastInsights) },
         AppEntry(title: Bi("Ask about today's fast", "آج کے روزے کا پوچھیں"), place: Bi("Notifications", "اطلاعات"), icon: .tag, keys: "ramadan fasting question silent notification reminder time iftar roza رمضان روزہ سوال اطلاع") { $0.push(.notificationSettings) },
         AppEntry(title: Bi("Ask if I prayed", "پوچھیں کہ نماز پڑھی یا نہیں"), place: Bi("Notifications", "اطلاعات"), icon: .tag, keys: "did you pray ask question prayed notification reminder silent نماز پڑھی سوال اطلاع") { $0.push(.notificationSettings) },
@@ -224,6 +228,7 @@ enum Hit: Sendable {
     /// An ayah found by its numbers (index into the Quran), and where its card says it is.
     case quranAyah(Int, AyahPlace)
     case name(AsmaName)
+    case dua(Dua)
     case verse(Int, QuranSearch.Field)
 
     var key: String {
@@ -234,6 +239,7 @@ enum Hit: Sendable {
         case .juz(let n): "j\(n)"
         case .quranAyah(let i, let place): "q\(i)-\(place)"
         case .name(let n): n.ref
+        case .dua(let d): "d\(d.id)"
         case .verse(let i, _): "v\(i)"
         }
     }
@@ -255,7 +261,7 @@ struct ResultSection: Sendable, Identifiable {
 // ---------- Finding ----------
 
 func searchEverything(
-    _ query: String, _ entries: [AppEntry], _ quran: QuranText?, _ texts: QuranSearch.Texts?, _ allah: [AsmaName]
+    _ query: String, _ entries: [AppEntry], _ quran: QuranText?, _ texts: QuranSearch.Texts?, _ allah: [AsmaName], _ duas: DuaBook?
 ) -> [ResultSection] {
     let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
     let numbers = QuranNumberQuery.parse(q) ?? surahNameAndAyah(q, quran)
@@ -296,6 +302,11 @@ func searchEverything(
     if !q.isEmpty && (numbers == nil || number != nil) {
         let a = AsmaSearch.search(allah, q)
         if !a.isEmpty { out.append(ResultSection(Bi("Asma ul Husna ﷻ", "اسماء الحسنیٰ ﷻ"), a.prefix(6).map { .name($0) }, total: a.count)) }
+    }
+
+    // Duas by their names, or the words in them.
+    if numbers == nil, let found = duas?.search(q), !found.isEmpty {
+        out.append(ResultSection(Bi("Duas", "دعائیں"), found.prefix(8).map { .dua($0) }, total: found.count))
     }
 
     if let featureSection {

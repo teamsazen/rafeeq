@@ -11,7 +11,7 @@ enum Glyph: Hashable, Sendable {
          myLocation, myLocationRounded, check, arrowDown, search, cloudOff, menuBookRounded, twilight, sunny,
          nightlight, cloudy, mosque, locationOff, notificationsActive, volumeUp, close, bookmark, bookmarkBorder,
          play, skipNext, chevronLeft, openInNew, developerMode, chevronRight, skipPrevious, pause, numberedList,
-         bulletedList, tune, playCircle, formatSize, translateRounded, textFields, recordVoice, restartAlt, vibration
+         bulletedList, tune, playCircle, formatSize, translateRounded, textFields, recordVoice, restartAlt, vibration, favorite
     // Cupertino
     case clock, calendar, settings, settingsSolid, location, checkMark, locationSlash, photoOnRectangle, bell,
          bellFill, infoCircle, cupertinoPause, cupertinoPlay, cupertinoClear, cupertinoArrowRight,
@@ -92,6 +92,7 @@ enum Glyph: Hashable, Sendable {
         case .textFields: 0xf021e
         case .recordVoice: 0xf2f3
         case .restartAlt: 0xf0106
+        case .favorite: 0xf738
         case .clock: 0xf4be
         case .calendar: 0xf5b0
         case .settings: 0xf411
