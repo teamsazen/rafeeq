@@ -28,6 +28,7 @@ fun screenName(route: Route, tab: Int): String = when (route) {
     Route.PrayerTracker -> "Prayer Tracker Screen"
     Route.PrayerInsights -> "Prayer Insights Screen"
     Route.Fasting -> "Fasting Tracker Screen"
+    Route.Khatm -> "Khatm Screen"
     Route.FastInsights -> "Fasting Insights Screen"
     Route.AsmaList -> "Asma ul Husna Screen"
     is Route.AsmaDetail -> "Asma ul Husna Detail Screen"

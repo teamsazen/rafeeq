@@ -112,6 +112,7 @@ fun InsightsScreen() {
         periods(metric)
         prayerTotals { nav.push(Route.PrayerInsights) }
         fastTotals { nav.push(Route.FastInsights) }
+        khatmTotals { nav.push(Route.Khatm) }
         tasbihTotals { nav.push(Route.TasbihInsights) }
         activity()
         item(key = "notes") {

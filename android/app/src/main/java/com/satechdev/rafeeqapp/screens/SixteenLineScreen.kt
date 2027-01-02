@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -104,6 +106,10 @@ fun SixteenLineScreen() {
                 } else {
                     Txt(tr(R.string.sixteenLineQuran), homeStyle(18, 21, homeInk, FontWeight.SemiBold), maxLines = 1)
                 }
+            }
+            if (q != null) {
+                HomeButton(Glyph.BookmarkBorder, tr(R.string.khatmOptions)) { showKhatmMarks(nav, juz = q.juzForPage(page), surah = q.surahForPage(page), page = page) }
+                Spacer(Modifier.width(8.dp))
             }
             HomeButton(Glyph.BulletedList, tr(R.string.sixteenLineGoTo)) { if (q != null) index() }
         }

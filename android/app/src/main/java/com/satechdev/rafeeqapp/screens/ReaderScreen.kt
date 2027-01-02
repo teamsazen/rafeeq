@@ -346,6 +346,9 @@ private fun ReaderAppBar(quran: QuranText?, section: Section, onBack: () -> Unit
             Spacer(Modifier.width(5.dp))
             AppIcon(Glyph.CupertinoChevronForward, homeSoft, 13.dp, Modifier.graphicsLayer { rotationZ = 90f })
         }
+        HomeButton(Glyph.BookmarkBorder, tr(R.string.khatmOptions)) {
+            showKhatmMarks(nav, juz = (section as? Section.OfJuz)?.number, surah = (section as? Section.OfSurah)?.number)
+        }
         HomeButton(Glyph.NumberedList, tr(R.string.jumpToAyah)) { nav.push(Route.QuranAyahPicker()) }
         HomeButton(Glyph.Tune, tr(R.string.viewSettings)) { nav.push(Route.QuranSettings) }
     }

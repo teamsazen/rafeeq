@@ -38,6 +38,10 @@ internal class TasbihFeel(context: Context, private val on: () -> Boolean = { Ta
     fun flame() = play(.7f)
     fun touch() = play(.35f)
 
+    /** A page coming down, [hard] from 0 to 1, and the marker laid in the Mushaf. */
+    fun leaf(hard: Float) = play(.2f + .5f * hard)
+    fun marker() = play(.7f)
+
     fun close() = player.shutdown()
 
     private fun play(vararg clicks: Float) {

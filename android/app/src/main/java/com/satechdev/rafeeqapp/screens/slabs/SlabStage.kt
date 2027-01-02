@@ -13,6 +13,7 @@ import com.satechdev.rafeeqapp.screens.gl.GlStage
 import com.satechdev.rafeeqapp.screens.gl.Mesh
 import com.satechdev.rafeeqapp.screens.gl.Program
 import com.satechdev.rafeeqapp.screens.gl.RoomLight
+import com.satechdev.rafeeqapp.screens.gl.ShadowMap
 import com.satechdev.rafeeqapp.screens.gl.texture
 import com.satechdev.rafeeqapp.ui.AppFonts
 import java.util.concurrent.Executors
@@ -95,8 +96,7 @@ internal class SlabStage(context: Context) : GlStage(context, "slabs") {
     private var plaster = 0
     private var plasterNormal = 0
     private val edgeStone = IntArray(2)
-    private var shadow = 0
-    private var shadowFrame = 0
+    private lateinit var shadow: ShadowMap
     private val faces = LinkedHashMap<SlabFace, Int>()
     /** What to do with a face once it is drawn. */
     private val waiting = HashMap<SlabFace, MutableList<() -> Unit>>()
@@ -125,33 +125,12 @@ internal class SlabStage(context: Context) : GlStage(context, "slabs") {
         plaster = image("wall").let { texture(it) }
         plasterNormal = texture(image("wall_n"), color = false)
         listOf("white4", "green4").forEachIndexed { i, name -> edgeStone[i] = texture(stone(name)) }
-        shadowMap()
+        shadow = ShadowMap(SHADOW)
         val look = FloatArray(16)
         val lens = FloatArray(16)
         Matrix.setLookAtM(look, 0, sunAt[0], sunAt[1], sunAt[2], 0f, 0f, 0f, 0f, 1f, 0f)
         Matrix.perspectiveM(lens, 0, 46f, 1f, 8f, 26f)
         Matrix.multiplyMM(sunView, 0, lens, 0, look, 0)
-    }
-
-    private fun shadowMap() {
-        val id = IntArray(1)
-        glGenTextures(1, id, 0)
-        shadow = id[0]
-        glBindTexture(GL_TEXTURE_2D, shadow)
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, SHADOW, SHADOW, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, null)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL)
-        glGenFramebuffers(1, id, 0)
-        shadowFrame = id[0]
-        glBindFramebuffer(GL_FRAMEBUFFER, shadowFrame)
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadow, 0)
-        glDrawBuffers(1, intArrayOf(GL_NONE), 0)
-        glReadBuffer(GL_NONE)
-        glBindFramebuffer(GL_FRAMEBUFFER, 0)
     }
 
     override fun close() {
@@ -335,13 +314,11 @@ internal class SlabStage(context: Context) : GlStage(context, "slabs") {
         lean.copyInto(drawn)
         glEnable(GL_DEPTH_TEST)
         // What the light does not reach.
-        glBindFramebuffer(GL_FRAMEBUFFER, shadowFrame)
-        glViewport(0, 0, SHADOW, SHADOW)
-        glClear(GL_DEPTH_BUFFER_BIT)
-        glUseProgram(dark.id)
-        glUniformMatrix4fv(dark["view"], 1, false, sunView, 0)
-        for (s in slabs) { dark.turn(s); slab.draw() }
-        glBindFramebuffer(GL_FRAMEBUFFER, 0)
+        shadow.draw {
+            glUseProgram(dark.id)
+            glUniformMatrix4fv(dark["view"], 1, false, sunView, 0)
+            for (s in slabs) { dark.turn(s); slab.draw() }
+        }
 
         val y = (place.middle - high / 2) / place.scale
         val far = high / (2 * place.scale * tan(Math.toRadians(15.0)).toFloat())
@@ -372,7 +349,7 @@ internal class SlabStage(context: Context) : GlStage(context, "slabs") {
         }
         glUniform4fv(look["slabs"], 5, lying, 0)
         listOf("front", "back", "white", "green", "wall", "wallNormal", "room", "shadow").forEachIndexed { i, name -> glUniform1i(look[name], i) }
-        listOf(edgeStone[0], edgeStone[1], plaster, plasterNormal, room, shadow).forEachIndexed { i, id -> bind(i + 2, id) }
+        listOf(edgeStone[0], edgeStone[1], plaster, plasterNormal, room, shadow.id).forEachIndexed { i, id -> bind(i + 2, id) }
         for (s in slabs) {
             bind(0, s.sides[0]?.let(faces::get) ?: edgeStone[0])
             bind(1, s.sides[1]?.let(faces::get) ?: edgeStone[0])
@@ -384,5 +361,5 @@ internal class SlabStage(context: Context) : GlStage(context, "slabs") {
         wall.draw()
     }
 
-    init { start() }
+    init { begin() }
 }

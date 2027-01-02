@@ -257,7 +257,7 @@ fun FastingScreen() = CompositionLocalProvider(LocalPalette provides Palette.Dar
 }
 
 @Composable
-private fun NightButton(icon: Glyph, label: String, mirrored: Boolean = false, onClick: () -> Unit) {
+internal fun NightButton(icon: Glyph, label: String, mirrored: Boolean = false, onClick: () -> Unit) {
     val flip = mirrored && Settings.language.rtl
     Box(
         Modifier.size(44.dp).pressable(onClick, scale = .88f).background(Color.White.copy(alpha = .13f), CircleShape).border(1.dp, Color.White.copy(alpha = .1f), CircleShape).semantics { contentDescription = label },

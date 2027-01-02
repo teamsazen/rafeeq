@@ -63,26 +63,27 @@ import kotlin.math.min
 
 private const val LINES_PER_PAGE = 16
 /** The end mark is drawn a little smaller than the words. */
-private const val RING = .82f
+internal const val RING = .82f
 /** Between two words, as shares of the font's size: usually, and at the least. */
 private const val GAP = .2f
 private const val LEAST_GAP = .17f
 
-private fun khattPaint(size: Float) = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+internal fun khattPaint(size: Float) = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
     typeface = AppFonts.khattFace
     textSize = size
 }
 
 /** Set right to left whatever the word: a ring's number and signs have no direction of their own. */
-private fun rightToLeft(word: String) = "\u202B$word\u202C"
+internal fun rightToLeft(word: String) = "\u202B$word\u202C"
 
-/** How wide each word is, as a share of the font's size. Measuring takes a moment, so the pages last seen are kept. */
+/** How wide each word is, as a share of the font's size. Measuring takes a moment, so the pages last seen are kept. The Mushaf measures on threads of its own. */
 private object WordWidths {
     private val pages = object : LinkedHashMap<Int, List<FloatArray?>>(32, .75f, true) {
         override fun removeEldestEntry(eldest: Map.Entry<Int, List<FloatArray?>>) = size > 24
     }
     private val probe by lazy { khattPaint(1000f) }
 
+    @Synchronized
     fun of(quran: SixteenLineQuran, page: Int): List<FloatArray?> = pages.getOrPut(page) {
         quran.pages[page - 1].map { line ->
             when (line) {
@@ -94,10 +95,10 @@ private object WordWidths {
 }
 
 /** A line's words, from the right: each one's left edge and width, and how far the line is pressed together. */
-private class PlacedLine(val words: List<PageWord>, val lefts: FloatArray, val widths: FloatArray, val gap: Float, val squeeze: Float)
+internal class PlacedLine(val words: List<PageWord>, val lefts: FloatArray, val widths: FloatArray, val gap: Float, val squeeze: Float)
 
 /** Where everything on a page goes; null for a surah's banner and its bismillah, which are drawings. */
-private class PagePlaces(val top: Float, val lineHeight: Float, val fontSize: Float, val lines: List<PlacedLine?>) {
+internal class PagePlaces(val top: Float, val lineHeight: Float, val fontSize: Float, val lines: List<PlacedLine?>) {
     /** The ayah (surah * 1000 + ayah) under a finger, if any. */
     fun ayahAt(at: Offset): Int? {
         val line = lines.getOrNull(((at.y - top) / lineHeight).toInt().takeIf { at.y >= top } ?: return null) ?: return null
@@ -106,7 +107,7 @@ private class PagePlaces(val top: Float, val lineHeight: Float, val fontSize: Fl
     }
 }
 
-private fun placePage(quran: SixteenLineQuran, page: Int, width: Float, height: Float, side: Float): PagePlaces {
+internal fun placePage(quran: SixteenLineQuran, page: Int, width: Float, height: Float, side: Float): PagePlaces {
     val lines = quran.pages[page - 1]
     val widths = WordWidths.of(quran, page)
     // The two opening pages hold only a few lines, printed larger.

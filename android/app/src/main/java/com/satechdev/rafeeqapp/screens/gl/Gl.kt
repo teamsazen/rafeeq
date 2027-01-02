@@ -34,16 +34,16 @@ internal class Egl {
         val version = IntArray(2)
         check(EGL14.eglInitialize(display, version, 0, version, 1)) { "no display" }
         // Smooth edges where the phone can.
-        config = listOf(4, 2, 0).firstNotNullOfOrNull(::configOf) ?: error("no config")
+        config = listOf(4 to 24, 4 to 16, 2 to 16, 0 to 16).firstNotNullOfOrNull { (samples, depth) -> configOf(samples, depth) } ?: error("no config")
         context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0)
         check(context != EGL14.EGL_NO_CONTEXT) { "no context" }
         idle = EGL14.eglCreatePbufferSurface(display, config, intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE), 0)
         check(EGL14.eglMakeCurrent(display, idle, idle, context)) { "not current" }
     }
 
-    private fun configOf(samples: Int): EGLConfig? {
+    private fun configOf(samples: Int, depth: Int): EGLConfig? {
         val wanted = intArrayOf(
-            EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8, EGL14.EGL_DEPTH_SIZE, 16,
+            EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8, EGL14.EGL_DEPTH_SIZE, depth,
             EGL14.EGL_RENDERABLE_TYPE, EGLExt.EGL_OPENGL_ES3_BIT_KHR, EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL14.EGL_PBUFFER_BIT,
             EGL14.EGL_SAMPLE_BUFFERS, if (samples > 0) 1 else 0, EGL14.EGL_SAMPLES, samples, EGL14.EGL_NONE,
         )
@@ -58,6 +58,9 @@ internal class Egl {
         surface = its?.let { EGL14.eglCreateWindowSurface(display, config, it, intArrayOf(EGL14.EGL_NONE), 0) }?.takeIf { it != EGL14.EGL_NO_SURFACE }
         surface?.let { EGL14.eglMakeCurrent(display, it, it, context) }
     }
+
+    /** How wide the picture being drawn on is. */
+    val wide: Int get() = IntArray(1).also { w -> surface?.let { EGL14.eglQuerySurface(display, it, EGL14.EGL_WIDTH, w, 0) } }[0]
 
     fun show() { surface?.let { EGL14.eglSwapBuffers(display, it) } }
 
@@ -119,6 +122,15 @@ internal class Mesh(points: FloatArray, corners: ShortArray) {
         glBindVertexArray(0)
     }
 
+    private var moved: FloatBuffer? = null
+
+    /** The same corners at other [points]. */
+    fun bend(points: FloatArray) {
+        val its = (moved ?: floats(points).also { moved = it }).apply { clear(); put(points); rewind() }
+        glBindBuffer(GL_ARRAY_BUFFER, buffers[0])
+        glBufferData(GL_ARRAY_BUFFER, points.size * 4, its, GL_DYNAMIC_DRAW)
+    }
+
     fun free() {
         glDeleteVertexArrays(1, intArrayOf(array), 0)
         glDeleteBuffers(2, buffers, 0)
@@ -141,13 +153,26 @@ internal class Mesh(points: FloatArray, corners: ShortArray) {
          * (its picture the right way up once the slab is turned over about its length), 2 top, 3 foot, 4 and 5 the ends.
          */
         fun slab(w: Float, h: Float, d: Float, r: Float): Mesh {
-            val half = floatArrayOf(w / 2, h / 2, d / 2)
             val points = ArrayList<Float>()
             val corners = ArrayList<Short>()
+            roundedBox(w, h, d, r, points, corners) { side, p ->
+                when (side) {
+                    0 -> p[0] / w + .5f to .5f - p[1] / h
+                    1 -> p[0] / w + .5f to .5f + p[1] / h
+                    2, 3 -> p[0] / w + .5f to .5f + p[2] / h
+                    else -> p[2] / w + .5f to .5f - p[1] / h
+                }
+            }
+            return Mesh(points.toFloatArray(), corners.toShortArray())
+        }
+
+        /** Adds a box with rounded edges about the origin, its sides numbered as a [slab]'s; [place] is where a point of a side is in the picture. */
+        fun roundedBox(w: Float, h: Float, d: Float, r: Float, points: MutableList<Float>, corners: MutableList<Short>, place: (Int, FloatArray) -> Pair<Float, Float>) {
+            val half = floatArrayOf(w / 2, h / 2, d / 2)
             // Where the lines across a side run: close together over the rounding.
             val bend = FloatArray(4) { r * tan(it * PI / 12).toFloat() }
             fun lines(half: Float) = bend.reversed().map { -(half - r) - it } + bend.map { half - r + it }
-            fun side(n: Int, a: Int, b: Int, c: Int, sign: Float, place: (FloatArray) -> Pair<Float, Float>) {
+            fun side(n: Int, a: Int, b: Int, c: Int, sign: Float) {
                 val from = points.size / 9
                 val us = lines(half[a])
                 val vs = lines(half[b])
@@ -158,7 +183,7 @@ internal class Mesh(points: FloatArray, corners: ShortArray) {
                     val long = sqrt(out[0] * out[0] + out[1] * out[1] + out[2] * out[2])
                     for (i in 0..2) points += core[i] + out[i] / long * r
                     for (i in 0..2) points += out[i] / long
-                    val (s, t) = place(p)
+                    val (s, t) = place(n, p)
                     points += listOf(s, t, n.toFloat())
                 }
                 val row = us.size
@@ -167,13 +192,12 @@ internal class Mesh(points: FloatArray, corners: ShortArray) {
                     for (at in intArrayOf(k, k + 1, k + row + 1, k, k + row + 1, k + row)) corners += at.toShort()
                 }
             }
-            side(0, 0, 1, 2, 1f) { it[0] / w + .5f to .5f - it[1] / h }
-            side(1, 0, 1, 2, -1f) { it[0] / w + .5f to .5f + it[1] / h }
-            side(2, 0, 2, 1, 1f) { it[0] / w + .5f to .5f + it[2] / h }
-            side(3, 0, 2, 1, -1f) { it[0] / w + .5f to .5f + it[2] / h }
-            side(4, 2, 1, 0, -1f) { it[2] / w + .5f to .5f - it[1] / h }
-            side(5, 2, 1, 0, 1f) { it[2] / w + .5f to .5f - it[1] / h }
-            return Mesh(points.toFloatArray(), corners.toShortArray())
+            side(0, 0, 1, 2, 1f)
+            side(1, 0, 1, 2, -1f)
+            side(2, 0, 2, 1, 1f)
+            side(3, 0, 2, 1, -1f)
+            side(4, 2, 1, 0, -1f)
+            side(5, 2, 1, 0, 1f)
         }
 
         /** The wall, [w] by [h], its picture [across] and [down] times over. */
@@ -191,6 +215,9 @@ private val sharpness by lazy {
     else FloatArray(1).also { glGetFloatv(0x84FF, it, 0) }[0].coerceAtMost(8f)
 }
 
+/** What is seen from low over it stays sharp. */
+internal fun sharpen() { if (sharpness > 1) glTexParameterf(GL_TEXTURE_2D, 0x84FE, sharpness) }
+
 /** [bitmap] as a picture to draw with, mirrored past its edges; [color] is light, not a direction. */
 internal fun texture(bitmap: Bitmap, color: Boolean = true): Int {
     val id = IntArray(1).also { glGenTextures(1, it, 0) }[0]
@@ -204,7 +231,7 @@ internal fun texture(bitmap: Bitmap, color: Boolean = true): Int {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT)
-    if (sharpness > 1) glTexParameterf(GL_TEXTURE_2D, 0x84FE, sharpness)
+    sharpen()
     return id
 }
 
@@ -281,5 +308,41 @@ internal class RoomLight(file: InputStream) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
         return id
+    }
+}
+
+/** A picture of how far each thing is from a light, [size] across, to tell what lies in shadow. */
+internal class ShadowMap(private val size: Int) {
+    val id: Int
+    private val frame: Int
+
+    init {
+        val its = IntArray(1)
+        glGenTextures(1, its, 0)
+        id = its[0]
+        glBindTexture(GL_TEXTURE_2D, id)
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, size, size, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, null)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL)
+        glGenFramebuffers(1, its, 0)
+        frame = its[0]
+        glBindFramebuffer(GL_FRAMEBUFFER, frame)
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, id, 0)
+        glDrawBuffers(1, intArrayOf(GL_NONE), 0)
+        glReadBuffer(GL_NONE)
+        glBindFramebuffer(GL_FRAMEBUFFER, 0)
+    }
+
+    /** What [its] draws goes into it. */
+    fun draw(its: () -> Unit) {
+        glBindFramebuffer(GL_FRAMEBUFFER, frame)
+        glViewport(0, 0, size, size)
+        glClear(GL_DEPTH_BUFFER_BIT)
+        its()
+        glBindFramebuffer(GL_FRAMEBUFFER, 0)
     }
 }

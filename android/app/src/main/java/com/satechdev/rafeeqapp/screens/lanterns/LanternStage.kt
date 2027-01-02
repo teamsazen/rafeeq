@@ -311,5 +311,5 @@ internal class LanternStage(context: Context) : GlStage(context, "lanterns") {
         glDepthMask(true)
     }
 
-    init { start() }
+    init { begin() }
 }

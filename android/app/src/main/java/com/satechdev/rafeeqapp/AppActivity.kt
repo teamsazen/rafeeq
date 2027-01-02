@@ -15,6 +15,7 @@ import com.satechdev.rafeeqapp.data.LauncherIcon
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.tasbih.Tasbih
 import com.satechdev.rafeeqapp.data.fasting.FastTracker
+import com.satechdev.rafeeqapp.data.khatm.Khatm
 import com.satechdev.rafeeqapp.data.prayertracker.PrayerTracker
 import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import com.satechdev.rafeeqapp.data.prayer.Reminders
@@ -40,6 +41,7 @@ class AppActivity : ComponentActivity() {
         Tasbih.init(this)
         PrayerTracker.init(this)
         FastTracker.init(this)
+        Khatm.init(this)
         opened(intent)
         AppFonts.init(this)
         setContent { AppRoot() }

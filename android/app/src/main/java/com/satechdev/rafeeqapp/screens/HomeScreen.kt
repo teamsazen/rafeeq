@@ -130,6 +130,7 @@ fun HomeScreen() {
             ) {
                 item(key = "prayers") { HomeTopCard(day, { now }, Modifier.homeRise(0)) }
                 item(key = "explore") { Box(Modifier.padding(top = HomeGap).homeRise(1)) { ExploreGrid(date, list) } }
+                item(key = "khatm") { KhatmCard(Modifier.padding(top = HomeGap).homeRise(2)) }
                 item(key = "name") {
                     val name = names?.getOrNull(NameOfDay.of(date) - 1)
                     Column {
@@ -153,8 +154,8 @@ fun HomeScreen() {
 }
 
 /** Where the name and the ayah of the day are in Home's list. */
-private const val NAME_ITEM = 2
-private const val AYAH_ITEM = 3
+private const val NAME_ITEM = 3
+private const val AYAH_ITEM = 4
 
 /**
  * The top of Home: the app's name, the day under it in both calendars with the place, and two
